@@ -13,7 +13,7 @@ Gerencie termos contratuais, aditivos, renovações e encerramento pelo admin ou
 
 Instale o ZIP da versão em **Plugins → Adicionar novo → Enviar plugin** e ative-o.
 Um checkout do código-fonte precisa de `composer install` para gerar `vendor-prefixed`; o ZIP já inclui as dependências de execução.
-O plugin usa o HTTP nativo do WordPress com o PHP SDK 2.9.2. PHP tem períodos de suporte ativo e de segurança, sem uma edição LTS separada.
+O plugin usa o HTTP nativo do WordPress com o PHP SDK 3.0.0. PHP tem períodos de suporte ativo e de segurança, sem uma edição LTS separada.
 
 ## Conectar
 
@@ -67,12 +67,11 @@ A renovação mantém o termo original para impedir avanço duplicado. Encerrar 
 WooCommerce e Elementor usam o serviço central. Contact Form 7, WPForms e Gravity Forms são distribuídos como complementos separados.
 Configure permissões, mapeamento de campos e consentimento antes de habilitá-los. [Configuração dos hosts](docs/integrations.md).
 
-O SDK também expõe envelopes, sessões de assinatura incorporada, identidade visual, entrega de cópia certificada, políticas de notificação e uso da conta.
+O SDK também expõe envelopes, sessões de assinatura incorporada, envios agendados, observadores de documentos, identidade visual, entrega de cópia certificada, políticas de notificação e uso da conta.
 Esses recursos são APIs do SDK, não telas nativas adicionais do WordPress. Permissões do plano e escopos OAuth continuam obrigatórios.
 
 - [Cada método do SDK, entrada e retorno](docs/sdk-reference.md)
 - [Todas as requisições, respostas e schemas compartilhados da API](docs/api-payloads.md)
-- [Payloads REST específicos de staging](docs/api-payloads.stage.md)
 - [Contrato oficial da API](https://api.assinafy.com.br/v1/docs)
 - [Comandos WP-CLI](docs/user-guide.md#6-wp-cli)
 - [Solução de problemas](docs/user-guide.md#10-solução-de-problemas)

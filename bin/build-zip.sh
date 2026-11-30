@@ -33,6 +33,9 @@ die() {
 [ -f "${ROOT}/readme.txt" ] || die 'Missing readme.txt.'
 [ -f "${ROOT}/.distignore" ] || die 'Missing .distignore — refusing to build a zip with no exclusions.'
 [ -f "${ROOT}/vendor-prefixed/autoload.php" ] || die 'Missing vendor-prefixed/autoload.php — run composer install first.'
+if [ -f "${ROOT}/vendor-prefixed/assinafy/php-sdk/src/Resources/AuthResource.php" ]; then
+	die 'Obsolete SDK AuthResource found — rebuild vendor-prefixed from a clean directory.'
+fi
 
 # The plugin header is authoritative for the version; readme.txt must agree with it.
 version="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*\(.*\)$/\1/p' "${ROOT}/${SLUG}.php" | head -n 1 | tr -d '[:space:]')"

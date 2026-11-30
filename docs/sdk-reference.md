@@ -1,2020 +1,1018 @@
-# Bundled PHP SDK reference
+# Assinafy PHP SDK API reference
 
-This reference describes the SDK installed by the plugin (2.9.2). Obtain the configured client through `ClientFactory::client()`. WordPress uses `WpHttpClient`, including credential isolation and encrypted OAuth renewal. The SDK default Guzzle transport is unavailable in the plugin distribution.
+This reference maps every public resource method in this SDK to the Assinafy API contract:
 
-For OAuth discovery, obtain the resource through `OAuthTokens::oauth()`. It supplies a credential-free WordPress transport for each discovery origin; constructing the SDK OAuth resource without this discovery factory would use the unavailable default transport.
+- <https://api.assinafy.com.br/v1/docs>
+- <https://api.assinafy.com.br/v1/docs/openapi.json>
 
-The [REST payload reference](api-payloads.md) includes the complete shared request and response schemas for every published operation. Ordinary resource methods generally unwrap `data`; list methods retain the envelope and pagination. OAuth responses are flat JSON. Helpers that perform no network call document their local input and return value.
+This reference describes SDK version 3.0.0. Install published releases with
+`composer require assinafy/php-sdk` and use the documentation shipped with the selected tag.
+See [INSTALLATION.md](sdk/INSTALLATION.md) for setup.
 
-## `AssinafyClient`
+The resource tables and focused references cover the production API operations, including
+[marketplace OAuth](#marketplace-oauth-oauthresource), [envelopes](sdk/ENVELOPES.md),
+[embedded signing](sdk/EMBEDDED_SIGNING.md), [workspace settings](sdk/WORKSPACE.md), and
+[signer delivery](sdk/SIGNER_DELIVERY.md) and [scheduled sends](sdk/SCHEDULED_SENDS.md). Working template-management routes outside
+OpenAPI remain available.
 
-### `__construct()`
+Production: `https://api.assinafy.com.br/v1`; sandbox: `https://sandbox.assinafy.com.br/v1`.
+Statistics and notification preferences work in sandbox. Marketplace OAuth is deployed to
+production and sandbox (issuer `https://auth-sandbox.assinafy.com.br` there), and plan-gated
+features can differ between environments. Webhook endpoints and their signing secrets are deployed
+to production and sandbox. Origin-level discovery
+uses a separate public client without the `/v1` prefix.
 
-```php
-public function __construct(
-        #[\SensitiveParameter] Configuration $config,
-        ?HttpClientInterface $httpClient = null,
-        ?LoggerInterface $logger = null
-    )
+## Conventions
+
+### Authentication
+
+| Name used below | Published request authentication |
+|---|---|
+| Workspace | Either `X-Api-Key: {api-key}` or `Authorization: Bearer {access-token}`. The API key is recommended for server integrations. |
+| Signer | The OpenAPI security scheme is a query parameter named `signer-access-code`. The generated per-operation Markdown instead calls it `access_code`; see [Operational notes](#operational-notes). The code is delivered to the assigned signer's inbox and is not exposed by assignment `signing_urls`. |
+| Public | No authentication. |
+
+The introductory documentation also says a user access token may be sent as `?access-token=...`, although that form is not represented by an OpenAPI security scheme or by operation parameters. The SDK uses the two formal workspace schemes: ordinary clients configure `X-Api-Key`, while `Configuration::forBearer()` / `AssinafyClient::forBearer()` configure `Authorization: Bearer ...` globally for every workspace resource. Bootstrap-capable methods also accept a nullable per-call Bearer token; `null` falls back to the client's configured authentication.
+
+### Content types
+
+- JSON requests use `Content-Type: application/json`.
+- OAuth token and revocation examples use `application/x-www-form-urlencoded` through `postRaw()`.
+- Document and logo uploads use `multipart/form-data` with a part named `file`.
+- Signature uploads use a raw `image/png` or `image/jpeg` body.
+- Download operations return raw PDF, ZIP (`bundle`), or image bytes, not a JSON envelope.
+
+### Request and schema notation
+
+For every mapped method, the **Request** cell is the complete wire input after combining the
+operation path, the authentication named in **Auth**, and any linked complex-body section. A
+request field followed by `*` is required by the published schema. `No parameters`, `No body`,
+and `Path parameters only` mean there is no additional query or body payload. Any SDK/runtime
+addition absent from OpenAPI is called out explicitly rather than silently folded into the
+published shape.
+
+The **SDK success return** cell names either an inline shape or a component in the
+[schema dictionary](#schema-dictionary). An **unwrapped** `SchemaName` means the wire response is
+`{status, message, data: SchemaName}` and the SDK returns only `data`; an **envelope** return keeps
+those top-level fields. Raw binary responses and operations whose success envelope has no `data`
+are stated explicitly. Together, the method row and its linked schema are the complete published
+request/success-response contract.
+
+### JSON envelope and SDK return values
+
+Ordinary JSON responses use:
+
+```json
+{
+  "status": 200,
+  "message": "",
+  "data": {}
+}
 ```
 
-Construct a client without making an HTTP request.
+The SDK intentionally unwraps `data` for most single-resource methods. Tables below say **unwrapped** when the method returns only `data`, and **envelope** when it returns `status`, `message`, and `data`. Methods returning an endpoint whose success envelope has no `data` retain the available `{status, message}` object.
 
-Uses the supplied configuration, an optional replacement transport and an optional
-PSR-3 logger. Omitted dependencies become GuzzleHttpClient and NullLogger.
-Obtain typed resources through the accessors; they share this configuration.
+Every non-2xx response from the default HTTP client throws `Assinafy\SDK\Exceptions\ApiException`. Network failures throw `NetworkException`; local argument checks may throw `ValidationException`, `InvalidArgumentException`, or `RuntimeException` before a request is made.
 
-### `create()`
+### Pagination
 
-```php
-public static function create(
-        #[\SensitiveParameter] string $apiKey,
-        string $accountId,
-        string $baseUrl = Configuration::DEFAULT_BASE_URL
-    ): self
-```
+Published paginated operations accept `page` (minimum 1). Most lists default to 20 records and
+cap `per-page` at 50; operation-specific limits take precedence. The SDK continues accepting
+1–100 for compatibility; the server clamps larger requests. Pagination metadata uses these headers:
 
-Create a workspace client using an API key; no network request is made.
+- `X-Pagination-Current-Page`
+- `X-Pagination-Total-Count`
+- `X-Pagination-Page-Count`
+- `X-Pagination-Per-Page`
 
-Example: `AssinafyClient::create($apiKey, $accountId, Configuration::SANDBOX_BASE_URL)`.
-Returns a configured client. Invalid credentials, account IDs or URLs throw
-InvalidArgumentException through Configuration validation.
+There is no documented `meta` object in the response body. Every paginated SDK list method lifts all four headers into a normalized `pagination` key alongside the original envelope.
 
-### `fromArray()`
+### Status and error notation
 
-```php
-public static function fromArray(#[\SensitiveParameter] array $config): self
-```
+Every operation in the current OpenAPI document declares `200` success. The compact status lists
+below put the success code first. For example, `200; 400, 401, 404, 500` means success is `200`
+and the documented errors are `400`, `401`, `404`, and `500`.
 
-Build a client from the keys accepted by Configuration::fromArray(), without HTTP I/O.
+The introduction additionally lists `403`, `415`, and `429` as possible global errors, and OAuth userinfo declares 403 for insufficient scope.
 
-Input example: `['api_key' => '<api-key>', 'account_id' => 'account-id',
-'base_url' => Configuration::SANDBOX_BASE_URL, 'timeout' => 30, 'connect_timeout' => 10]`.
-Returns a configured client; the configuration validates types and required values.
+### Rate limits
 
-@param array<string, mixed> $config
+Requests are limited per minute (per user when authenticated, per IP otherwise; payments, coupons,
+MFA and OAuth have tighter limits). Responses carry `X-Rate-Limit-Limit`, `X-Rate-Limit-Remaining`
+and `X-Rate-Limit-Reset` (seconds until the window resets). Past the limit the API answers `429`
+with `Retry-After` (seconds). The SDK never retries automatically; on `ApiException`,
+`isRateLimited()` detects the `429`, `getRetryAfter()` returns the wait in seconds and
+`getRateLimit()` returns `['limit' => int, 'remaining' => int, 'reset' => int]` (or `null`).
 
-### `forAuth()`
+## Operational notes
 
-```php
-public static function forAuth(string $baseUrl = Configuration::DEFAULT_BASE_URL): self
-```
+| Area | Behavior |
+|---|---|
+| Document tags | `replaceTags()` and `appendTags()` send tag **names**, despite an OpenAPI property description that calls the strings tag IDs. Missing names are created automatically. All four document-tag methods map to OpenAPI operations. |
+| Authenticated-user payload | `GET /users/self` may return `data: {user: AuthUser, accounts: AuthAccount[]}` instead of `data: AuthUser`. `UserResource::get()` accepts both shapes and returns `AuthUser`. Use `AccountResource::list()` for account discovery. |
+| Statistics availability | Account and user statistics return `DocumentStatsRow[]` in sandbox and production. |
+| Public send-token body | The operation requires `{ "recipient": "...", "channel": "email" }` — both mandatory, with `channel` restricted to the enum `["email"]`. The recipient must identify a signer assigned to the document. |
+| Assignment account context | `GET /assignments` takes the camelCase `accountId` query parameter, required unless the request uses an OAuth token. The SDK supplies it from `Configuration`. |
+| Signer access-code name | The SDK sends the OpenAPI query name `signer-access-code`; generated endpoint Markdown calls it `access_code`. |
+| Signer access-code acquisition | `sendToken()` resends the existing signing link and access code to the assigned signer; it does not mint a new code. Assignment `signing_urls` contain no access-code field and must not be parsed as one. |
+| Notification preferences | GET and PUT `/users/self/notification-preferences` return the complete boolean map in both environments. |
+| Ordinary assignment notifications | At most one notification method is allowed. For Email/WhatsApp verification, a non-empty notification must match; supplying only one side infers the other, omitting both defaults to Email, and an explicit empty list remains empty. `DigitalCertificate` and `IdDocumentFaceMatchBasic` accept either channel. |
+| Template assignment notifications | Template endpoints accept notification arrays without the ordinary-assignment max-one/coupling checks. The SDK preserves the supplied array. |
+| Identity-document verification | `IdDocumentFaceMatchBasic` requires the account feature and a valid CPF in `government_id`, and accepts Email or WhatsApp notification. Signer session methods open the hosted capture after explicit consent. Workspace assignment methods read evidence and decide a review. `pending_identity_review` means every signer has signed while certification awaits review. |
+| Webhook URL operations | New and changed webhook URLs require HTTPS. `listEndpoints($url)` and `deleteEndpointByUrl($url)` still accept an exact stored HTTP URL so legacy endpoints can be found or removed. |
+| Webhook signing secret | A signed endpoint create response includes `secret`. OAuth applications must persist it then because they cannot read it later; with `webhooks:write` they may rotate it and must store the replacement immediately. API-key/user-session clients can use `endpointSecret()`. |
+| Digital-certificate assignment | `DigitalCertificate` requires `method: virtual`, the account feature, a valid signer CPF or CNPJ in `government_id`, and an isolated signing step. The SDK rejects ordinary `collect` calls with stable validation code `digital_certificate_requires_virtual_assignment`. Template requests are forwarded; the API returns `400` when placed signer fields make the generated assignment `collect`. |
+| Digital-certificate signer gate | Call `confirmData()` with `has_accepted_terms: true` before `GET /sign`. The body accepts `email`, `whatsapp_phone_number` and `has_accepted_terms`; name and government ID must be set on the workspace signer before assignment creation. |
+| Template management | `TemplateResource::create()`, `get()`, `update()`, `delete()`, and `downloadPage()` use service routes absent from OpenAPI. They are marked **undocumented** below and may change independently of the specification. |
+| Signer document download | The route takes the signer access code and serves only `original` (`403` otherwise). The signed copy reaches signers through `signerSession()->sendCertifiedCopy()` or `signerDocuments()->downloadFromToken()`. |
 
-Build a client for the unauthenticated surface of the API — the place where
-you don't yet have an API key.
 
-Lets you call `$client->auth()->login(...)`, `requestPasswordReset(...)`,
-`resetPassword(...)`, `socialLogin(...)`, and the public document endpoints
-(`verify`, `publicInfo`, `sendToken`) without having to fabricate credentials
-just to satisfy the Configuration constructor.
-
-Calling an account-scoped resource on a public client (e.g. `$client->signers()->list()`)
-raises a `\RuntimeException` with a clear message — see {@see Configuration::forPublic()}.
-
-### `forBearer()`
-
-```php
-public static function forBearer(
-        #[\SensitiveParameter] string $accessToken,
-        string $accountId,
-        string $baseUrl = Configuration::DEFAULT_BASE_URL
-    ): self
-```
-
-Build an account-scoped client authenticated with a Bearer access token.
-
-### `accounts()`
+Template signer bindings may provide `role_id` plus `email` and `name` when no existing signer
+ID is available. An explicit `id` takes precedence. The API resolves or creates the signer;
+`embedded` is forwarded. For example:
 
 ```php
-public function accounts(): AccountResource
-```
-
-Accounts (workspaces).
-
-`accounts()->list()` and `accounts()->create()` are not account-scoped. On a client built
-with {@see self::forAuth()}, pass the Bearer token returned by `auth()->login()`. The
-remaining methods act on the configured account using its API key or global Bearer token.
-
-### `documents()`
-
-```php
-public function documents(): DocumentResource
-```
-
-Documents: upload, list, search, rename, download, tag, and delete.
-
-The heart of the SDK. A document is uploaded, processed asynchronously into pages,
-then assigned for signature via {@see self::assignments()}. Account-scoped.
-
-### `contracts()`
-
-```php
-public function contracts(): ContractResource
-```
-
-Contracts: track document terms, relationships, renewals, and terminations.
-
-Reads require the OAuth `documents:read` scope. Writes require `documents:write`
-and a workspace plan that includes contract tracking. Account-scoped.
-
-### `envelopes()`
-
-```php
-public function envelopes(): EnvelopeResource
-```
-
-Document envelopes: send and manage several documents together.
-API-key or workspace Bearer authentication; documents:read/write scopes.
-@see EnvelopeResource
-
-### `signers()`
-
-```php
-public function signers(): SignerResource
-```
-
-Signers: the address book of people who can be asked to sign.
-
-Signers are workspace-level and reusable across documents; create one once and
-reference its id in every assignment. Account-scoped.
-
-### `assignments()`
-
-```php
-public function assignments(): AssignmentResource
-```
-
-Assignments: request signatures on a document and manage those requests.
-
-Create binds signers to a document and notifies them; the rest of the resource
-estimates cost, resends notifications, and extends deadlines.
-
-### `templates()`
-
-```php
-public function templates(): TemplateResource
-```
-
-Templates: reusable documents with named roles bound to signers at creation time.
-
-Note that a template created through the API receives only an `Editor` role;
-signing roles are configured in the web app. Account-scoped.
-
-### `tags()`
-
-```php
-public function tags(): TagResource
-```
-
-Tags: workspace labels that can be attached to documents for filtering.
-
-Attach and detach them through {@see DocumentResource::appendTags()} and friends.
-Account-scoped.
-
-### `fields()`
-
-```php
-public function fields(): FieldResource
-```
-
-Fields: custom and standard data captured from signers during signing.
-
-Covers field definitions, their types, and server-side value validation.
-Account-scoped.
-
-### `webhooks()`
-
-```php
-public function webhooks(): WebhookResource
-```
-
-Webhooks: the workspace's endpoints (1, or up to 3 on paid plans), their signing
-secrets, the legacy subscription routes and the delivery history.
-
-Verify signed deliveries with {@see self::webhookEvents()}. Account-scoped.
-
-### `auth()`
-
-```php
-public function auth(): AuthResource
-```
-
-Authentication: login, social login, API-key management, and password flows.
-
-Mostly used on a client built with {@see self::forAuth()}, before any workspace
-credential exists.
-
-### `oauth()`
-
-```php
-public function oauth(
-        string $clientId,
-        #[\SensitiveParameter] ?string $clientSecret = null
-    ): OAuthResource
-```
-
-Marketplace OAuth: the authorization-code + PKCE flow for acting on **another**
-workspace, plus token exchange, refresh, revocation, userinfo and discovery.
-
-Automating your own workspace needs none of this — keep using an API key.
-Usually called on a {@see self::forAuth()} client, since the flow runs before any
-workspace credential exists:
-
-```php
-$oauth = AssinafyClient::forAuth()->oauth($clientId, $clientSecret);
-```
-
-Unlike the other accessors this one is not memoized: the resource is a small
-stateless object and the credentials are arguments, so caching it would only
-create a stale-secret footgun.
-
-@param string      $clientId     the application's `client_id` from the Assinafy app
-@param string|null $clientSecret confidential applications only; public applications
-    authenticate with PKCE and are never issued a secret
-@throws \Assinafy\SDK\Exceptions\ValidationException on an empty client ID or a
-    present-but-blank secret
-
-### `embeddedSigning()`
-
-```php
-public function embeddedSigning(): EmbeddedSigningResource
-```
-
-Embedded signing session URLs and their single-use exchange; no request on access.
-
-### `signerSession()`
-
-```php
-public function signerSession(): SignerSessionResource
-```
-
-The signer's own session: everything a recipient does with their access code.
-
-Accept terms, verify a one-time code, confirm data, upload a signature image,
-then sign or decline. Authenticated by the signer access code, not the API key.
-
-### `signerDocuments()`
-
-```php
-public function signerDocuments(): SignerDocumentResource
-```
-
-A signer's view of the documents assigned to them.
-
-Read-only listing, search, and download, plus bulk sign/decline. Authenticated by
-the signer access code, not the API key.
-
-### `users()`
-
-```php
-public function users(): UserResource
-```
-
-Authenticated user profile and cross-account KPI endpoints.
-
-### `webhookEvents()`
-
-```php
-public function webhookEvents(): WebhookEventParser
-```
-
-Helpers for verifying and decoding incoming webhook deliveries.
-
-Check signed deliveries with {@see WebhookEventParser::verifySignature()} before
-decoding them. Local only; makes no HTTP request.
-
-### `uploadAndRequestSignatures()`
-
-```php
-public function uploadAndRequestSignatures(
-        #[\SensitiveParameter] string $filePath,
-        #[\SensitiveParameter] array $signers,
-        #[\SensitiveParameter] ?string $message = null,
-        ?string $expiresAt = null,
-        bool $waitForReady = true
-    ): array
-```
-
-High-level helper: upload a PDF, create signers if needed, then dispatch a virtual
-assignment to all of them.
-
-Each entry in `$signers` may be either:
-  - an existing signer ID (string), or
-  - an associative array `{ id? or full_name (or name), email?, whatsapp_phone_number?
-    (or phone)?, verification_method?, notification_methods?, embedded?, step? }`
-
-Signers without an `id` are created via the API; signers found by email (when an email
-is supplied) are reused. DigitalCertificate and IdDocumentFaceMatchBasic entries must
-instead supply an existing signer ID whose government_id was set first. Returns the
-created document, the assignment, and the resolved signer IDs.
-
-Example call (the helper composes the multipart upload and JSON requests):
-```php
-$result = $client->uploadAndRequestSignatures(
-    '/absolute/path/agreement.pdf',
-    [
-        [
-            'full_name' => 'Example Signer',
-            'email' => 'person@example.com',
-            'verification_method' => 'Email',
-            'notification_methods' => ['Email'],
-            'step' => 1,
-        ],
-    ],
-    message: 'Please sign this contract',
-    expiresAt: '2026-12-31T23:59:59Z',
-    waitForReady: true,
+$document = $client->documents()->createFromTemplate(
+    'template-id',
+    [['role_id' => 'role-id', 'email' => 'signer@example.com', 'name' => 'Example Signer']],
+    ['name' => 'Agreement', 'max_total_credits' => 0],
+    'unique-template-request-id',
 );
+// Returns the Document payload documented below with status `uploaded` and `assignment: null`;
+// the assignment is created in the background (follow it with get() or webhooks).
 ```
 
-Full return example:
+## Additional resource methods
+
+The focused references below provide each method's path, authentication, state requirements,
+parameters, full PHP request and response examples, and binary media types:
+
+| Resource | Methods | Reference |
+| --- | --- | --- |
+| `EnvelopeResource` | `list`, `get`, `create`, `estimateCost`, `update`, `delete`, `activities`, `download`, `cancel`, `resend`, `addDocument`, `removeDocument`, `schedule`, `estimateResendCost` | [Envelopes](sdk/ENVELOPES.md), [scheduling](sdk/SCHEDULED_SENDS.md), [reminder estimates](sdk/SIGNER_DELIVERY.md#envelope-reminder-pricing) |
+| `EmbeddedSigningResource` | `createSession`, `exchangeSession` | [Embedded signing](sdk/EMBEDDED_SIGNING.md) |
+| `AccountResource` | `usage`, `notificationPolicy`, `updateNotificationPolicy`, `embedOrigins`, `addEmbedOrigin`, `updateEmbedOrigin`, `deleteEmbedOrigin` | [Workspace settings](sdk/WORKSPACE.md) |
+| `UserResource` | `pushPreferences`, `updatePushPreferences` | [Push preferences](sdk/WORKSPACE.md#personal-push-preferences) |
+| `WebhookResource` | `rotateEndpointSecretWithMetadata`, `testEndpoint` | [Webhook rotation and delivery](sdk/WORKSPACE.md) |
+| `SignerSessionResource`, `SignerDocumentResource` | Branding (`theme`, `logo`), certified-copy delivery (`sendCertifiedCopy`) and token downloads (`downloadFromToken`, `resendDownload`) | [Signer delivery](sdk/SIGNER_DELIVERY.md) |
+
+Assignment signer objects accept `embedded: bool` in `create()`, `estimateCost()` and
+`uploadAndRequestSignatures()`. Embedded sessions require the Embed feature and registered origins.
+An embedded signer uses Email or Whatsapp verification; the SDK rejects `embedded: true` with
+`DigitalCertificate` or `IdDocumentFaceMatchBasic` locally with `ValidationException`.
+Assignment and template options forward `max_total_credits` to impose a spending cap; estimates
+remain authoritative and do not reserve resources. Template creation's optional idempotency key is
+scoped to the template and has no expiry; reusing it returns the original document, regardless of
+body changes. A still-running request returns `409 IdempotencyKeyInUse`; a deleted document returns
+`404`. The SDK never retries automatically.
+
+### Scheduled sends and signer delivery
+
+These routes are part of the production contract at <https://api.assinafy.com.br/v1/docs>.
+
+| Resource | Methods | Complete request/response and preconditions |
+|---|---|---|
+| `ScheduledSendResource` | `list`, `cancel`, `sendNow` | [Scheduled sends](sdk/SCHEDULED_SENDS.md) |
+| `AssignmentResource` | `schedule` | [Assignment schedules](sdk/SCHEDULED_SENDS.md#schedule-an-assignment) |
+| `AssignmentResource` | `signerCapacities`, `notificationHistory` | [Signer delivery](sdk/SIGNER_DELIVERY.md#signer-capacity-on-the-certificate) |
+| `DocumentResource` | `watchers`, `setWatchers` | [Observers](sdk/SIGNER_DELIVERY.md#document-observers) |
+
+## Core, transport, and support API catalog
+
+The endpoint tables below cover every public method declared by the concrete resource classes.
+This section catalogs the remaining SDK-declared public surface. Every resource also inherits
+`AbstractResource::__construct(HttpClientInterface $httpClient, Configuration $config,
+?LoggerInterface $logger = null)` for dependency injection; applications normally obtain
+resources through `AssinafyClient` instead.
+
+### `AssinafyClient`
+
+| Public method | Purpose / return |
+|---|---|
+| `__construct(Configuration $config, ?HttpClientInterface $httpClient = null, ?LoggerInterface $logger = null)` | Builds a client; omitted transport/logger become `GuzzleHttpClient` and `NullLogger`. |
+| `create(string $apiKey, string $accountId, string $baseUrl = Configuration::DEFAULT_BASE_URL): self` | API-key convenience factory. |
+| `fromArray(array $config): self` | Accepts the same keys documented for `Configuration::fromArray()`. |
+| `forAuth(string $baseUrl = Configuration::DEFAULT_BASE_URL): self` | Public/bootstrap client that sends no workspace credential. |
+| `forBearer(string $accessToken, string $accountId, string $baseUrl = Configuration::DEFAULT_BASE_URL): self` | Globally Bearer-authenticated workspace client. |
+| `accounts(): AccountResource` | Lazy, cached account resource. |
+| `contracts(): ContractResource` | Lazy, cached document-contract resource. |
+| `scheduledSends(): ScheduledSendResource` | Lazy, cached [scheduled-send resource](sdk/SCHEDULED_SENDS.md). |
+| `envelopes(): EnvelopeResource` | Lazy, cached [envelope resource](sdk/ENVELOPES.md). |
+| `embeddedSigning(): EmbeddedSigningResource` | Lazy, cached [embedded signing resource](sdk/EMBEDDED_SIGNING.md). |
+| `documents(): DocumentResource` | Lazy, cached document resource. |
+| `signers(): SignerResource` | Lazy, cached signer resource. |
+| `assignments(): AssignmentResource` | Lazy, cached assignment resource. |
+| `templates(): TemplateResource` | Lazy, cached template resource. |
+| `tags(): TagResource` | Lazy, cached workspace-tag resource. |
+| `fields(): FieldResource` | Lazy, cached field resource. |
+| `webhooks(): WebhookResource` | Lazy, cached webhook-management resource. |
+| `oauth(string $clientId, ?string $clientSecret = null): OAuthResource` | Marketplace OAuth resource for one registered application. Pass `null` as the secret for a public client. Deliberately **not** cached, so a rotated secret can never be served from a stale instance. Throws `ValidationException` on an empty client ID or a present-but-blank secret. |
+| `signerSession(): SignerSessionResource` | Lazy, cached signer-session resource. |
+| `signerDocuments(): SignerDocumentResource` | Lazy, cached signer-document resource. |
+| `users(): UserResource` | Lazy, cached authenticated-user resource. |
+| `webhookEvents(): WebhookEventParser` | Lazy, cached inbound webhook parser. |
+| `uploadAndRequestSignatures(string $filePath, array $signers, ?string $message = null, ?string $expiresAt = null, bool $waitForReady = true): array` | Composite upload → optional readiness wait → signer resolution/creation → virtual assignment. Returns `{document, assignment, signer_ids}`; completed remote steps are not rolled back if a later step fails. An exact email match is reused without updating its stored name/phone; update and verify it first when WhatsApp is required. DigitalCertificate and IdDocumentFaceMatchBasic entries must supply an existing signer ID after `government_id` is set and are not resolved by email. |
+| `getConfig(): Configuration` | Returns the immutable-by-interface client configuration. |
+| `getHttpClient(): HttpClientInterface` | Returns the injected/default transport. |
+| `getLogger(): LoggerInterface` | Returns the current application logger. |
+| `setLogger(LoggerInterface $logger): self` | Replaces the logger and propagates it to resources already created and the default transport proxy. |
+
+### `Configuration`
+
+Public constants are `SDK_VERSION`, `DEFAULT_BASE_URL`, and `SANDBOX_BASE_URL`.
+
+| Public method | Purpose / return |
+|---|---|
+| `__construct(string $apiKey, string $accountId, string $baseUrl = self::DEFAULT_BASE_URL, int $timeout = 30, int $connectTimeout = 10, ?string $accessToken = null)` | Validates credentials, account/base URL, and positive timeouts. Supply an API key or an access token, not both. Remote URLs require HTTPS; HTTP is loopback-only (`localhost`/`*.localhost`, `127.0.0.1`, `::1`). Credentials, query strings, and fragments are forbidden in the base URL. |
+| `fromArray(array $config): self` | Keys: `api_key`/`apiKey`, `account_id`/`accountId`, `access_token`/`accessToken`, `base_url`/`baseUrl`, `timeout`, `connect_timeout`/`connectTimeout`; legacy `webhook_secret` is ignored. API key, account ID, and base URL values must be strings; access token must be a string or `null`. Only timeout values accept either positive integers or positive integer strings, which are normalized to `int`. |
+| `forPublic(string $baseUrl = self::DEFAULT_BASE_URL): self` | Creates a no-credential public configuration. |
+| `forBearer(string $accessToken, string $accountId, string $baseUrl = self::DEFAULT_BASE_URL, int $timeout = 30, int $connectTimeout = 10): self` | Creates a global Bearer configuration. |
+| `isPublic(): bool` | Whether this is the public sentinel configuration. |
+| `isBearerAuthenticated(): bool` | Whether a global access token is configured. |
+| `getBaseUrl(): string` | Validated base URL normalized without a trailing slash. |
+| `getApiKey(): string` | Configured API key; empty for Bearer clients. |
+| `getAccessToken(): ?string` | Configured global Bearer token, if any. |
+| `getAccountId(): string` | Configured workspace ID. |
+| `getTimeout(): int` | Total request timeout in seconds. |
+| `getConnectTimeout(): int` | Connection timeout in seconds. |
+| `getHeaders(): array` | Default `Accept` plus `User-Agent: Assinafy-PHP-SDK/v{SDK_VERSION}`, and exactly one configured workspace credential; public clients receive neither credential header. |
+| `__debugInfo(): array` | Returns redacted diagnostic metadata only: base URL, authentication mode, a redacted account identifier, and timeout values. It never exposes credential values. |
+
+### Transport
+
+`HttpClientInterface` is the SDK's injectable transport contract; it is not PSR-18. The shipped
+`GuzzleHttpClient` implements every method below with the same signature. For `post()`, `put()`,
+and `patch()`, `null` omits the request body while an explicit array, including `[]`, sends JSON.
+The transport enforces `User-Agent: Assinafy-PHP-SDK/v{SDK_VERSION}` on every request, including
+public, signer-authenticated, multipart, and raw-body calls; per-request headers cannot replace it.
+Every `$uri` is version-relative to the configured base URL, for example `accounts/{accountId}`.
+Absolute URLs, protocol-relative URLs, and leading-slash paths are rejected; the configured base
+URL owns the `/v1` prefix shown in the operation tables, and requests cannot escape that base.
+
+| Public method | Behavior / return |
+|---|---|
+| `get(string $uri, array $params = [], array $headers = []): Response` | GET with query parameters and per-request headers. |
+| `post(string $uri, ?array $data = null, array $headers = [], array $query = []): Response` | POST with optional JSON body and query. |
+| `put(string $uri, ?array $data = null, array $headers = [], array $query = []): Response` | PUT with optional JSON body and query. |
+| `patch(string $uri, ?array $data = null, array $headers = [], array $query = []): Response` | PATCH with optional JSON body and query. |
+| `delete(string $uri, array $headers = [], array $query = [], array $data = []): Response` | DELETE with optional query and JSON body. An empty `$data` omits the body. |
+| `uploadFile(string $uri, string $filePath, array $data = [], array $headers = []): Response` | Multipart POST with binary `file` plus optional form parts. |
+| `postRaw(string $uri, string $body, string $contentType, array $query = [], array $headers = []): Response` | POST raw bytes with the supplied media type. |
+| `GuzzleHttpClient::__debugInfo(): array` | Returns redacted diagnostic metadata only: client/logger class names and default-header names, never header or credential values. |
+
+`GuzzleHttpClient::__construct(Configuration $config, ?LoggerInterface $logger = null,
+?GuzzleHttp\ClientInterface $client = null)` builds the production Guzzle client or accepts an
+injected one. It disables redirects, applies configured timeouts/headers, redacts diagnostics,
+wraps network failures in `NetworkException`, and converts non-2xx HTTP responses or non-2xx
+application-envelope statuses to `ApiException`.
+An injected concrete Guzzle client must not carry default `Authorization` or `X-Api-Key` headers
+or a default HTTP `auth` option:
+the SDK owns per-request authentication routing and rejects defaults that could leak a workspace
+credential into a public or signer-scoped call. Its `base_uri` must also match the validated
+`Configuration` base URL.
+An application-supplied `HttpClientInterface` owns its wire behavior and must send
+`User-Agent: Assinafy-PHP-SDK/v{SDK_VERSION}` on every Assinafy request.
+
+### Response and redaction helpers
+
+| Class / public method | Behavior / return |
+|---|---|
+| `Response::__construct(int $statusCode, array $headers, string $body)` | Captures transport output and parses JSON objects/arrays once. |
+| `Response::getStatusCode(): int` | HTTP status. |
+| `Response::getHeaders(): array` | Response headers in their captured shape. |
+| `Response::getBody(): string` | Raw body bytes/text. |
+| `Response::getData(): ?array` | Parsed JSON array/object, or `null` for empty, invalid, scalar, or binary content. |
+| `Response::isSuccess(): bool` | Status in 200–299. |
+| `Response::isClientError(): bool` | Status in 400–499. |
+| `Response::isServerError(): bool` | Status 500 or greater. |
+| `LogRedactor::redact(array $data): array` | Recursively masks recognized credential keys and credential-bearing text. Key matching covers snake_case, kebab-case, and camelCase. |
+| `LogRedactor::redactRequestOptions(array $options): array` | Redacts Guzzle options, raw bodies, streams, and multipart contents. |
+| `LogRedactor::summarizeRequestOptions(array $options): array` | Returns payload-free query/header/body metadata for diagnostics. |
+| `LogRedactor::redactBody(string $body): string` | Redacts a JSON body or replaces non-JSON with a byte-count placeholder. |
+| `LogRedactor::redactText(string $text): string` | Masks credentials in URLs, headers, and exception-style text, including signer access codes in `/sign/{code}` and `/verify/{code}` links. |
+
+`LogRedactor::PLACEHOLDER` is the public replacement string `[redacted]`.
+
+### Webhook, logger, and exception support
+
+| Class / public method | Behavior / return |
+|---|---|
+| `WebhookEventParser::verifySignature(string $payload, array $headers, string $secret, int $toleranceSeconds = 300, ?int $now = null): bool` | Standard Webhooks check: HMAC-SHA256 of `{webhook-id}.{webhook-timestamp}.{raw body}` keyed by the base64 key after `whsec_`, compared in constant time against every `v1,` entry of `webhook-signature`; also rejects a timestamp outside the tolerance and missing headers. Header names are case-insensitive and `$_SERVER` keys are accepted. Throws `ValidationException` for a secret without the `whsec_` base64 form. Local; no request. |
+| `WebhookEventParser::extractEvent(string $payload): ?array` | Decodes a JSON object/array-shaped webhook body or returns `null`. |
+| `WebhookEventParser::getEventType(?array $event): ?string` | Returns `event`. |
+| `WebhookEventParser::getEventData(?array $event): array` | Returns the polymorphic `object` entity. |
+| `WebhookEventParser::getEventPayload(?array $event): array` | Returns event-specific `payload`. |
+| `WebhookEventParser::getAccountId(?array $event): ?string` | Returns `account_id`. |
+| `Iso8601::reasonInvalid(string $value): ?string` | Returns why an expiration value is unusable, or `null` when it is valid. Accepts a real calendar date, a date-time interpreted as UTC when it has no offset, or a date-time with `Z` or `±HH:MM`. A date alone expires at 23:59 UTC. Shared by `assignments()->create()`, `resetExpiration()` and `uploadAndRequestSignatures()` so all three reject the same values with the same wording. |
+| `MutableLogger::__construct(LoggerInterface $logger)` | Creates the internal logger proxy shared by existing resources and transport. |
+| `MutableLogger::setLogger(LoggerInterface $logger): void` | Replaces the proxy target. |
+| `MutableLogger::getLogger(): LoggerInterface` | Returns the proxy target. |
+| `MutableLogger::log($level, $message, array $context = []): void` | Delegates PSR-3 logging; inherited `emergency()` through `debug()` convenience methods call it. |
+| `AssinafyException::__construct(string $message = '', int $code = 0, ?Throwable $previous = null, array $context = [])` | Base SDK exception with diagnostic context. |
+| `AssinafyException::getContext(): array` | Returns context. |
+| `AssinafyException::setContext(array $context): self` | Replaces context and returns the exception. |
+| `ApiException::__construct(string $message, int $statusCode, ?array $responseData = null, ?Throwable $previous = null, array $responseHeaders = [])` | Represents a non-success HTTP or application-envelope response. `getResponseData()` and inherited `getContext()['response_data']` expose the parsed error payload, which may contain sensitive values. |
+| `ApiException::getStatusCode(): int` | HTTP status. |
+| `ApiException::getResponseData(): ?array` | Parsed error payload. |
+| `ApiException::getErrorCode(): ?string` | The refusal `code` (`PlanRestricted`, `InsufficientScope`, `DocumentClosed`, `TagInUse`, `ContractChanged`, …) when the API sent one; branch on it rather than on the message. Field-level `400`s list `errors[]` entries `{field, code, message}` in `getResponseData()`. |
+| `ApiException::getResponseHeaders(): array` | Normalized response headers. |
+| `ApiException::getResponseHeaderLine(string $name): string` | Case-insensitive comma-joined header lookup. |
+| `ApiException::isRateLimited(): bool` | True for `429 Too Many Requests`. |
+| `ApiException::getRetryAfter(): ?int` | Seconds from `Retry-After` (an HTTP-date is converted to remaining seconds); `null` when absent. |
+| `ApiException::getRateLimit(): ?array` | `['limit' => int, 'remaining' => int, 'reset' => int]` from the `X-Rate-Limit-*` headers; `null` unless all three are present. |
+| `ApiException::fromResponse(int $statusCode, array $responseData, ?Throwable $previous = null, array $responseHeaders = []): self` | Factory using `message`, then `error`, then a safe fallback. |
+| `ValidationException::__construct(string $message = 'Validation failed', array $errors = [], int $code = 422)` | Local structured validation failure. `getErrors()` and inherited `getContext()['errors']` expose the validation details, which may contain sensitive input. |
+| `ValidationException::getErrors(): array` | Structured input errors. |
+| `ValidationException::fromArray(array $errors): self` | Factory with the default message/code. |
+
+`NetworkException` adds no methods; it inherits `AssinafyException`. Standard methods inherited
+from PHP's `Exception` and PSR-3's `AbstractLogger` retain their upstream contracts and are not
+redeclared by this SDK.
+
+## Accounts (`AccountResource`)
+
+Workspace-authenticated operations accept either API-key or Bearer authentication in the published contract. A globally Bearer-authenticated client needs no per-call token; a public bootstrap client must pass one to `list()` or `create()`.
+
+| SDK method | Official operation | Auth | Request | SDK success return | Statuses |
+|---|---|---|---|---|---|
+| `list(?string $accessToken = null)` | [`GET /v1/accounts`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts) | Workspace | No parameters; optional Bearer token lets a bootstrap client discover accounts. `null` uses configured authentication. | Envelope with `data: Account[]`; this endpoint is not declared paginated. | `200; 401, 500` |
+| `get($expand = null)` | [`GET /v1/accounts/{accountId}`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D) | Workspace | Configured `accountId`; optional `expand=signing_features`. See [workspace settings](sdk/WORKSPACE.md). | Unwrapped `Account`. | `200; 401, 404, 500` |
+| `create(string $name, ?string $notificationSenderType = null, ?string $accessToken = null)` | [`POST /v1/accounts`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts) | Workspace | Required JSON `name`; optional `notification_sender_type: "User" \| "Account"`; optional Bearer token. `null` uses configured authentication. | Unwrapped `Account`. | `200; 400, 401, 403 FreeWorkspaceLimit, 500` |
+| `update($name, $notificationSenderType)` | [`PUT /v1/accounts/{accountId}`](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D) | Workspace | Required JSON object containing either optional `name` and/or `notification_sender_type`. The SDK refuses an empty update. | Unwrapped `Account`. | `200; 400, 401, 500` |
+| `delete($force)` | [`DELETE /v1/accounts/{accountId}`](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D) | Workspace | Optional JSON body `{force: boolean}`. This is a body field, not a query parameter. | Envelope with `data: []`. A 400 restriction response may include `restrictions[]` with `code`, `message`, and `account_ids[]`. | `200; 400, 401, 403, 404, 500` |
+| `theme()` | [`GET /v1/accounts/{accountId}/theme`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftheme) | Workspace | Configured account path only. | Unwrapped `AccountTheme`. | `200; 401, 500` |
+| `downloadLogo()` | [`GET /v1/accounts/{accountId}/logo`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Flogo) | Workspace | No body. | Raw image bytes (`image/*`). | `200; 401, 404, 500` |
+| `uploadLogo($filePath)` | [`POST /v1/accounts/{accountId}/logo`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Flogo) | Workspace | Required multipart `file` binary part. | Success envelope fields (`status`, `message`). | `200; 400, 401, 500` |
+| `deleteLogo()` | [`DELETE /v1/accounts/{accountId}/logo`](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Flogo) | Workspace | No body. | Success envelope fields. | `200; 401, 500` |
+| `stats($granularity, $month)` | [`GET /v1/accounts/{accountId}/stats`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fstats) | Workspace | Optional `granularity: monthly\|daily`; the API requires `month: YYYY-MM` when `granularity=daily`. | Unwrapped `DocumentStatsRow[]`. | `200; 400, 401, 500`. |
+
+`stats()` returns the last 12 months in monthly mode or every zero-filled day of the selected
+month in daily mode when the route is available.
+
+## Assignments (`AssignmentResource`)
+
+The assignment request field is `signers`.
+
+### Verification and notification methods
+
+Each signer on an assignment carries a **verification method** (how they prove their identity
+before signing) and one **notification method** (how they are told a signature is being requested),
+set through `signers[].verification_method` and `signers[].notification_methods`. The two are
+coupled: send one, both or neither, and the missing side is inferred. Sending neither defaults
+both to `Email`.
+
+| Verification | Constant | What the signer does | Requirements |
+|---|---|---|---|
+| `Email` | `AssignmentResource::VERIFICATION_EMAIL` | Enters a code received by email before signing. | An email address on the signer. |
+| `Whatsapp` | `AssignmentResource::VERIFICATION_WHATSAPP` | Enters a code received over WhatsApp before signing. | A `whatsapp_phone_number` on the signer; paid subscriptions only. Requires the WhatsApp notification channel — the two always travel together. |
+| `IdDocumentFaceMatchBasic` | `AssignmentResource::VERIFICATION_ID_DOCUMENT_FACE_MATCH_BASIC` | Hosted government-ID capture, face matching and liveness. | Account feature, valid CPF in `government_id`, explicit biometric-processing consent before capture; a per-signer fee from `estimateCost()`. |
+| `DigitalCertificate` | `AssignmentResource::VERIFICATION_DIGITAL_CERTIFICATE` | Signs with their own ICP-Brasil certificate — **A1** (a software file on the device) or **A3** (a smart card or token) — through the Web PKI browser extension, producing a qualified PAdES signature. | `method: virtual`, the account's Digital Certificate feature (Standard and Pro plans), a valid CPF or CNPJ in the signer's `government_id`, and the signer alone in its signing step. A CPF uses an e-CPF or an e-CNPJ naming that person as legal representative; a CNPJ uses an e-CNPJ for that company. |
+
+| Notification | Constant | Delivers | Requirements |
+|---|---|---|---|
+| `Email` | `AssignmentResource::NOTIFICATION_EMAIL` | An email invitation with a link to sign. | An email address on the signer. |
+| `Whatsapp` | `AssignmentResource::NOTIFICATION_WHATSAPP` | A WhatsApp message with a link to sign. | A `whatsapp_phone_number` on the signer; paid subscriptions only. |
+
+Only matching combinations are accepted; an invalid pairing returns `400`. The SDK enforces the
+same matrix locally, before the request is sent.
+
+| Verification method | Allowed notification methods |
+|---|---|
+| `Email` | `Email` |
+| `Whatsapp` | `Whatsapp` |
+| `DigitalCertificate` | `Email` or `Whatsapp` |
+| `IdDocumentFaceMatchBasic` | `Email` or `Whatsapp` |
+
+Exactly one notification method is allowed per signer. An explicit
+`notification_methods: []` is preserved rather than replaced.
+
+Email and WhatsApp verification are not priced on their own — the **notification** they are
+paired with is what is billed, which is why WhatsApp verification costs what WhatsApp
+notification costs. The exceptions are `DigitalCertificate` and `IdDocumentFaceMatchBasic`, which
+add their own per-signer charge on top of the notification.
+
+| Per signer | Credits |
+|---|---|
+| Email verification and notification | 0 |
+| WhatsApp verification and notification | Plan-dependent; use the estimate breakdown |
+| DigitalCertificate signature | Current `unit_cost` from the `SignatureDigitalCertificate` estimate breakdown, charged per signature on top of notification |
+| IdDocumentFaceMatchBasic verification | Plan-dependent; the `VerificationIdDocumentFaceMatchBasic` estimate breakdown line, on top of notification |
+
+Notification cost is charged per signer, on top of the document cost: two signers notified by
+email cost 0 credits; paid-channel prices depend on the workspace plan. Use `estimateCost()` for the exact
+total before creating an assignment.
+
+By default every signer is notified as soon as the assignment is created. When `signers[].step`
+defines a signing order, each signer's notification is held until their step activates: step 1 is
+notified at creation, and a later step only after every signer in the previous step has finished.
+
+A1 and A3 differ only in where the signer's private key lives; both reach the API through the same
+`DigitalCertificate` verification method, and the SDK sends the same payload for either. The
+signature is completed in the browser through the Web PKI extension, so the ordinary
+`signerSession()->sign()` path cannot complete it. The SDK does not implement the Web PKI
+browser protocol. The resulting qualified signature is downloadable as the `pades` artifact.
+Certificate completion operates on the signer's virtual item; the ordinary signing endpoint
+refuses a certificate signer, so a placed-field `collect` assignment cannot be completed.
+
+### Assignment creation body
+
+Each signer may include `sign_as` (nullable, default `Sign`); see the complete
+[capacity values and read method](sdk/SIGNER_DELIVERY.md#signer-capacity-on-the-certificate).
+
+```text
+method*                 "virtual" | "collect"
+signers*[]
+  id*                   signer ID
+  verification_method   "Email" | "Whatsapp" | "DigitalCertificate" | "IdDocumentFaceMatchBasic"
+  notification_methods  empty array or one of "Email" | "Whatsapp"
+  step                  positive sequential-signing step
+  embedded              boolean, default false; Email or Whatsapp verification; Embed feature
+entries[]               required in practice for collect
+  page_id
+  fields[]
+    signer_id
+    field_id
+    display_settings    DisplaySettings object; when present its component requires:
+      left*             number >= 0; pixels from the page's left edge
+      top*              number >= 0; pixels from the page's top edge
+      width*            number > 0; rectangle width in pixels
+      height*           number > 0; rectangle height in pixels
+      fontSize*         number > 0; size in the page-image coordinate system
+      fontFamily        optional string presentation metadata
+      backgroundColor   optional CSS-compatible color string
+message                 invitation text
+expires_at              ISO-8601 date or date-time; missing offset means UTC; date alone means 23:59 UTC
+copy_receivers[]        signer IDs
+max_total_credits       number >= 0; 409 CreditCeilingExceeded when the request costs more
+```
+
+`DisplaySettings` uses the document page's 150-DPI image coordinate system, measured from the
+upper-left corner. The rectangle must remain inside the selected page's `width` and `height`; the
+API does not clamp out-of-bounds values. The containing collect-field object does not mark
+`display_settings` required, but once supplied all five starred component properties are required.
+
+When `step` is supplied, every signer must have one and steps must be contiguous from 1. An
+ordinary request accepts at most one notification method. For Email/WhatsApp verification, a
+non-empty notification must match; if only one side is supplied, the API infers the other, and
+omitting both defaults to Email. DigitalCertificate and IdDocumentFaceMatchBasic accept either notification channel. Explicit
+`notification_methods: []` is preserved instead of replaced.
+
+`DigitalCertificate` requires the account feature and an existing signer whose valid CPF or CNPJ has
+been set through `signers()->create()` or `signers()->update(..., ['government_id' => ...])`. That signer must be alone in its
+signing step and the assignment method must be `virtual`. Cost estimates report the current price per
+certificate signer under `SignatureDigitalCertificate`, on top of any notification cost. The SDK
+rejects `collect` during both creation and estimation with `ValidationException`; callers can
+branch on `getErrors()['code'] === AssignmentResource::ERROR_DIGITAL_CERTIFICATE_REQUIRES_VIRTUAL`
+(`digital_certificate_requires_virtual_assignment`). See the signer-session limitation below.
+
+| SDK method | Official operation | Auth | Request | SDK success return | Statuses |
+|---|---|---|---|---|---|
+| `create($documentId, $signers, $method, $options)` | [`POST /v1/documents/{documentId}/assignments`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments) | Workspace | Required JSON in [Assignment creation body](#assignment-creation-body). String signer IDs are normalized to `{id}`. SDK validates the ordinary max-one/coupling rules, requires a DigitalCertificate signer to use `virtual` and be alone in its step, and rejects `embedded: true` with DigitalCertificate or IdDocumentFaceMatchBasic. | Unwrapped `Assignment`. | `200; 400, 401, 403 FreePlanSignerLimit/PlanRestricted/InsufficientScope, 404, 409 CreditCeilingExceeded, 500` |
+| `list($page, $perPage, $filters)` | [`GET /v1/assignments`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fassignments) | Workspace | Query `accountId` (required unless the request uses an OAuth token; supplied from `Configuration`), `page`, `per-page`, and `sort` through `$filters`: `created_at` (default, oldest first), `expires_at` or `id`, with a `-` prefix for descending. | Envelope with `data: Assignment[]` and normalized `pagination`. | `200; 400, 401, 403, 404, 500` |
+| `estimateCost($documentId, $signers, $method, $options)` | [`POST /v1/documents/{documentId}/assignments/estimate-cost`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2Festimate-cost) | Workspace | Published JSON properties are optional `method: virtual\|collect`, `signers: [{verification_method?, notification_methods?, sign_as?}]`, and `entries: object[]`; signer IDs are not part of estimate entries, and `sign_as` does not change the price. The SDK requires at least one signer in both modes, plus entries for collect and rejects DigitalCertificate unless the method is `virtual`. The API answers 400 when a DigitalCertificate signer shares its step or an embedded signer uses DigitalCertificate or IdDocumentFaceMatchBasic. | Unwrapped `CostEstimate`. | `200; 400, 401, 403 FreePlanSignerLimit/PlanRestricted/InsufficientScope, 404, 500` |
+| `resend($documentId, $assignmentId, $signerId)` | [`PUT /v1/documents/{documentId}/assignments/{assignmentId}/signers/{signerId}/resend`](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Fsigners%2F%7BsignerId%7D%2Fresend) | Workspace | Path parameters only. | Unwrapped `{is_sent, document_id, signer_id}`. | `200; 400 not pending, past its deadline, already signed, earlier step, or reminded within 2 minutes or 10 times in 24 hours, 401, 403, 404, 500` |
+| `estimateResendCost($documentId, $assignmentId, $signerId)` | [`POST /v1/documents/{documentId}/assignments/{assignmentId}/signers/{signerId}/estimate-resend-cost`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Fsigners%2F%7BsignerId%7D%2Festimate-resend-cost) | Workspace | Path parameters only. | Unwrapped `ResendCostEstimate`. | `200; 401, 500` |
+| `resetExpiration($documentId, $assignmentId, $expiresAt)` | [`PUT /v1/documents/{documentId}/assignments/{assignmentId}/reset-expiration`](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Freset-expiration) | Workspace | Required JSON body with the `expires_at` key: an ISO-8601 date or date-time at least one hour in the future, or `null` to remove the expiration. A missing offset means UTC; a date alone means 23:59 UTC. Not allowed once the document is closed. | Unwrapped `Assignment`; `expires_at` is `null` after clearing. | `200; 400, 401, 404, 500` |
+| `whatsappNotifications($documentId, $assignmentId)` | [`GET /v1/documents/{documentId}/assignments/{assignmentId}/whatsapp-notifications`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Fwhatsapp-notifications) | Workspace | Path parameters only. | Unwrapped `WhatsappNotification[]`. Sandbox messages are simulated and may expose test signing codes in button URLs. | `200; 401, 500` |
+
+### Identity-document review
+
+| SDK method | Official operation | Auth | Request | SDK success return | Statuses |
+|---|---|---|---|---|---|
+| `identityVerification($documentId, $assignmentId, $signerId)` | [`GET /v1/documents/{documentId}/assignments/{assignmentId}/signers/{signerId}/identity-verification`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Fsigners%2F%7BsignerId%7D%2Fidentity-verification) | Workspace | Three path IDs; no body. Verification must exist. | Unwrapped `SignerIdentityReview`. | 200; 401, 403, 404, 500 |
+| `identityVerificationImage($documentId, $assignmentId, $signerId, $name)` | [`GET /v1/documents/{documentId}/assignments/{assignmentId}/signers/{signerId}/identity-verification/images/{name}`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Fsigners%2F%7BsignerId%7D%2Fidentity-verification%2Fimages%2F%7Bname%7D) | Workspace | Path IDs and image name from the open review: `document_front`, `document_back`, `document_pdf`, `face`. | Raw JPEG/PNG/PDF bytes; provider evidence is unavailable after a decision. Not available to third-party OAuth applications, whatever their scopes. | 200; 401, 403, 404, 500 |
+| `reviewIdentityVerification($documentId, $assignmentId, $signerId, $decision, $note = null)` | [`POST /v1/documents/{documentId}/assignments/{assignmentId}/signers/{signerId}/identity-verification/review`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Fsigners%2F%7BsignerId%7D%2Fidentity-verification%2Freview) | Workspace | JSON `{decision: "Approved"\|"Rejected", note?: string?}`; note max 2000 characters. Requires InReview and pending_signature/pending_identity_review. | Unwrapped `SignerIdentityReview`; rejection cancels the document and notifies all signers/copy receivers. Not available to third-party OAuth applications, whatever their scopes. | 200; 400, 401, 403, 404, 500 |
+
+## API keys and user sign-in
+
+The SDK authenticates with a workspace API key created in the Assinafy app, or with an OAuth 2.0
+access token from a marketplace application (see below). It has no login, password, two-factor or
+API-key management methods; users manage those in the Assinafy app.
+
+## Marketplace OAuth (`OAuthResource`)
+
+Obtain the resource with `AssinafyClient::forAuth()->oauth($clientId, $clientSecret)`. Use OAuth
+only when your application acts on **someone else's** workspace; automating your own needs an API
+key. Full request/response walkthroughs, scope rules, refresh-token handling and the go-live
+checklist are in [OAUTH.md](sdk/OAUTH.md).
+
+Every operation here uses a **flat** body in both directions. RFC 6749 §5.1/§5.2, RFC 8414,
+RFC 9728 and OIDC Core §5.3.2 all forbid the `{status, message, data}` envelope, so these methods
+return the decoded body as-is instead of unwrapping `data`. Token and revocation failures are flat
+`{error, error_description}` objects, which makes `ApiException::getMessage()` the machine-readable
+RFC code applications branch on; `getResponseData()['error_description']` holds the human-readable
+text. Userinfo is the exception — it authenticates like any other API route, so its `401`/`403`
+arrive in the ordinary envelope.
+
+OAuth is deployed to production and sandbox. The sandbox issuer is
+`https://auth-sandbox.assinafy.com.br` (`OAuthResource::SANDBOX_ISSUER`); `startAuthorization()`
+and `authorizationServerMetadata()` default to it on a client whose base URL is
+`Configuration::SANDBOX_BASE_URL`, and to `DEFAULT_ISSUER` otherwise. For any other deployment,
+discover metadata from the selected API origin and pass its issuer. Token exchange, refresh and revocation still need a registered app.
+
+| SDK method | Official operation | Auth | Request | SDK success return | Statuses |
+|---|---|---|---|---|---|
+| `startAuthorization(string $redirectUri, array $scopes, array $options = [])` | Browser navigation to `GET {issuer}/oauth/authorize` | None | Builds rather than requests the URL; no HTTP call. Mints a fresh 43-character `code_verifier` and `state` per call, adds `nonce` only when `openid` is requested, and sends `response_type=code`, `code_challenge_method=S256` and `resource`. `$options` overrides `state`, `code_verifier`, `nonce`, `issuer` (default: the environment's issuer), `authorization_endpoint`, `resource` (default: the API origin). | `{authorization_url, state, code_verifier, code_challenge, redirect_uri, issuer, resource, nonce?}` — the transaction to persist in the user's session. | Local only. Throws `ValidationException` on a non-HTTPS or fragment-bearing redirect URI, an empty scope list, a scope outside the RFC 6749 `scope-token` grammar (for example one containing a space, `"`, `\`, a control or a non-ASCII character), or a verifier outside the 43–128 unreserved-character grammar. |
+| `handleCallback(array $query, array $transaction)` | Your redirect URI | None | Verification only; no HTTP call. Compares `state` with `hash_equals` and requires `iss` to equal the transaction's issuer, both before the code is used. | The single-use authorization code string, valid for 60 seconds. | Local only. `ValidationException` on a missing/mismatched `state`, an absent or foreign `iss`, or no code. `ApiException` 400 carrying `access_denied`, `invalid_scope`, `invalid_request`, `unsupported_response_type` or `invalid_target`. |
+| `exchangeCode(string $code, array $transaction)` | [`POST /v1/oauth/token`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Foauth%2Ftoken) | Client credentials | Form-encoded `grant_type=authorization_code`, `code`, `redirect_uri`, `code_verifier`, `resource`, `client_id`, and `client_secret` for confidential clients. `redirect_uri`, `code_verifier` and `resource` are read from the stored transaction so they match the authorization request byte for byte. | Flat `{access_token, token_type, expires_in, scope, refresh_token?, id_token?}`. `refresh_token` requires approved `offline_access`; `id_token` requires `openid`. `scope` reports what was actually granted and never lists `offline_access`. | `200; 400 invalid_grant/invalid_target/unsupported_grant_type, 401 invalid_client, 429, 500` |
+| `refresh(string $refreshToken)` | [`POST /v1/oauth/token`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Foauth%2Ftoken) | Client credentials | Form-encoded `grant_type=refresh_token`, `refresh_token`, `client_id`, optional `client_secret`. | Same flat shape, with a **new** `refresh_token` that retires the one just used. | `200; 400 invalid_grant, 401 invalid_client, 429, 500` |
+| `revoke(string $token, ?string $tokenTypeHint = null)` | [`POST /v1/oauth/revoke`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Foauth%2Frevoke) | Client credentials | Form-encoded `token`, `client_id`, optional `client_secret` and `token_type_hint: access_token\|refresh_token`. | The decoded body: `[]` for an empty body, or the API's `{status, message, data: []}` envelope. Every token outcome — revoked, already revoked, unknown, malformed — answers 200, so success is not evidence the token existed. | `200; 401 invalid_client, 500` |
+| `userinfo(string $accessToken)` | [`GET /v1/oauth/userinfo`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Foauth%2Fuserinfo) | OAuth Bearer | No body or query. The SDK sends the token in `Authorization: Bearer` per the OIDC contract; the published OpenAPI also lists `apiKeyAuth` for this operation. | Flat `{sub, name?, email?, email_verified?}`. `name` requires `profile`, `email` requires `email`. | `200; 401, 403, 500` (ordinary envelope) |
+| `protectedResourceMetadata()` | [`GET /.well-known/oauth-protected-resource`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2F.well-known%2Foauth-protected-resource) | None | No parameters. Fetched with a separate credential-free client at the configured API origin, since the document sits above the `/v1` prefix. | Flat `{resource, authorization_servers, scopes_supported, bearer_methods_supported}`. `scopes_supported` omits `offline_access` by design. | `200; 500`. Deployed in production and sandbox; `authorization_servers` names the environment's issuer. |
+| `authorizationServerMetadata(?string $issuer = null)` | RFC 8414 `GET {issuer}/.well-known/oauth-authorization-server` | None | No parameters; the issuer defaults to `OAuthResource::SANDBOX_ISSUER` on a sandbox client and `DEFAULT_ISSUER` otherwise. Served only by the authorization server, never by this API, so it uses a separate credential-free client for that origin. | Flat `{issuer, authorization_endpoint, token_endpoint, revocation_endpoint, userinfo_endpoint, jwks_uri, scopes_supported, response_types_supported, grant_types_supported, code_challenge_methods_supported, token_endpoint_auth_methods_supported, authorization_response_iss_parameter_supported, client_id_metadata_document_supported}`. | `200`. Outside this API's OpenAPI document. |
+
+| Static helper | Purpose / return |
+|---|---|
+| `createCodeVerifier(): string` | 43 characters from the RFC 7636 unreserved set. `startAuthorization()` calls it; use it directly only when your framework owns the session material. |
+| `codeChallenge(string $codeVerifier): string` | The S256 challenge: base64url of the raw SHA-256 of the verifier. |
+| `createState(): string` | The random per-attempt `state` that protects the callback against CSRF. |
+| `__debugInfo(): array` | Returns `{client_id, client_type}` only, where `client_type` is `confidential` or `public`. The client secret never appears in a diagnostic dump. |
+
+Constants: `DEFAULT_ISSUER`, `SANDBOX_ISSUER`, `AUTHORIZATION_SERVER_METADATA_PATH`,
+`PROTECTED_RESOURCE_METADATA_PATH`, `CODE_CHALLENGE_METHOD`, `GRANT_AUTHORIZATION_CODE`,
+`GRANT_REFRESH_TOKEN`, `TOKEN_TYPE_HINT_ACCESS`, `TOKEN_TYPE_HINT_REFRESH`, the ten
+`SCOPE_*` values and the `SCOPES` list. `SCOPES` is supplied for autocompletion;
+`startAuthorization()` does not reject an unlisted scope, because the authorization server may
+publish new ones — it only rejects a scope outside the RFC 6749 `scope-token` grammar (empty, or
+containing a space, `"`, `\`, a control or a non-ASCII character), since `scope` is a
+space-delimited list on the wire.
+
+A token belongs to the one workspace the user selected. After the exchange, call
+`accounts()->list($accessToken)` — it returns exactly that workspace — and store `data[0].id`
+with the connection, then use `AssinafyClient::forBearer($accessToken, $authorizedAccountId)`
+for resource calls. Any other workspace answers `403`.
+
+A successful call does not validate an OIDC ID token: verify its RS256 signature against `jwks_uri`,
+plus issuer, audience, expiration and nonce, with a maintained OIDC implementation. The SDK ships
+no JWT implementation, no token storage, no refresh lock and no automatic renewal. Refresh tokens
+rotate on every use and a replayed one ends the whole connection, so persist the replacement under
+a per-connection lock before using the response. A `403` carrying
+`WWW-Authenticate: Bearer error="insufficient_scope"` names the missing permission in its `scope`
+parameter; read it with `ApiException::getResponseHeaderLine('WWW-Authenticate')` and reconnect
+rather than retry.
+
+## Authenticated user (`UserResource`)
+
+| SDK method | Official operation | Auth | Request | SDK success return | Statuses |
+|---|---|---|---|---|---|
+| `get(?string $accessToken = null)` | [`GET /v1/users/self`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fusers%2Fself) | Workspace | No parameters; optional Bearer override, otherwise configured API-key or global-Bearer authentication. | Unwrapped `AuthUser`. The response may carry it directly in `data` or at `data.user` beside `data.accounts`; the SDK normalizes both. Not available to OAuth access tokens. | `200; 401, 403 OAuth token, 500` |
+| `stats(string $granularity = "monthly", ?string $month = null, ?string $accessToken = null)` | [`GET /v1/users/self/stats`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fusers%2Fself%2Fstats) | Workspace | Optional `granularity: monthly\|daily`; SDK requires valid `month: YYYY-MM` for daily; optional Bearer override. | Unwrapped `DocumentStatsRow[]`, summed across the user's accounts. Not available to OAuth access tokens; use `accounts()->stats()`. | `200; 400, 401, 403 OAuth token, 500`. |
+| `notificationPreferences(?string $accessToken = null)` | [`GET /v1/users/self/notification-preferences`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fusers%2Fself%2Fnotification-preferences) | Workspace | No parameters; optional Bearer override. | Full unwrapped 13-key `NotificationPreferences` boolean map. Not available to third-party OAuth applications. | `200; 401, 403 OAuth application, 500`. |
+| `updateNotificationPreferences(array $preferences, ?string $accessToken = null)` | [`PUT /v1/users/self/notification-preferences`](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fusers%2Fself%2Fnotification-preferences) | Workspace | Non-empty partial JSON map containing any documented key with a boolean value; omitted keys remain unchanged. | Full unwrapped 13-key map. Not available to third-party OAuth applications. | `200; 400, 401, 403 OAuth application, 500`. |
+
+
+All 13 preferences default to `true`. They control owner-facing document and contract email; welcome,
+password-reset, invitation, account-deletion, and other account/security emails are not
+configurable. The read and update operations return this unwrapped shape:
+
+```json
+{
+  "DocumentCompleted": true,
+  "SignerDeclined": true,
+  "DocumentCancelled": true,
+  "DocumentAboutToExpire": true,
+  "DocumentExpired": true,
+  "DocumentExpirationReset": true,
+  "DocumentProcessingFailed": true,
+  "TemplateProcessingFailed": true,
+  "SignerWhatsappFailed": true,
+  "ContractRenewalNotice": true,
+  "ContractExpiring": true,
+  "ContractExpired": true,
+  "ContractRenewed": true
+}
+```
+
+A partial update request may be as small as
+`{"DocumentAboutToExpire": false}`; the success response is still the full map above with that
+value changed.
+
+## Documents (`DocumentResource`)
+
+Document uploads accept PDF, DOC, DOCX or ODT files up to 25 MB and 2,000 pages; the API converts
+Word and OpenDocument files to PDF. Before upload, the SDK requires an existing readable regular
+`.pdf`, `.doc`, `.docx` or `.odt` file that is not empty ("File is empty") and no larger than
+25 MB. For a `.pdf` it also verifies a `%PDF-x.y` header in the first 1 KiB and a `%%EOF` marker in
+the final 1 KiB, so a renamed or obviously truncated PDF fails locally. The API still performs
+authoritative parsing and enforces the page limit.
+
+The published contract also lets a signer access code read a document, its `original` download,
+thumbnail and page renders (answering `400` before the signer's step and `410` once the code
+closes). The `DocumentResource` methods below use the workspace credential.
+
+| SDK method | Official operation | Auth | Request | SDK success return | Statuses |
+|---|---|---|---|---|---|
+| `upload($filePath)` | [`POST /v1/accounts/{accountId}/documents`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments) | Workspace | Required multipart `file`: PDF, DOC, DOCX or ODT. | Unwrapped `Document`. | `200; 400, 401, 500` |
+| `get($documentId, $expand = null)` | [`GET /v1/documents/{documentId}`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D) | Workspace | Path ID and optional `expand=envelope_id,envelope`. | Unwrapped `Document`. | `200; 401, 403, 404, 500` |
+| `list($page, $perPage, $filters)` | [`GET /v1/accounts/{accountId}/documents`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments) | Workspace | Query: `status`, `envelope_id` (only that envelope's members), `method: virtual\|collect`, `search` (partial match on the document name, signer `full_name` or signer `email`), `tags` (comma-separated tag IDs; documents must carry ALL listed tags), `sort` (`name` or `updated_at`, `-` prefix for descending; default `-updated_at`), `page`, `per-page`. | Envelope with `data: Document[]` and normalized `pagination`. | `200; 400 envelope_id not text, 401, 403, 404, 500` |
+| `search($term, $page, $perPage, $filters)` | [`GET /v1/accounts/{accountId}/documents/search`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2Fsearch) | Workspace | Query: `search` (matches the document name, signer `full_name` or signer `email`), `status`, `envelope_id`, `sort` (as in `list`), `page`, `per-page`. | Envelope with normalized `pagination`; entries are the compact document shape without `assignment` and `pages`. | `200; 400 envelope_id not text, 401, 403, 404, 500` |
+| `rename($documentId, $name)` | [`PATCH /v1/documents/{documentId}`](https://api.assinafy.com.br/v1/docs/markdown?method=patch&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D) | Workspace | Required JSON `{name}`. Only valid before signing starts. | Unwrapped `Document`. | `200; 400, 401, 404, 500` |
+| `delete($documentId)` | [`DELETE /v1/documents/{documentId}`](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D) | Workspace | Path ID only. A `pending_signature` or `pending_identity_review` document is cancelled first, as `cancel()` does, and its signers and owner are told. | Envelope with `data: []`. | `200; 400 certificated or still processing, 401, 403, 404, 409 EnvelopeOpen, 500` |
+| `cancel($documentId)` | [`PUT /v1/documents/{documentId}/cancel`](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fcancel) | Workspace (`documents:write`) | Path ID only. Allowed from `pending_signature` or `pending_identity_review`; the document moves to `rejected_by_user` and is kept with its files and history. A document of an open envelope is cancelled through the envelope. | Unwrapped `Document`. | `200; 400, 401, 403, 404, 409 EnvelopeOpen/DocumentClosed, 500` |
+| `download($documentId, $artifact)` | [`GET /v1/documents/{documentId}/download/{artifactName}`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fdownload%2F%7BartifactName%7D) | Workspace | `artifactName`: `original`, `certificated`, `certificate-page`, `pades`, or `bundle`. `pades` preserves ICP-Brasil cryptographic signatures; `certificated` flattens them. `pades` exists only for a document with digital-certificate signers; `bundle` is a ZIP and includes it when present. | Raw binary bytes (published content entry is `application/pdf`). | `200; 401, 403, 404, 500` |
+| `downloadThumbnail($documentId, $artifact = null)` | [`GET /v1/documents/{documentId}/thumbnail`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fthumbnail) | Workspace | Path ID; optional query `artifact=certificated` for a signed render. | Raw image bytes. | `200; 304, 401, 403, 404, 500, 503` |
+| `downloadPage($documentId, $pageId, $artifact = null)` | [`GET /v1/documents/{documentId}/pages/{pageId}/download`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fpages%2F%7BpageId%7D%2Fdownload) | Workspace | Document/page path IDs; optional query `artifact=certificated`. | Raw image bytes. | `200; 304, 401, 403, 404, 500, 503` |
+| `activities($documentId, $page = 1, $perPage = 20, $sort = '-id')` | [`GET /v1/documents/{documentId}/activities`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Factivities) | Workspace | Query `page`, `per-page`, `sort` (`id` or `-id`). | One page of unwrapped `DocumentActivity[]`. | `200; 401, 403, 404, 500` |
+| `activitiesPage($documentId, $page = 1, $perPage = 20, $sort = '-id')` | [`GET /v1/documents/{documentId}/activities`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Factivities) | Workspace | Query `page`, `per-page`, `sort` (`id` or `-id`). | Envelope containing `data: DocumentActivity[]` and header-derived `pagination`. | `200; 401, 403, 404, 500` |
+| `statuses()` | [`GET /v1/documents/statuses`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2Fstatuses) | Workspace | No parameters. | Unwrapped `DocumentStatus[]`. | `200; 401, 500` |
+| `verify($signatureHash)` | [`GET /v1/documents/{documentSignatureHash}/verify`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentSignatureHash%7D%2Fverify) | Public | Signature hash path value. | Unwrapped `DocumentVerification`. | `200; 500` |
+| `publicInfo($documentId)` | [`GET /v1/public/documents/{documentId}`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fpublic%2Fdocuments%2F%7BdocumentId%7D) | Public | Document path ID. | Unwrapped `{resource, id, name, page_count, created_by}` public projection. | `200; 404, 500` |
+| `sendToken($documentId, $recipient, $channel)` | [`PUT /v1/public/documents/{documentId}/send-token`](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fpublic%2Fdocuments%2F%7BdocumentId%7D%2Fsend-token) | Public | Service JSON `{recipient, channel: "email"}`. `recipient` must belong to a signer already assigned to this document. | Unwrapped `{document: {resource, id, name, page_count, created_by}, channel, recipient}`. | `200; 400, 404, 429 within two minutes of the last send, 500` |
+| `listTags($documentId)` | [`GET /v1/accounts/{accountId}/documents/{documentId}/tags`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Ftags) | Workspace | Account/document path IDs. | Unwrapped `Tag[]`. | `200; 401, 500` |
+| `replaceTags($documentId, $tagNames)` | [`PUT /v1/accounts/{accountId}/documents/{documentId}/tags`](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Ftags) | Workspace | Required JSON `{tags: string[]}`. Despite an upstream description saying IDs, runtime values are names and missing names are auto-created. Empty replaces the set with none. | Unwrapped `Tag[]`. | `200; 401, 500` |
+| `appendTags($documentId, $tagNames)` | [`POST /v1/accounts/{accountId}/documents/{documentId}/tags`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Ftags) | Workspace | Required JSON `{tags: string[]}` using names; missing names are auto-created. SDK rejects an empty list. | Unwrapped `Tag[]`. | `200; 401, 500` |
+| `detachTag($documentId, $tagId)` | [`DELETE /v1/accounts/{accountId}/documents/{documentId}/tags/{tagId}`](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Ftags%2F%7BtagId%7D) | Workspace | Account, document, and tag path IDs. | Unwrapped `{detached: boolean}`. | `200; 401, 500` |
+| `createFromTemplate($templateId, $signers, $options, $idempotencyKey = null)` | [`POST /v1/accounts/{accountId}/templates/{templateId}/documents`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftemplates%2F%7BtemplateId%7D%2Fdocuments) | Workspace | See [Create from template body](#create-from-template-body). Optional `Idempotency-Key` header replays the original creation result. `DigitalCertificate` requires a template without placed signer fields; otherwise the API returns `400`. | Unwrapped `Document` with `status: uploaded` and `assignment: null`. The assignment is created in the background: follow it with `get()` or the `assignment_created` / `document_processing_failed` webhooks. | `200; 400, 401, 403 FreePlanSignerLimit/PlanRestricted/InsufficientScope, 404, 409 CreditCeilingExceeded/IdempotencyKeyInUse, 500` |
+| `estimateCostFromTemplate($templateId, $signers)` | [`POST /v1/accounts/{accountId}/templates/{templateId}/documents/estimate-cost`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftemplates%2F%7BtemplateId%7D%2Fdocuments%2Festimate-cost) | Workspace | Required `{signers: [{role_id, verification_method?, notification_methods?}]}`; signer ID is not required. `DigitalCertificate` returns `400` when placed signer fields make the assignment `collect`. | Unwrapped `CostEstimate`. | `200; 400, 401, 403 FreePlanSignerLimit/PlanRestricted/InsufficientScope, 404, 500` |
+
+### Create from template body
+
+```text
+signers*[]
+  role_id*               template role ID
+  id                     existing signer ID; send `id` or `email` (`id` wins when both are sent)
+  email                  reuses or creates a signer when `id` is omitted
+  name                   full name when creating the signer from `email`
+  whatsapp_phone_number  phone when creating the signer from `email`
+  verification_method    "Email" | "Whatsapp" | "DigitalCertificate" | "IdDocumentFaceMatchBasic"
+  notification_methods[] runtime-preserved list
+  step                   positive sequential-signing step
+  embedded               boolean, default false; Email or Whatsapp verification; Embed feature
+editor_fields[]
+  field_id*
+  value*
+name                     generated document name
+message                  signer invitation message
+expires_at               ISO-8601 date-time
+tags[]                   tag names; missing names are created
+max_total_credits        number >= 0; 409 CreditCeilingExceeded when the request costs more
+```
+
+The template's `default_document_tags` are always merged into the generated document's tags.
+Template-create prose says a lone verification or notification method infers the other, defaults
+both to Email, and permits only one notification method. A template with placed signer fields
+derives a `collect` assignment and the API rejects a `DigitalCertificate` signer with `400`; a
+template without those fields can use certificate signing. The service accepts template
+notification arrays without the
+ordinary-assignment max-one/coupling rules, so the SDK preserves the supplied array.
+
+Certified documents cannot be deleted. The deletion route returns 400 for `certificated`; consult
+`statuses()` for other state restrictions. Completing a signing test in a shared workspace therefore
+leaves a certified record. Use an isolated disposable workspace when permanent cleanup is required.
+
+### Document helper methods
+
+These public methods perform local/composite behavior rather than map one-to-one to an additional API operation.
+
+| SDK method | Behavior |
+|---|---|
+| `waitUntilReady($documentId, $maxWaitSeconds, $pollIntervalSeconds)` | Polls [`GET /v1/documents/{documentId}`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D) until status is `metadata_ready`, `pending_signature`, `pending_identity_review`, `certificating`, or `certificated`; throws immediately on `failed`, `expired`, `rejected_by_signer`, or `rejected_by_user`, and otherwise times out. |
+| `isFullySigned($documentId)` | Calls [`GET /v1/documents/{documentId}`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D) and returns true after every signer has signed, including `pending_identity_review` and throughout `certificating` and `certificated`. |
+| `getSigningProgress($documentId)` | Calls [`GET /v1/documents/{documentId}`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D). Statuses `pending_identity_review`, `certificating`, and `certificated` override item metadata to 100%; earlier statuses derive signed/total/pending/percentage from assignment items. |
+| `assertUploadable($filePath)` | Public static validator shared by document/template uploads; requires an existing readable regular non-empty `.pdf`, `.doc`, `.docx` or `.odt` file no larger than 25 MB, and for a `.pdf` a `%PDF-x.y` header in the first 1 KiB and `%%EOF` in the final 1 KiB; returns `void`. |
+| `assertArtifact($artifact)` | Public static validator shared by workspace/signer downloads; accepts `original`, `certificated`, `certificate-page`, `pades`, or `bundle` and returns `void`. |
+
+### Document authentication and permissions
+
+Workspace document operations use the same paths, payloads, pagination and SDK return shapes
+with either `AssinafyClient::create($apiKey, $accountId, $baseUrl)` or
+`AssinafyClient::forBearer($accessToken, $authorizedAccountId, $baseUrl)`.
+OAuth changes the credential header and limits access to the approved workspace and scopes:
+
+| Operations | OAuth scope |
+| --- | --- |
+| Document get/list/search, statuses, activity, artifacts, thumbnails, rendered pages and document-tag reads | `documents:read` |
+| Upload, rename, cancel, delete, request signatures, resend, change expiration and document-tag mutations | `documents:write` |
+| Template reads and rendered pages | `templates:read` |
+| Template creation, update and deletion | `templates:write` |
+
+Request the document and template permissions needed by a template workflow. Public verification,
+public info and send-token use no workspace credential. Signer actions still require their own signer access code.
+The permission approved by consent must cover the call; inspect `WWW-Authenticate` on an
+`insufficient_scope` response and reconnect with the required permission.
+
+The [test instructions](../README.en.md#testing) show how to run the same sandbox document tests
+with each authentication mode. Token issuance still requires a registered application and consent.
+
+### Activity pages and signed renders
+
+The workspace must have access to the document; OAuth requires `documents:read`.
+`activities()` preserves its direct-array return and now accepts page, page size and order.
+Use `activitiesPage()` to retain pagination headers. Neither method fetches additional pages automatically.
+
 ```php
+$page = $client->documents()->activitiesPage('document-id', 2, 20, 'id');
+// GET /documents/document-id/activities; no body
+// Query: ['page' => 2, 'per-page' => 20, 'sort' => 'id']
+// SDK return:
 [
-    'document' => [
-        'resource' => 'document',
-        'id' => 'document-id',
-        'account_id' => 'account-id',
-        'template_id' => null,
-        'name' => 'agreement.pdf',
-        'status' => 'metadata_ready',
-        'artifacts' => [
-            'original' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/download/original',
-            'thumbnail' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/thumbnail',
-        ],
-        'is_closed' => false,
-        'has_contract' => false,
-        'signing_url' => 'https://app-sandbox.assinafy.com.br/sign/signing-token',
-        'decline_reason' => null,
-        'declined_by' => null,
-        'tags' => [],
-        'created_at' => '2026-09-01T12:00:00Z',
-        'updated_at' => '2026-09-01T12:00:00Z',
-        'assignment' => null,
-        'pages' => [
-            [
-                'id' => 'page-id',
-                'number' => 1,
-                'height' => 1651,
-                'width' => 1275,
-                'download_url' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/pages/page-id/download',
-            ],
-        ],
-    ],
-    'assignment' => [
-        'resource' => 'assignment',
-        'id' => 'assignment-id',
-        'document_id' => 'document-id',
-        'sender_email' => 'person@example.com',
-        'method' => 'virtual',
-        'expires_at' => null,
-        'message' => null,
-        'created_at' => '2026-09-01T12:00:00Z',
-        'signers' => [
-            [
-                'id' => 'signer-id',
-                'full_name' => 'Example Signer',
-                'email' => 'person@example.com',
-                'whatsapp_phone_number' => null,
-                'government_id' => null,
-                'has_accepted_terms' => false,
-                'completed' => false,
-                'notification_history' => [
-                    [
-                        'event' => 'signature_request',
-                        'status' => 'sent',
-                        'error_code' => null,
-                        'error_message' => null,
-                        'sent_at' => '2026-09-01T12:00:00Z',
-                        'failed_at' => null,
-                    ],
-                ],
-                'verification_method' => 'Email',
-                'notification_methods' => ['Email'],
-                'step' => 1,
-                'notified' => true,
-            ],
-        ],
-        'copy_receivers' => [],
-        'items' => [
-            [
-                'id' => 'assignment-item-id',
-                'page' => null,
-                'signer' => [
-                    'id' => 'signer-id',
-                    'full_name' => 'Example Signer',
-                    'email' => 'person@example.com',
-                    'whatsapp_phone_number' => null,
-                    'government_id' => null,
-                    'has_accepted_terms' => false,
-                ],
-                'field' => [
-                    'id' => 'field-id',
-                    'name' => 'Virtual',
-                    'type' => 'virtual',
-                    'regex' => null,
-                    'is_pre_defined' => true,
-                    'is_active' => true,
-                    'is_required' => false,
-                    'is_standard' => false,
-                    'is_read_only' => false,
-                    'is_visible' => true,
-                ],
-                'display_settings' => [],
-                'value' => null,
-                'completed' => false,
-            ],
-        ],
-        'summary' => [
-            'signer_count' => 1,
-            'completed_count' => 0,
-            'signers' => [
-                [
-                    'id' => 'signer-id',
-                    'full_name' => 'Example Signer',
-                    'email' => 'person@example.com',
-                    'whatsapp_phone_number' => null,
-                    'government_id' => null,
-                    'has_accepted_terms' => false,
-                    'completed' => false,
-                ],
-            ],
-        ],
-        'signing_urls' => [
-            [
-                'signer_id' => 'signer-id',
-                'url' => 'https://app-sandbox.assinafy.com.br/sign/signing-token?email=signer%40example.com',
-            ],
-        ],
-    ],
-    'signer_ids' => ['signer-id'],
-]
-```
-
-The returned document is the preparation snapshot, before assignment creation.
-Fetch get() for its current signing state. A later failure does not roll back objects
-created by earlier steps; use separate calls when each ID must be saved for recovery.
-
-@param array<int, string|array<string, mixed>> $signers
-@return array{document: array<string, mixed>, assignment: array<string, mixed>, signer_ids: array<int, string>}
-@throws \InvalidArgumentException on an invalid signer description or expiration
-@throws \RuntimeException when an upload or signer creation returns no usable ID
-@throws \Assinafy\SDK\Exceptions\ApiException on an API error from the composed calls
-@throws \Assinafy\SDK\Exceptions\NetworkException on a transport failure from the composed calls
-
-### `getConfig()`
-
-```php
-public function getConfig(): Configuration
-```
-
-The immutable configuration this client was built with.
-
-### `getHttpClient()`
-
-```php
-public function getHttpClient(): HttpClientInterface
-```
-
-The transport in use — the injected client, or the SDK's Guzzle default.
-
-### `getLogger()`
-
-```php
-public function getLogger(): LoggerInterface
-```
-
-The PSR-3 logger currently receiving request and error diagnostics.
-
-### `setLogger()`
-
-```php
-public function setLogger(LoggerInterface $logger): self
-```
-
-Swap the logger after construction.
-
-Takes effect immediately on resources that were already created: they hold a shared
-proxy rather than the logger itself.
-
-## `Configuration`
-
-### `__construct()`
-
-```php
-public function __construct(
-        #[\SensitiveParameter] string $apiKey,
-        string $accountId,
-        string $baseUrl = self::DEFAULT_BASE_URL,
-        int $timeout = 30,
-        int $connectTimeout = 10,
-        #[\SensitiveParameter] ?string $accessToken = null
-    )
-```
-
-Validate and store connection settings without making a request.
-
-Supply a non-empty API key and account ID, or use forBearer()/forPublic().
-Remote URLs require HTTPS; timeout values are positive seconds. Configuration
-owns authentication and User-Agent headers. Example input:
-`new Configuration($apiKey, $accountId, self::SANDBOX_BASE_URL, 30, 10)`.
-
-@throws \InvalidArgumentException on invalid or conflicting configuration
-
-### `fromArray()`
-
-```php
-public static function fromArray(#[\SensitiveParameter] array $config): self
-```
-
-@param array<string, mixed> $config keys: `api_key`/`apiKey`, `account_id`/`accountId`,
-    `access_token`/`accessToken`, `base_url`/`baseUrl`, `timeout`,
-    `connect_timeout`/`connectTimeout`.
-    A `webhook_secret` key is accepted and ignored — see {@see \Assinafy\SDK\Support\WebhookEventParser}.
-
-### `forPublic()`
-
-```php
-public static function forPublic(string $baseUrl = self::DEFAULT_BASE_URL): self
-```
-
-Configuration for the unauthenticated surface of the API.
-
-Use this when bootstrapping a session — e.g. before you have an API key:
-
-```php
-$client = new AssinafyClient(Configuration::forPublic());
-$session = $client->auth()->login('person@example.com', 'secret');
-```
-
-The sentinel values are never sent over the network. Account-scoped resources
-fail with a clear runtime error if called on a public configuration.
-
-### `forBearer()`
-
-```php
-public static function forBearer(
-        #[\SensitiveParameter] string $accessToken,
-        string $accountId,
-        string $baseUrl = self::DEFAULT_BASE_URL,
-        int $timeout = 30,
-        int $connectTimeout = 10
-    ): self
-```
-
-Configure all workspace resources with OAuth/Bearer authentication instead
-of an API key.
-
-### `isPublic()`
-
-```php
-public function isPublic(): bool
-```
-
-True when built by {@see self::forPublic()} — no credential is sent.
-
-### `isBearerAuthenticated()`
-
-```php
-public function isBearerAuthenticated(): bool
-```
-
-True when requests carry an `Authorization: Bearer` header instead of `X-Api-Key`.
-
-### `getBaseUrl()`
-
-```php
-public function getBaseUrl(): string
-```
-
-The API root, without a trailing slash (e.g. `https://api.assinafy.com.br/v1`).
-
-### `getApiKey()`
-
-```php
-public function getApiKey(): string
-```
-
-The raw API key. Empty on a Bearer configuration; a sentinel on a public one.
-
-### `getAccessToken()`
-
-```php
-public function getAccessToken(): ?string
-```
-
-The Bearer access token, or null when authenticating with an API key.
-
-### `getAccountId()`
-
-```php
-public function getAccountId(): string
-```
-
-The workspace id account-scoped routes are built from.
-
-### `getTimeout()`
-
-```php
-public function getTimeout(): int
-```
-
-Total per-request timeout, in seconds.
-
-### `getConnectTimeout()`
-
-```php
-public function getConnectTimeout(): int
-```
-
-Connection-establishment timeout, in seconds.
-
-### `getHeaders()`
-
-```php
-public function getHeaders(): array
-```
-
-Default transport headers.
-
-@return array<string, string>
-
-### `__debugInfo()`
-
-```php
-public function __debugInfo(): array
-```
-
-Keep credentials and workspace identifiers out of diagnostic object dumps.
-
-@return array{base_url: string, authentication: string, account_id: string,
-    timeout: int, connect_timeout: int}
-
-## `Exceptions/ApiException`
-
-### `__construct()`
-
-```php
-public function __construct(
-        string $message,
-        int $statusCode,
-        #[\SensitiveParameter] ?array $responseData = null,
-        ?\Throwable $previous = null,
-        array $responseHeaders = []
-    )
-```
-
-@param array<string, mixed>|null $responseData
-@param array<array-key, array<int, string>|string> $responseHeaders
-
-### `getStatusCode()`
-
-```php
-public function getStatusCode(): int
-```
-
-The HTTP status code the API answered with.
-
-### `getResponseData()`
-
-```php
-public function getResponseData(): ?array
-```
-
-@return array<string, mixed>|null
-
-### `getResponseHeaders()`
-
-```php
-public function getResponseHeaders(): array
-```
-
-Response headers retained for request IDs, pagination diagnostics, rate limits,
-and `Retry-After` handling.
-
-@return array<string, list<string>>
-
-### `getResponseHeaderLine()`
-
-```php
-public function getResponseHeaderLine(string $name): string
-```
-
-One response header, comma-joined, matched case-insensitively; `''` when absent.
-
-### `isRateLimited()`
-
-```php
-public function isRateLimited(): bool
-```
-
-True for `429 Too Many Requests`; wait {@see self::getRetryAfter()} seconds before retrying.
-
-### `getRetryAfter()`
-
-```php
-public function getRetryAfter(): ?int
-```
-
-Seconds to wait before retrying, from the `Retry-After` header the API sends with `429`.
-An HTTP-date value is converted to the remaining seconds (never negative).
-
-@return int|null `null` when the header is absent or unreadable
-
-### `getRateLimit()`
-
-```php
-public function getRateLimit(): ?array
-```
-
-The rate-limit window reported by the `X-Rate-Limit-*` response headers.
-
-```php
-['limit' => 120, 'remaining' => 0, 'reset' => 42] // reset: seconds until the window resets
-```
-
-@return array{limit: int, remaining: int, reset: int}|null `null` unless all three
-    headers are present and numeric
-
-### `fromResponse()`
-
-```php
-public static function fromResponse(
-        int $statusCode,
-        #[\SensitiveParameter] array $responseData,
-        ?\Throwable $previous = null,
-        array $responseHeaders = []
-    ): self
-```
-
-@param array<string, mixed> $responseData
-@param array<array-key, array<int, string>|string> $responseHeaders
-
-## `Exceptions/AssinafyException`
-
-### `__construct()`
-
-```php
-public function __construct(
-        string $message = '',
-        int $code = 0,
-        ?\Throwable $previous = null,
-        #[\SensitiveParameter] array $context = []
-    )
-```
-
-@param array<string, mixed> $context
-
-### `getContext()`
-
-```php
-public function getContext(): array
-```
-
-@return array<string, mixed>
-
-### `setContext()`
-
-```php
-public function setContext(#[\SensitiveParameter] array $context): self
-```
-
-@param array<string, mixed> $context
-
-## `Exceptions/NetworkException`
-
-## `Exceptions/ValidationException`
-
-### `__construct()`
-
-```php
-public function __construct(
-        string $message = 'Validation failed',
-        #[\SensitiveParameter] array $errors = [],
-        int $code = 422
-    )
-```
-
-@param array<array-key, mixed> $errors
-
-### `getErrors()`
-
-```php
-public function getErrors(): array
-```
-
-@return array<array-key, mixed>
-
-### `fromArray()`
-
-```php
-public static function fromArray(#[\SensitiveParameter] array $errors): self
-```
-
-@param array<array-key, mixed> $errors
-
-## `Http/GuzzleHttpClient`
-
-### `__construct()`
-
-```php
-public function __construct(
-        #[\SensitiveParameter] Configuration $config,
-        ?LoggerInterface $logger = null,
-        #[\SensitiveParameter] ?ClientInterface $client = null
-    )
-```
-
-@param ClientInterface|null $client Pre-built Guzzle client. Leave null in production —
-    the SDK builds one from `$config`. Tests inject a client backed by a `MockHandler`
-    so the transport can be exercised without network access.
-
-### `__debugInfo()`
-
-```php
-public function __debugInfo(): array
-```
-
-Keep credentials out of diagnostic object dumps.
-
-@return array{client: string, logger: string, default_headers: list<string>}
-
-### `get()`
-
-```php
-public function get(
-        #[\SensitiveParameter] string $uri,
-        #[\SensitiveParameter] array $params = [],
-        #[\SensitiveParameter] array $headers = []
-    ): Response
-```
-
-{@inheritDoc}
-
-### `post()`
-
-```php
-public function post(
-        #[\SensitiveParameter] string $uri,
-        #[\SensitiveParameter] ?array $data = null,
-        #[\SensitiveParameter] array $headers = [],
-        #[\SensitiveParameter] array $query = []
-    ): Response
-```
-
-{@inheritDoc}
-
-### `put()`
-
-```php
-public function put(
-        #[\SensitiveParameter] string $uri,
-        #[\SensitiveParameter] ?array $data = null,
-        #[\SensitiveParameter] array $headers = [],
-        #[\SensitiveParameter] array $query = []
-    ): Response
-```
-
-{@inheritDoc}
-
-### `patch()`
-
-```php
-public function patch(
-        #[\SensitiveParameter] string $uri,
-        #[\SensitiveParameter] ?array $data = null,
-        #[\SensitiveParameter] array $headers = [],
-        #[\SensitiveParameter] array $query = []
-    ): Response
-```
-
-{@inheritDoc}
-
-### `delete()`
-
-```php
-public function delete(
-        #[\SensitiveParameter] string $uri,
-        #[\SensitiveParameter] array $headers = [],
-        #[\SensitiveParameter] array $query = [],
-        #[\SensitiveParameter] array $data = []
-    ): Response
-```
-
-{@inheritDoc}
-
-### `uploadFile()`
-
-```php
-public function uploadFile(
-        #[\SensitiveParameter] string $uri,
-        #[\SensitiveParameter] string $filePath,
-        #[\SensitiveParameter] array $data = [],
-        #[\SensitiveParameter] array $headers = []
-    ): Response
-```
-
-{@inheritDoc}
-
-### `postRaw()`
-
-```php
-public function postRaw(
-        #[\SensitiveParameter] string $uri,
-        #[\SensitiveParameter] string $body,
-        string $contentType,
-        #[\SensitiveParameter] array $query = [],
-        #[\SensitiveParameter] array $headers = []
-    ): Response
-```
-
-{@inheritDoc}
-
-## `Http/HttpClientInterface`
-
-### `get()`
-
-```php
-public function get(string $uri, array $params = [], array $headers = []): Response;
-```
-
-@param array<string, scalar> $params
-@param array<string, string> $headers
-
-### `post()`
-
-```php
-public function post(string $uri, ?array $data = null, array $headers = [], array $query = []): Response;
-```
-
-@param array<array-key, mixed>|null $data JSON body; `null` sends no body, while
-    an explicit `[]` sends a JSON array for endpoints whose contract requires it
-@param array<string, string>   $headers
-@param array<string, scalar>   $query   optional query-string parameters (e.g. `signer-access-code`)
-
-### `put()`
-
-```php
-public function put(string $uri, ?array $data = null, array $headers = [], array $query = []): Response;
-```
-
-@param array<array-key, mixed>|null $data JSON body; `null` sends no body, while
-    an explicit `[]` sends a JSON array for endpoints whose contract requires it
-@param array<string, string>   $headers
-@param array<string, scalar>   $query   optional query-string parameters (e.g. `signer-access-code`)
-
-### `patch()`
-
-```php
-public function patch(string $uri, ?array $data = null, array $headers = [], array $query = []): Response;
-```
-
-@param array<array-key, mixed>|null $data JSON body; `null` sends no body
-@param array<string, string>   $headers
-@param array<string, scalar>   $query
-
-### `delete()`
-
-```php
-public function delete(string $uri, array $headers = [], array $query = [], array $data = []): Response;
-```
-
-@param array<string, string>   $headers
-@param array<string, scalar>   $query
-@param array<array-key, mixed> $data    optional JSON body — a few DELETE endpoints
-                                         document one (e.g. `DELETE /accounts/{id}`
-                                         takes `force` in the body)
-
-### `uploadFile()`
-
-```php
-public function uploadFile(string $uri, string $filePath, array $data = [], array $headers = []): Response;
-```
-
-@param array<string, mixed>  $data
-@param array<string, string> $headers
-
-### `postRaw()`
-
-```php
-public function postRaw(
-        string $uri,
-        string $body,
-        string $contentType,
-        array $query = [],
-        array $headers = []
-    ): Response;
-```
-
-Send a raw request body (e.g. a binary image) with a custom Content-Type.
-Used by the signer-facing `/signature` endpoint which expects `image/png` or `image/jpeg`.
-
-@param array<string, scalar> $query
-@param array<string, string> $headers
-
-## `Http/LogRedactor`
-
-Strips credentials from diagnostic text and can produce PII-safe request summaries.
-
-The default transport deliberately logs structure rather than payload values. The
-recursive redaction helpers remain available for applications that explicitly choose
-to inspect their own data, but the SDK itself never writes request/response bodies.
-
-### `redact()`
-
-```php
-public static function redact(array $data): array
-```
-
-Recursively replace credential values with a placeholder.
-
-Preserves structure and non-secret values so debug logs stay useful. Scalars are
-masked wholesale; a secret holding a nested array is masked as a single placeholder
-rather than walked, so nothing leaks from inside it.
-
-@param array<array-key, mixed> $data
-@return array<array-key, mixed>
-
-### `redactRequestOptions()`
-
-```php
-public static function redactRequestOptions(array $options): array
-```
-
-Redact Guzzle request options, including payloads that are not JSON.
-
-Raw `body` requests carry signature/initial image bytes. Multipart `contents`
-may be an open file stream. Neither belongs in application logs.
-
-@param array<string, mixed> $options
-@return array<string, mixed>
-
-### `summarizeRequestOptions()`
-
-```php
-public static function summarizeRequestOptions(array $options): array
-```
-
-Summarize Guzzle request options without retaining payload or query values.
-
-@param array<string, mixed> $options
-@return array<string, bool|int|array<int, string>>
-
-### `redactBody()`
-
-```php
-public static function redactBody(string $body): string
-```
-
-Redact secrets from a raw JSON body, returning it re-encoded.
-
-Non-JSON bodies (binary downloads, HTML error pages) are returned as a short
-placeholder instead — logging a PDF byte-for-byte helps nobody.
-
-### `redactText()`
-
-```php
-public static function redactText(string $text): string
-```
-
-Redact credentials embedded in URLs and exception messages.
-
-Signer links put their access code inside a URL stored under a generic `url`
-key, and Guzzle exception messages include the full request URL. Exact-key
-redaction alone therefore is not sufficient.
-
-## `Http/Response`
-
-### `__construct()`
-
-```php
-public function __construct(int $statusCode, array $headers, string $body)
-```
-
-@param array<string, array<int, string>|string> $headers
-
-### `getStatusCode()`
-
-```php
-public function getStatusCode(): int
-```
-
-The HTTP status line code, e.g. `200`.
-
-### `getHeaders()`
-
-```php
-public function getHeaders(): array
-```
-
-@return array<string, array<int, string>|string>
-
-### `getBody()`
-
-```php
-public function getBody(): string
-```
-
-The raw response body — JSON text, or bytes for a download.
-
-### `getData()`
-
-```php
-public function getData(): ?array
-```
-
-@return array<array-key, mixed>|null
-
-### `isSuccess()`
-
-```php
-public function isSuccess(): bool
-```
-
-True for any 2xx status.
-
-### `isClientError()`
-
-```php
-public function isClientError(): bool
-```
-
-True for any 4xx status.
-
-### `isServerError()`
-
-```php
-public function isServerError(): bool
-```
-
-True for any 5xx status.
-
-## `Resources/AbstractResource`
-
-### `__construct()`
-
-```php
-public function __construct(
-        HttpClientInterface $httpClient,
-        #[\SensitiveParameter] Configuration $config,
-        ?LoggerInterface $logger = null
-    )
-```
-
-Inject transport, immutable-by-interface configuration and an optional PSR-3 logger.
-No request is made. Consumers normally obtain resources from AssinafyClient.
-
-## `Resources/AccountResource`
-
-Accounts (workspaces) resource — the workspace endpoints under `/accounts`, excluding
-the webhook routes under `/accounts/{account_id}/webhooks`, which live in
-{@see WebhookResource}.
-
-An "account" is a workspace: the container every document, signer, tag and field belongs to.
-Each account-scoped resource in this SDK sends the account ID configured on
-{@see \Assinafy\SDK\Configuration}; this resource is how you discover and manage those IDs.
-
-@see https://api.assinafy.com.br/v1/docs
-
-### `list()`
-
-```php
-public function list(#[\SensitiveParameter] ?string $accessToken = null): array
-```
-
-List the accounts the authenticated credential belongs to.
-`GET /accounts`
-
-This is the documented way to discover account IDs, so it is deliberately not
-account-scoped. It accepts the configured API key/global Bearer credential, or an
-OAuth access token passed explicitly.
-
-Request: no parameters.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'status' => 200,
-    'message' => '',
-    'data' => [
-        [
-            'resource' => 'account',
-            'id' => 'account-id',
-            'name' => 'Acme Inc.',
-            'primary_color' => 'aabbcc',
-            'secondary_color' => '112233',
-            'notification_sender_type' => 'User',
-            'roles' => ['owner'],
-            'is_delete_allowed' => true,
-            'created_at' => '2026-06-03T03:54:16Z',
-        ],
-    ],
-]
-```
-
-@return array{status?: int, message?: string, data?: array<int, array<string, mixed>>}
-
-### `get()`
-
-```php
-public function get(?string $expand = null): array
-```
-
-Retrieve the account this client is configured against.
-Optional query: ['expand' => 'signing_features'] adds the available signing features
-(DigitalCertificate, VerificationIdDocumentFaceMatchBasic, WhatsappNotification,
-VerificationBypass and Embed booleans). OAuth requires account:read.
-`GET /accounts/{account_id}`
-
-Request: path parameters shown above; no request body.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'account',
-    'id' => 'account-id',
-    'name' => 'Example workspace',
-    'primary_color' => null,
-    'secondary_color' => null,
-    'notification_sender_type' => 'User',
-    'roles' => ['owner'],
-    'is_delete_allowed' => true,
-    'created_at' => '2026-08-28T15:13:43Z',
-]
-```
-
-@return array<string, mixed>
-
-### `notificationPolicy()`
-
-```php
-public function notificationPolicy(): array
-```
-
-Read workspace notification rules. GET /accounts/{accountId}/notification-policy; no body.
-API key/user session required; all members can read, third-party OAuth receives 403.
-Response: ['editable' => true, 'owners_receive_all' => false, 'events' =>
-['DocumentCompleted' => true, 'SignerDeclined' => true, 'DocumentCancelled' => true,
-'DocumentAboutToExpire' => true, 'DocumentExpired' => true, 'DocumentExpirationReset' => true,
-'DocumentProcessingFailed' => true, 'TemplateProcessingFailed' => true, 'SignerWhatsappFailed' => true,
-'ContractRenewalNotice' => true, 'ContractExpiring' => true, 'ContractExpired' => true,
-'ContractRenewed' => true, 'SignerViewed' => false, 'SignerSigned' => true,
-'SignerIdentityReviewRequired' => true]].
-The complete event map is documented in [webhook payload reference](api-payloads.md#webhook-payloads).
-@return array<string, mixed>
-
-### `updateNotificationPolicy()`
-
-```php
-public function updateNotificationPolicy(array $changes): array
-```
-
-Merge workspace notification rules. PUT /accounts/{accountId}/notification-policy.
-API key/user session and owner role required; third-party OAuth receives 403.
-Request: ['events' => ['SignerViewed' => false], 'owners_receive_all' => true].
-Response: the full policy from notificationPolicy(), with supplied values changed.
-Omitted fields remain unchanged. Identity-review email is always sent.
-@param array<string, mixed> $changes events boolean map and/or owners_receive_all boolean
-@return array<string, mixed>
-@throws ValidationException on an empty update, unknown field or invalid value
-
-### `usage()`
-
-```php
-public function usage(): array
-```
-
-Read plan and remaining allowances. GET /accounts/{accountId}/usage.
-API key/user session only; third-party OAuth receives 403. No request body.
-Response: ['plan' => 'Pro', 'documents_renewal_date' => '2026-12-01',
-'balances' => ['documents' => ['balance' => 100, 'limit' => 100, 'spent' => 0],
-'credits' => ['balance' => 20, 'limit' => null, 'spent' => 0]]].
-@return array<string, mixed>
-
-### `embedOrigins()`
-
-```php
-public function embedOrigins(): array
-```
-
-List allowed signing origins. GET /accounts/{accountId}/embed-origins.
-API key/user session and Embed feature required; OAuth is unavailable. No body.
-Response: [['id' => 'origin-id', 'origin' => 'https://app.example.com',
-'created_at' => '2026-11-04T12:05:00Z']]. Ordered oldest first, without pagination.
-@return array<int, array<string, mixed>>
-
-### `addEmbedOrigin()`
-
-```php
-public function addEmbedOrigin(string $origin): array
-```
-
-Allow an origin. POST /accounts/{accountId}/embed-origins.
-API key/user session and Embed feature required; OAuth is unavailable. At most 10 origins.
-Request: ['origin' => 'https://app.example.com'].
-Response: ['id' => 'origin-id', 'origin' => 'https://app.example.com',
-'created_at' => '2026-11-04T12:05:00Z']. Duplicate origins return 400.
-@return array<string, mixed>
-
-### `updateEmbedOrigin()`
-
-```php
-public function updateEmbedOrigin(string $originId, string $origin): array
-```
-
-Replace an allowed origin, preserving its ID. PUT /accounts/{accountId}/embed-origins/{originId}.
-API key/user session and Embed feature required; OAuth is unavailable. Origin must exist.
-Request: ['origin' => 'https://new.example.com'].
-Response: ['id' => 'origin-id', 'origin' => 'https://new.example.com',
-'created_at' => '2026-11-04T12:05:00Z']. Duplicate origins return 400.
-@return array<string, mixed>
-
-### `deleteEmbedOrigin()`
-
-```php
-public function deleteEmbedOrigin(string $originId): array
-```
-
-Remove an origin. DELETE /accounts/{accountId}/embed-origins/{originId}.
-API key/user session and Embed feature required; OAuth is unavailable. No body; response: [].
-Removing the last origin makes new embed sessions fail with 409 embed_origins_missing.
-@return array<array-key, mixed>
-
-### `create()`
-
-```php
-public function create(
-        string $name,
-        ?string $notificationSenderType = null,
-        #[\SensitiveParameter] ?string $accessToken = null
-    ): array
-```
-
-Create a new account (workspace).
-`POST /accounts`
-
-Not account-scoped — callable before an account ID exists.
-
-Request body:
-```
-[
-  'name'                     => 'Acme Inc.',  // required
-  'notification_sender_type' => 'User',       // optional: 'User' | 'Account'
-]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'account',
-    'id' => 'account-id',
-    'name' => 'Acme Inc.',
-    'primary_color' => null,
-    'secondary_color' => null,
-    'notification_sender_type' => 'User',
-    'roles' => ['owner'],
-    'is_delete_allowed' => true,
-    'created_at' => '2026-08-28T15:13:43Z',
-]
-```
-
-@param string|null $notificationSenderType one of the `NOTIFICATION_SENDER_*` constants
-@return array<string, mixed> the created account
-@throws ValidationException on an empty name or unknown sender type
-
-### `update()`
-
-```php
-public function update(?string $name = null, ?string $notificationSenderType = null): array
-```
-
-Update the configured account.
-`PUT /accounts/{account_id}`
-
-Both fields are optional; send only what you want to change. Omitted keys are left
-untouched, so this is a partial update despite the `PUT` verb.
-
-Request body (at least one key required):
-```
-['name' => 'Acme Holdings', 'notification_sender_type' => 'Account']
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'account',
-    'id' => 'account-id',
-    'name' => 'Acme Holdings',
-    'primary_color' => null,
-    'secondary_color' => null,
-    'notification_sender_type' => 'Account',
-    'roles' => ['owner'],
-    'is_delete_allowed' => true,
-    'created_at' => '2026-08-28T15:13:43Z',
-]
-```
-
-@param string|null $notificationSenderType one of the `NOTIFICATION_SENDER_*` constants
-@return array<string, mixed> the updated account
-@throws ValidationException when nothing was supplied to update
-
-### `delete()`
-
-```php
-public function delete(bool $force = false): array
-```
-
-Delete the configured account.
-`DELETE /accounts/{account_id}`
-
-Destructive and irreversible: removes the workspace and every document, signer, tag
-and field in it.
-
-Request body: `['force' => true]` when `$force` is set, otherwise no body.
-This removes the account configured on the client, including its contents.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'status' => 200,
-    'message' => '',
-    'data' => [],
-]
-```
-
-On refusal the API answers `400` and this method raises an
-{@see \Assinafy\SDK\Exceptions\ApiException} whose `getResponseData()` carries the
-blocking `restrictions`:
-```
-[
-  'status'       => 400,
-  'message'      => 'Cannot delete while restrictions are active.',
-  'restrictions' => [['code' => 'ActivePaidSubscription'], ['code' => 'PendingDocuments']],
-]
-```
-
-@param bool $force cancel an active paid subscription instead of refusing to delete
-@return array<string, mixed> the raw envelope
-
-### `theme()`
-
-```php
-public function theme(): array
-```
-
-Retrieve the account's branding theme.
-`GET /accounts/{account_id}/theme`
-
-Request: path parameters shown above; no request body.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'account_name' => 'Example workspace',
-    'primary_color' => '2072b9',
-    'secondary_color' => 'ffffff',
-    'logo' => null,
-]
-```
-
-@return array<string, mixed>
-
-### `stats()`
-
-```php
-public function stats(
-        string $granularity = self::GRANULARITY_MONTHLY,
-        ?string $month = null
-    ): array
-```
-
-Return the configured account's document-funnel KPI series.
-`GET /accounts/{account_id}/stats`
-
-Monthly mode returns the latest 12 months. Daily mode requires `$month`
-in `YYYY-MM` form and returns every day in that month. Both series are
-zero-filled by the API, so there are no gaps to interpolate.
-
-Request (query string): `granularity=monthly|daily`, plus `month=YYYY-MM` which is
-required for `daily` and optional for `monthly`.
-
-Signature requests carry two independent breakdowns of the same total: the
-`*_notification_*` counters split them by the channel the signer was notified
-through, the `*_verification_*` counters by how the signer proved identity.
-
-Example query (no request body):
-```php
-['granularity' => 'monthly', 'month' => '2026-09']
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    [
-        'period' => '2026-09',
-        'documents_uploaded' => 0,
-        'documents_sent' => 0,
-        'signature_requests' => 0,
-        'signature_requests_notification_email' => 0,
-        'signature_requests_notification_whatsapp' => 0,
-        'signature_requests_notification_bypass' => 0,
-        'signature_requests_verification_email' => 0,
-        'signature_requests_verification_whatsapp' => 0,
-        'signature_requests_verification_bypass' => 0,
-        'signature_requests_verification_digital_certificate' => 0,
-        'signature_requests_viewed' => 0,
-        'signature_requests_completed' => 0,
-        'documents_certified' => 0,
-    ],
-]
-```
-
-Available in production and sandbox; access depends on the authenticated account.
-
-@throws ValidationException on an unknown granularity, or on
-    `daily` without a `YYYY-MM` month
-@return array<int, array{period: string, documents_uploaded: int, documents_sent: int,
-    signature_requests: int, signature_requests_notification_email: int,
-    signature_requests_notification_whatsapp: int,
-    signature_requests_notification_bypass: int,
-    signature_requests_verification_email: int,
-    signature_requests_verification_whatsapp: int,
-    signature_requests_verification_bypass: int,
-    signature_requests_verification_digital_certificate: int,
-    signature_requests_viewed: int, signature_requests_completed: int,
-    documents_certified: int}>
-
-### `downloadLogo()`
-
-```php
-public function downloadLogo(): string
-```
-
-Download the account logo.
-`GET /accounts/{account_id}/logo`
-
-Request: no parameters.
-
-Response: the raw image bytes — **not** JSON, and not the envelope. The
-`Content-Type` header carries the format the workspace uploaded (`image/png`,
-`image/jpeg`). Write the return value straight to disk:
-```php
-file_put_contents('logo.png', $client->accounts()->downloadLogo());
-```
-
-@return string raw image bytes
-@throws \Assinafy\SDK\Exceptions\ApiException 404 when no logo has been uploaded
-
-### `uploadLogo()`
-
-```php
-public function uploadLogo(#[\SensitiveParameter] string $filePath): array
-```
-
-Upload (or replace) the account logo.
-`POST /accounts/{account_id}/logo`
-
-Request: `multipart/form-data` with the image under the field name `file`.
-Replaces any logo already stored — there is no separate update route.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'status' => 200,
-    'message' => '',
-]
-```
-
-@return array<string, mixed> the raw envelope
-@throws \InvalidArgumentException when the file does not exist or is unreadable
-
-### `deleteLogo()`
-
-```php
-public function deleteLogo(): array
-```
-
-Remove the account logo.
-`DELETE /accounts/{account_id}/logo`
-
-Request: no body. Succeeds even when no logo is currently set.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'status' => 200,
-    'message' => '',
-]
-```
-
-@return array<string, mixed> the raw envelope
-
-## `Resources/AssignmentResource`
-
-Assignments resource — the endpoints under `/documents/{document_id}/assignments`
-plus the cross-document `GET /assignments` listing.
-
-@see https://api.assinafy.com.br/v1/docs
-
-### `create()`
-
-```php
-public function create(
-        string $documentId,
-        #[\SensitiveParameter] array $signers,
-        string $method = self::METHOD_VIRTUAL,
-        #[\SensitiveParameter] array $options = []
-    ): array
-```
-
-Create an assignment (signature request).
-`POST /documents/{document_id}/assignments`
-
-This is the call that actually notifies signers. A `virtual` assignment may be created
-while the document is in `uploaded`, `metadata_processing` or `metadata_ready` — it is
-promoted to `pending_signature` automatically once metadata processing completes. Only
-`collect` requires `metadata_ready`, because its fields reference specific pages — see
-{@see DocumentResource::waitUntilReady()}.
-
-`virtual` collects a click-to-sign consent from each signer. `collect` additionally
-places named input fields on the pages, so it requires `entries`.
-
-Request body:
-```php
-[
-    'method' => 'virtual',                        // 'virtual' | 'collect'
-    'signers' => [
-        [
-            'id' => 'signer-id',                  // required
-            'verification_method' => 'Email',     // See VERIFICATION_METHODS
-            'notification_methods' => ['Email'],  // exactly one: Email | Whatsapp
-            'step' => 1,                          // 1-based signing order
-        ],
-    ],
-    'message' => 'Please sign this contract',
-    'expires_at' => '2026-12-31T23:59:59Z',       // ISO 8601; date-only is also accepted
-    'copy_receivers' => [],  // signer IDs CC'd on completion
-]
-```
-
-A collect request uses the same options and adds page fields:
-```php
-[
-  'method' => 'collect',
-  'signers' => [
-    ['id' => 'signer-id', 'verification_method' => 'Email', 'notification_methods' => ['Email']],
-  ],
-  'entries' => [
-    [
-      'page_id' => 'page-id',
-      'fields'  => [
-        [
-          'signer_id'        => 'signer-id',
-          'field_id'         => 'field-id',
-          'display_settings' => [
-            'left' => 120.0, 'top' => 400.0, 'width' => 180.0, 'height' => 32.0,
-            'fontSize' => 12.0, 'fontFamily' => 'Helvetica',
-            'backgroundColor' => '#ffffff',
-          ],
-        ],
-      ],
-    ],
-  ],
-]
-```
-
-Example response for the virtual request (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'assignment',
-    'id' => 'assignment-id',
-    'document_id' => 'document-id',
-    'sender_email' => 'person@example.com',
-    'method' => 'virtual',
-    'expires_at' => '2026-12-31T23:59:59Z',
-    'message' => 'Please sign this contract',
-    'created_at' => '2026-09-01T12:00:00Z',
-    'signers' => [
-        [
-            'id' => 'signer-id',
-            'full_name' => 'Example Signer',
-            'email' => 'person@example.com',
-            'whatsapp_phone_number' => null,
-            'government_id' => null,
-            'has_accepted_terms' => false,
-            'completed' => false,
-            'notification_history' => [
-                [
-                    'event' => 'signature_request',
-                    'status' => 'sent',
-                    'error_code' => null,
-                    'error_message' => null,
-                    'sent_at' => '2026-09-01T12:00:00Z',
-                    'failed_at' => null,
-                ],
-            ],
-            'verification_method' => 'Email',
-            'notification_methods' => ['Email'],
-            'step' => 1,
-            'notified' => true,
-        ],
-    ],
-    'copy_receivers' => [],
-    'items' => [
-        [
-            'id' => 'assignment-item-id',
-            'page' => null,
-            'signer' => [
-                'id' => 'signer-id',
-                'full_name' => 'Example Signer',
-                'email' => 'person@example.com',
-                'whatsapp_phone_number' => null,
-                'government_id' => null,
-                'has_accepted_terms' => false,
-            ],
-            'field' => [
-                'id' => 'field-id',
-                'name' => 'Virtual',
-                'type' => 'virtual',
-                'regex' => null,
-                'is_pre_defined' => true,
-                'is_active' => true,
-                'is_required' => false,
-                'is_standard' => false,
-                'is_read_only' => false,
-                'is_visible' => true,
-            ],
-            'display_settings' => [],
-            'value' => null,
-            'completed' => false,
-        ],
-    ],
-    'summary' => [
-        'signer_count' => 1,
-        'completed_count' => 0,
-        'signers' => [
-            [
-                'id' => 'signer-id',
-                'full_name' => 'Example Signer',
-                'email' => 'person@example.com',
-                'whatsapp_phone_number' => null,
-                'government_id' => null,
-                'has_accepted_terms' => false,
-                'completed' => false,
-            ],
-        ],
-    ],
-    'signing_urls' => [
-        [
-            'signer_id' => 'signer-id',
-            'url' => 'https://app-sandbox.assinafy.com.br/sign/signing-token?email=signer%40example.com',
-        ],
-    ],
-]
-```
-
-The `signing_urls` entries are what you hand to each signer. They do **not** contain
-the signer access code — that is delivered separately by the notification channel.
-
-@param array<int, string|array<string, mixed>> $signers
-    Either a list of signer IDs (strings) or a list of `{ id, verification_method?,
-    notification_methods?, embedded?, step? }` objects. String IDs are normalized to `{ id }`.
-@param array<string, mixed> $options
-    Optional keys: `entries` (required for collect), `message`, `expires_at`, `copy_receivers`,
-    `max_total_credits` (creation ceiling; 409 CreditCeilingExceeded if exceeded).
-@return array<string, mixed> the created assignment
-@throws ValidationException on an unknown method, an empty signer list, a `collect`
-    assignment without entries, a malformed `expires_at`, non-contiguous steps, or a
-    digital-certificate signer sharing a step with another signer, or a
-    digital-certificate signer on a non-virtual assignment
-
-### `list()`
-
-```php
-public function list(int $page = 1, int $perPage = 20, array $filters = []): array
-```
-
-List the assignments belonging to the configured account.
-`GET /assignments`
-
-Despite living outside `/accounts/{account_id}`, this endpoint still needs an account
-context, which it takes as an `accountId` query parameter. That parameter is NOT in the
-published OpenAPI spec (which documents only `page` and `per-page`), but the API answers
-`400 "Um contexto de conta é necessário e não foi fornecido."` without it. The SDK sends
-it from {@see \Assinafy\SDK\Configuration}. Note the camelCase spelling — `account-id`
-and `account_id` are both rejected.
-
-Example query (no request body):
-```php
-['page' => 1, 'per-page' => 20, 'accountId' => 'account-id']
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'status' => 200,
-    'message' => '',
-    'data' => [
-        [
-            'id' => 'assignment-id',
-            'document_id' => 'document-id',
-            'sender_email' => 'person@example.com',
-            'method' => 'virtual',
-            'expires_at' => null,
-            'message' => null,
-            'created_at' => '2026-09-01T12:00:00Z',
-            'signers' => [
-                [
-                    'id' => 'signer-id',
-                    'full_name' => 'Example Signer',
-                    'email' => 'person@example.com',
-                    'whatsapp_phone_number' => null,
-                    'government_id' => null,
-                    'has_accepted_terms' => false,
-                    'completed' => false,
-                    'notification_history' => [
-                        [
-                            'event' => 'signature_request',
-                            'status' => 'sent',
-                            'error_code' => null,
-                            'error_message' => null,
-                            'sent_at' => '2026-09-01T12:00:00Z',
-                            'failed_at' => null,
-                        ],
-                    ],
-                    'verification_method' => 'Email',
-                    'notification_methods' => ['Email'],
-                    'step' => 1,
-                    'notified' => true,
-                ],
-            ],
-            'copy_receivers' => [],
-            'items' => [
-                [
-                    'id' => 'assignment-item-id',
-                    'page' => null,
-                    'signer' => [
-                        'id' => 'signer-id',
-                        'full_name' => 'Example Signer',
-                        'email' => 'person@example.com',
-                        'whatsapp_phone_number' => null,
-                        'government_id' => null,
-                        'has_accepted_terms' => false,
-                    ],
-                    'field' => [
-                        'id' => 'field-id',
-                        'name' => 'Virtual',
-                        'type' => 'virtual',
-                        'regex' => null,
-                        'is_pre_defined' => true,
-                        'is_active' => true,
-                        'is_required' => false,
-                        'is_standard' => false,
-                        'is_read_only' => false,
-                        'is_visible' => true,
-                    ],
-                    'display_settings' => [],
-                    'value' => null,
-                    'completed' => false,
-                ],
-            ],
-            'summary' => [
-                'signer_count' => 1,
-                'completed_count' => 0,
-                'signers' => [
-                    [
-                        'id' => 'signer-id',
-                        'full_name' => 'Example Signer',
-                        'email' => 'person@example.com',
-                        'whatsapp_phone_number' => null,
-                        'government_id' => null,
-                        'has_accepted_terms' => false,
-                        'completed' => false,
-                    ],
-                ],
-            ],
-            'signing_urls' => [
-                [
-                    'signer_id' => 'signer-id',
-                    'url' => 'https://app-sandbox.assinafy.com.br/sign/signing-token?email=signer%40example.com',
-                ],
-            ],
-        ],
-    ],
-    'pagination' => [
-        'current_page' => 1,
-        'page_count' => 1,
-        'per_page' => 20,
-        'total_count' => 1,
-    ],
-]
-```
-
-@param array<string, scalar> $filters extra query parameters merged over the defaults
-@return array{status?: int, message?: string, data?: array<int, array<string, mixed>>,
-    pagination?: array{current_page: int, page_count: int, per_page: int, total_count: int}}
-
-### `estimateCost()`
-
-```php
-public function estimateCost(
-        string $documentId,
-        #[\SensitiveParameter] array $signers,
-        string $method = self::METHOD_VIRTUAL,
-        #[\SensitiveParameter] array $options = []
-    ): array
-```
-
-Estimate the credit cost of creating an assignment, without creating it.
-`POST /documents/{document_id}/assignments/estimate-cost`
-
-Signer IDs are NOT required here — cost depends only on the verification and
-notification methods, so you can price a request before the signers exist:
-
-```php
-$client->assignments()->estimateCost($documentId, [
-    ['verification_method' => 'Email', 'notification_methods' => ['Email']],
-]);
-```
-
-Request body for that call:
-```php
-[
-    'method' => 'virtual',
-    'signers' => [['verification_method' => 'Email', 'notification_methods' => ['Email']]],
-]
-```
-For `collect`, supply field placements in `entries` as documented by {@see self::create()}.
-
-The document must not have started signing yet; otherwise the API answers
-`400 "A atribuição não pode ser criada para um documento com status '…'"`.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'documents' => 1,
-    'credits' => 0,
-    'needs_extra_document' => false,
-    'extra_document_cost' => 0,
-    'total_credits' => 0,
-    'breakdown' => [],
-    'document_balance' => 67,
-    'credit_balance' => 0,
-    'has_sufficient_resources' => true,
-    'blocking_reason' => null,
-    'message' => null,
-]
-```
-
-@param array<int, string|array<string, mixed>> $signers signer IDs or objects; entries
-    may omit `id` and carry only `verification_method` / `notification_methods`
-@param array<string, mixed> $options
-    Optional keys: `entries` (required for collect), `message`, `expires_at`, `copy_receivers`,
-    `max_total_credits` (creation ceiling; 409 CreditCeilingExceeded if exceeded).
-@return array<string, mixed>
-@throws ValidationException when a DigitalCertificate signer is used with a non-virtual method
-
-### `resend()`
-
-```php
-public function resend(string $documentId, string $assignmentId, string $signerId): array
-```
-
-Resend the signing-notification to a single signer.
-`PUT /documents/{document_id}/assignments/{assignment_id}/signers/{signer_id}/resend`
-
-Sends over the signer's configured `notification_methods` channel. A resend may
-consume credits — price it first with {@see self::estimateResendCost()}.
-
-Request: no body; everything is addressed through the path.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'is_sent' => true,
-    'document_id' => 'document-id',
-    'signer_id' => 'signer-id',
-]
-```
-
-@return array<string, mixed>
-@throws ValidationException when any identifier is empty
-@throws \Assinafy\SDK\Exceptions\ApiException when the signer has already completed
-
-### `estimateResendCost()`
-
-```php
-public function estimateResendCost(string $documentId, string $assignmentId, string $signerId): array
-```
-
-Estimate the credit cost of resending a notification to one signer.
-`POST /documents/{document_id}/assignments/{assignment_id}/signers/{signer_id}/estimate-resend-cost`
-
-Read-only — nothing is sent to the signer and no credits are spent. Check
-`has_sufficient_credits` before calling {@see self::resend()}.
-
-Request: no body; everything is addressed through the path.
+    'status' => 200, 'message' => '',
+    'data' => [[
+        'id' => 21, 'event' => 'document_uploaded', 'message' => 'Uploaded',
+        'payload' => [], 'origin' => null, 'created_at' => '2026-11-01T12:00:00Z',
+    ]],
+    'pagination' => ['current_page' => 2, 'page_count' => 2, 'per_page' => 20, 'total_count' => 21],
+];
+$events = $client->documents()->activities('document-id', 2, 20, 'id');
+// Same request; returns only the data array above. A page past the end is [].
+$thumbnail = $client->documents()->downloadThumbnail('document-id', 'certificated');
+$pageImage = $client->documents()->downloadPage('document-id', 'page-id', 'certificated');
+// GET /documents/document-id/thumbnail or /documents/document-id/pages/page-id/download
+// Query for each: ['artifact' => 'certificated']; no body. Return: raw image/jpeg bytes.
+```
+
+Activity pagination is omitted when the API supplies no pagination headers. `page` starts at 1,
+`perPage` is 1–100, and `sort` is `-id` (newest first) or `id` (oldest first).
+Signed renders require a certificated document and workspace credentials; otherwise the API
+returns 404. Rendering can return 503 with `Retry-After`; the SDK does not retry automatically.
+Omitting `artifact` retains the original render; the API ignores other values. Certificate-only
+pages have no page IDs, and the digital-certificate seal is visible in the PAdES file.
+
+## Contracts (`ContractResource`)
+
+Contract tracking is the API's Contract Lifecycle Management (CLM) capability. It attaches
+lifecycle terms to an existing document and links amendment, renewal, or termination documents
+to the root contract. Reads remain available after a workspace plan no
+longer includes contract tracking. Writes require the feature and return 403 when it is unavailable.
+
+| SDK method | Official operation | Auth | Request | SDK success return | Statuses |
+|---|---|---|---|---|---|
+| `list($page = 1, $perPage = 25, $filters = [])` | [`GET /v1/accounts/{accountId}/contracts`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fcontracts) | Workspace (`documents:read`) | Query `page`, `per-page`; optional comma-separated `status` (`draft`, `active`, `expired`, `terminated`), `counterparty`, document-name `search`, `end_date_from`, `end_date_to`, `ending_within_days` (0–3650), `external_system`, `external_id`, `sort` (`end_date`, `updated_at`, optional `-` prefix), and `expand=document`. | Envelope with `data: DocumentContract[]` and normalized `pagination`. | `200; 400, 401, 500` |
+| `get($documentId)` | [`GET /v1/accounts/{accountId}/documents/{documentId}/contract`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Fcontract) | Workspace (`documents:read`) | Document path ID; no query or body. | Unwrapped `DocumentContract` for a root or `DocumentContractAmendment` for a related document. | `200; 401, 404 no terms, 500` |
+| `update($documentId, $data)` | [`PUT /v1/accounts/{accountId}/documents/{documentId}/contract`](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Fcontract) | Workspace (`documents:write`) | Non-empty `DocumentContractInput`; fields and null behavior are below. `updated_at` is an optional optimistic-concurrency precondition; omit it on new terms and on a first amendment link (`409 ContractChanged` otherwise). | Unwrapped `DocumentContract` (without `amendments`) or `DocumentContractAmendment`. | `200; 400, 401, 403 feature, 404, 409 changed, 500` |
+| `related($documentId, $expand = null)` | [`GET /v1/accounts/{accountId}/documents/{documentId}/contract/related`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Fcontract%2Frelated) | Workspace (`documents:read`) | Root or related document path ID; optional `expand=document`, no body. | Unwrapped root `DocumentContract` with every related document in `amendments`. | `200; 401, 404 no family, 500` |
+| `renew($documentId, $data = [])` | [`POST /v1/accounts/{accountId}/documents/{documentId}/contract/renew`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Fcontract%2Frenew) | Workspace (`documents:write`) | JSON `{end_date?: date?, value?: number?, term?: integer >= 1, updated_at?: date-time}`; the API requires the current `term` or a later `end_date` (`400 TermOrEndDateRequired`). A repeated renewal is refused with `400`. | Unwrapped renewed `DocumentContract`, without `amendments`. | `200; 400 invalid/repeated, 401, 403 feature, 404, 409 changed, 500` |
+| `terminate($documentId, $data = [])` | [`POST /v1/accounts/{accountId}/documents/{documentId}/contract/terminate`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Fcontract%2Fterminate) | Workspace (`documents:write`) | Optional JSON `{reason?: string? <= 500, updated_at?: date-time}`. HTML is stripped from the reason. | Unwrapped terminated `DocumentContract`, without `amendments`. | `200; 400 AlreadyTerminated or invalid, 401, 403 feature, 404, 409 changed, 500` |
+
+`DocumentContractInput` accepts `status`, `counterparty_name`,
+`counterparty_taxpayer_id`, `value`, `currency`, `start_date`, `end_date`, `auto_renew`,
+`renewal_term_months`, `notice_period_days`, `owner_id`, `metadata`, `external_references`,
+`parent_document_id`, `relation_type`, and `updated_at`. All are optional, but at least one key is
+required. Nullable fields clear their value. `external_references` replaces the complete list;
+`[]` or `null` clears it. `currency` is `BRL` when a `value` is set without one. On creation
+`status` may be any value (`expired` needs a past `end_date`, `terminated` an `end_date`);
+afterwards only `draft` or `active`.
+
+On a first amendment link, `parent_document_id` identifies any document in the family and
+`relation_type` is required as `amendment`, `renewal`, or `termination`; the API resolves the root.
+The remaining fields are the delta applied after the related document is certificated. On a pending
+link, a null term drops that term from the delta, and `parent_document_id: null` unlinks it. Applied
+links are read-only. Send the object's last `updated_at` to prevent a concurrent write from being
+overwritten; on a pending link that is the link's own `updated_at`. New terms and a first link have
+nothing to have read, so an `updated_at` there answers `409 ContractChanged`.
+
+## Fields (`FieldResource`)
+
+Field definitions are workspace resources. The two validation endpoints accept either the
+workspace credential or a signer access code. With `$signerAccessCode` the code travels in the
+query alongside the client's credential and the API applies signer rules (`400` before the signer's
+step, `410` once the code closes).
+
+| SDK method | Official operation | Auth | Request | SDK success return | Statuses |
+|---|---|---|---|---|---|
+| `list($includeInactive, $includeStandard)` | [`GET /v1/accounts/{accountId}/fields`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields) | Workspace | Optional boolean query `include_inactive`, `include_standard`. | Unwrapped `Field[]`; not documented as paginated. | `200; 401, 500` |
+| `create($type, $name, $options)` | [`POST /v1/accounts/{accountId}/fields`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields) | Workspace | Required JSON `name`, `type`; optional `regex` (nullable), `is_required`. The SDK forwards extra options, but `is_active` is not in the current create schema. | Unwrapped `Field`. | `200; 400, 401, 500` |
+| `get($fieldId)` | [`GET /v1/accounts/{accountId}/fields/{fieldId}`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields%2F%7BfieldId%7D) | Workspace | Field path ID. | Unwrapped `Field`. | `200; 401, 404, 500` |
+| `update($fieldId, $data)` | [`PUT /v1/accounts/{accountId}/fields/{fieldId}`](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields%2F%7BfieldId%7D) | Workspace | Required JSON object; published editable fields are `name`, nullable `regex`, and `is_active`. | Unwrapped `Field`. | `200; 401, 404, 500` |
+| `delete($fieldId)` | [`DELETE /v1/accounts/{accountId}/fields/{fieldId}`](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields%2F%7BfieldId%7D) | Workspace | Field path ID. | Unwrapped empty list. | `200; 401, 404, 500` |
+| `validate($fieldId, $value, $signerAccessCode)` | [`POST /v1/accounts/{accountId}/fields/{fieldId}/validate`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields%2F%7BfieldId%7D%2Fvalidate) | Workspace or Signer | Required JSON `{value}`; optional `signer-access-code` query. | Unwrapped `FieldValidation`. | `200; 400, 401, 403, 404, 410, 500` |
+| `validateMultiple($values, $signerAccessCode)` | [`POST /v1/accounts/{accountId}/fields/validate-multiple`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields%2Fvalidate-multiple) | Workspace or Signer | The body is directly a JSON array of required `{field_id, value}` objects; it is not wrapped in another property. Optional `signer-access-code` query. | Unwrapped `FieldValidationResult[]`. | `200; 400, 401, 403, 404, 410, 500` |
+| `types()` | [`GET /v1/field-types`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Ffield-types) | Workspace | No parameters. | Unwrapped `FieldType[]`. | `200; 401, 500` |
+
+## Signers (`SignerResource`)
+
+These are account-owner operations, not signer-session operations.
+
+| SDK method | Official operation | Auth | Request | SDK success return | Statuses |
+|---|---|---|---|---|---|
+| `list($page, $perPage, $search)` | [`GET /v1/accounts/{accountId}/signers`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fsigners) | Workspace | Query `search`, `page`, `per-page`. | Envelope with `data: Signer[]` and normalized `pagination`. | `200; 401, 500` |
+| `create($fullName, $email, $whatsappPhoneNumber, $governmentId)` | [`POST /v1/accounts/{accountId}/signers`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fsigners) | Workspace | Required `full_name`; optional `email`; optional `whatsapp_phone_number` normalized to E.164 and required to include `+` plus country code; optional `government_id` — CPF (11 digits) or CNPJ (14 characters, may be alphanumeric), normalized on save. | Unwrapped `Signer`. | `200; 400, 401, 500` |
+| `get($signerId)` | [`GET /v1/accounts/{accountId}/signers/{signerId}`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fsigners%2F%7BsignerId%7D) | Workspace | Signer path ID. | Unwrapped `Signer`. | `200; 401, 404, 500` |
+| `update($signerId, $data)` | [`PUT /v1/accounts/{accountId}/signers/{signerId}`](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fsigners%2F%7BsignerId%7D) | Workspace | Required JSON object containing any of `full_name`, `email`, `whatsapp_phone_number`, `government_id`. Formatted CPF/CNPJ input is accepted; the server saves it as digits only. `null` or `''` clears `email`, `whatsapp_phone_number` or `government_id` (the SDK sends `''` as `null`). | Unwrapped `Signer`. The response may omit or mask `government_id`; do not rely on an echo. | `200; 400, 401, 403, 404, 500` |
+| `delete($signerId)` | [`DELETE /v1/accounts/{accountId}/signers/{signerId}`](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fsigners%2F%7BsignerId%7D) | Workspace | Signer path ID. | Envelope with `data: []`. | `200; 401, 404, 500` |
+| `findByEmail($email)` | Composite over [`GET /v1/accounts/{accountId}/signers`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fsigners) | Workspace | Sends exact email as `search` with `per-page=100`, follows every response page, then matches case-insensitively client-side. | First exact `Signer`, or null. | Same as signer list. |
+| `normalizePhoneNumber(string $phone)` | Local static helper | None | Requires an explicit leading `+` and country code; permits spaces, parentheses, periods, and hyphens; resulting number must contain 8–15 digits and start nonzero. | Canonical E.164-style `+{digits}` string. | Throws `ValidationException` locally on ambiguous/invalid input. |
+
+Changing `email` or `whatsapp_phone_number` is rejected with `400` when that channel was already
+verified on an in-flight document; certificated documents do not block it. Changing an unverified
+channel on an in-flight request rotates its access and verification codes, invalidating earlier
+links/OTPs. Call the assignment resend endpoint after such an update. `full_name` remains freely
+editable.
+
+Contact updates accept `null` or `''` to clear `email`, `whatsapp_phone_number` or `government_id`;
+a whitespace-only `government_id` is rejected, and omitted keys remain unchanged. The channel-change rules above also apply to clearing contact information.
+
+## Signer session (`SignerSessionResource`)
+
+These methods act as the end signer and must not rely on the workspace API key. The SDK sends
+`signer-access-code` in the query string, as defined by the OpenAPI security scheme; generated
+endpoint Markdown calls the same parameter `access_code`. Obtain the code from the assigned
+signer's inbox after `sendToken()`. Assignment `signing_urls` do not contain the code.
+
+| SDK method | Official operation | Auth | Request | SDK success return | Statuses |
+|---|---|---|---|---|---|
+| `self($accessCode)` | [`GET /v1/signers/self`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2Fself) | Signer | Access code query. | Unwrapped `SignerSelf`. | `200; 400, 401, 403 OAuth token instead of the code, 410, 500` |
+| `acceptTerms($accessCode)` | [`PUT /v1/signers/accept-terms`](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fsigners%2Faccept-terms) | Signer | `signer-access-code` query; no request body. Verify Email/WhatsApp first. | Unwrapped `{full_name, email, has_accepted_terms}`. | `200; 400, 401, 410, 500` |
+| `verifyCode($accessCode, $verificationCode)` | [`POST /v1/verify`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fverify) | Signer | Access code query plus required JSON `{ "verification-code": string }`. | Unwrapped empty list. | `200; 400, 401, 410, 429 too many wrong codes (15 minutes), 500` |
+| `confirmData($documentId, $accessCode, $data)` | [`PUT /v1/documents/{documentId}/signers/confirm-data`](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fsigners%2Fconfirm-data) | Signer | Required JSON object. Optional `email`, `whatsapp_phone_number`, `has_accepted_terms`; DigitalCertificate requires `has_accepted_terms: true` before opening the document. Name and government ID are ignored here. Access code query. | Unwrapped empty list. | `200; 400, 401, 404, 410, 500` |
+| `uploadSignature($accessCode, $type, $imageBytes, $mimeType, $reuse)` | [`POST /v1/signature`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fsignature) | Signer | Access code query; `type` (`signature` or `initial`) and optional `reuse: boolean`; required raw `image/png` or `image/jpeg` body. | Unwrapped empty list. | `200; 400 SignatureImageInvalid/SignatureImageBlank, 401, 410, 500` |
+| `downloadSignature($accessCode, $type)` | [`GET /v1/signature/{signatureType}`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsignature%2F%7BsignatureType%7D) | Signer | Signature type path plus access code query. | Raw image bytes. | `200; 400, 401, 404, 410, 500` |
+| `currentDocument($accessCode, $hasAcceptedTerms = null, $documentId = null, $expand = null)` | [`GET /v1/sign`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsign) | Signer | Access code query; optional `has_accepted_terms: boolean`, `document_id` (another assigned envelope member), and `expand=envelope`. For DigitalCertificate this query is too late to satisfy the gate; call `confirmData(..., ['has_accepted_terms' => true, ...])` first. | Unwrapped `SigningDocument`. | `200; 400, 401, 404, 409 DocumentNotReady/DocumentClosed, 500` |
+| `sign($documentId, $assignmentId, $accessCode, $fields)` | [`POST /v1/documents/{documentId}/assignments/{assignmentId}`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D) | Signer | Access code query; body is directly an array of `{itemId, fieldId, pageId, value}` objects. The SDK permits `[]`, matching the absence of `minItems`. | Unwrapped `Assignment` as the signer reads it in their document list: no `signing_urls`, only their own `items`, and the other parties' contact details and ID number null. | `200; 400, 401, 404, 409 DocumentNotReady/DocumentClosed, 410, 500` |
+| `decline($documentId, $assignmentId, $accessCode, $reason)` | [`PUT /v1/documents/{documentId}/assignments/{assignmentId}/reject`](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Freject) | Signer | Access code query; required JSON `{decline_reason}`. | Unwrapped empty list. | `200; 400, 401, 404, 410, 500` |
+| `identityVerification($accessCode)` | [`GET /v1/signers/identity-verification`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2Fidentity-verification) | Signer | Signer access-code query; no body. | Unwrapped `IdentityVerificationState`. | 200; 400, 401, 410, 500 |
+| `startIdentityVerification($accessCode, $consent)` | [`POST /v1/signers/identity-verification`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fsigners%2Fidentity-verification) | Signer | Signer access-code query plus `{consent: true}` after explicit consent. Local rejection for false. | Unwrapped `IdentityVerificationSession`; URL is a bearer link and must retain its fragment. | 200; 400 existing live session, 401, 410, 500 |
+
+Only a missing or Expired session can be started. Pending, InReview, Approved, Declined and
+Abandoned sessions cannot be restarted. Declined/Abandoned require a new document and assignment;
+resends preserve live provider sessions. Billing is once at assignment creation, with no restart fee.
+While InReview, the signer may view and sign; account review holds certification.
+
+For virtual assignments, call `confirmData()` and then `sign()` with an empty field list. Collect
+assignments need both saved signature and initial images, even without an initial field, then pass
+their field entries to `sign()`. Omitted optional/read-only fields are filled by the server; signature,
+initial and signatureDate values come from stored images/date. Required items still need a nonempty
+submitted value before rendering. Verify Email/WhatsApp before accepting terms. This ordinary sign operation cannot
+complete an ICP-Brasil DigitalCertificate signature. The sign-operation prose names `POST /v1/signers/certificate/start` and
+`POST /v1/signers/certificate/complete`; OpenAPI contains no operations describing their payloads.
+The SDK does not implement that Web PKI browser protocol.
+
+## Signer documents (`SignerDocumentResource`)
+
+| SDK method | Official operation | Auth | Request | SDK success return | Statuses |
+|---|---|---|---|---|---|
+| `current($signerId, $accessCode, $expand = null)` | [`GET /v1/signers/{signerId}/document`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2F%7BsignerId%7D%2Fdocument) | Signer | Signer path ID plus access code query; optional `expand=envelope`. | Unwrapped `SigningDocument`. | `200; 400, 401, 404, 500` |
+| `list($signerId, $accessCode, $filters)` | [`GET /v1/signers/{signerId}/documents`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2F%7BsignerId%7D%2Fdocuments) | Signer | Signer path ID plus access code query; optional `envelope_id` (only that envelope's documents), `page`, `per-page` filters. | Envelope with `data: Document[]` and normalized `pagination`. | `200; 400, 401, 403 another signer's code, 410, 500` |
+| `listAsWorkspace($signerId, $filters)` | [`GET /v1/signers/{signerId}/documents`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2F%7BsignerId%7D%2Fdocuments) | Workspace API key or Bearer | Same query as `list`, without an access code. The signer must belong to the workspace; rejected on a `Configuration::forPublic()` client. | Same as `list`. | `200; 400, 401, 403, 404, 500` |
+| `search($signerId, $accessCode, $term, $envelopeId = null)` | [`GET /v1/signers/{signerId}/documents/search`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2F%7BsignerId%7D%2Fdocuments%2Fsearch) | Signer | Signer path ID, access code query, `search` and optional `envelope_id` query. | Unwrapped list of the compact document shape (no `assignment` or `pages`). | `200; 400, 401, 403 another signer's code, 410, 500` |
+| `searchAsWorkspace($signerId, $term, $envelopeId = null)` | [`GET /v1/signers/{signerId}/documents/search`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2F%7BsignerId%7D%2Fdocuments%2Fsearch) | Workspace API key or Bearer | Signer path ID, `search` and optional `envelope_id` query, without an access code. The signer must belong to the workspace; rejected on a `Configuration::forPublic()` client. | Same as `search`. | `200; 400, 401, 403, 404, 500` |
+| `signMultiple($accessCode, $documentIds)` | [`PUT /v1/signers/documents/sign-multiple`](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fsigners%2Fdocuments%2Fsign-multiple) | Signer | Access code query; required JSON `{document_ids: string[]}`. SDK rejects an empty list. | Unwrapped empty list. | `200; 400, 401, 404, 410, 500` |
+| `declineMultiple($accessCode, $documentIds, $reason)` | [`PUT /v1/signers/documents/decline-multiple`](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fsigners%2Fdocuments%2Fdecline-multiple) | Signer | Access code query; required JSON `{document_ids: string[], decline_reason: string}`. | Unwrapped empty list. | `200; 400, 401, 404, 410, 500` |
+| `download($signerId, $documentId, $accessCode, $artifact = 'original')` | [`GET /v1/signers/{signerId}/documents/{documentId}/download/{artifactName}`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2F%7BsignerId%7D%2Fdocuments%2F%7BdocumentId%7D%2Fdownload%2F%7BartifactName%7D) | Signer | Signer and document path IDs plus access code query. The API serves only `original` (`403` for any other artifact). The signed copy reaches signers through `signerSession()->sendCertifiedCopy()` or `downloadFromToken()`. | Raw binary bytes. | `200; 302 no access code, 400, 401, 403 non-original artifact, 404, 410, 500` |
+
+### Envelope document selection
+
+`current($signerId, $accessCode, 'envelope')` uses only the signer code and can discover the
+envelope before certificate or identity confirmation. `currentDocument()` requires the verified
+session and applicable confirmation gates. Both add `envelope: ['id' => 'envelope-id',
+'name' => 'Agreement']`, or `null` outside an envelope, to their documented document response.
+Closed codes retain this expansion in their reduced metadata response.
+
+```php
+$current = $public->signerDocuments()->current('signer-id', $accessCode, 'envelope');
+// GET query: ['signer-access-code' => $accessCode, 'expand' => 'envelope']
+$selected = $public->signerSession()->currentDocument(
+    $accessCode, documentId: 'second-document-id', expand: 'envelope'
+);
+// GET query: ['signer-access-code' => $accessCode,
+//             'document_id' => 'second-document-id', 'expand' => 'envelope']
+$matches = $public->signerDocuments()->search('signer-id', $accessCode, 'agreement', 'envelope-id');
+// GET query: ['search' => 'agreement', 'envelope_id' => 'envelope-id',
+//             'signer-access-code' => $accessCode]
+$workspaceMatches = $client->signerDocuments()->searchAsWorkspace('signer-id', 'agreement', 'envelope-id');
+// GET query: ['search' => 'agreement', 'envelope_id' => 'envelope-id']
+// Both searches return the compact document array documented above, or [] if no matches.
+```
+
+Selection only applies to another document in the code's envelope assigned to this signer;
+email/WhatsApp verification is carried to it once. Other codes ignore `document_id`.
+Envelope filtering never broadens the signer's permitted document set. Workspace search requires
+an API key or OAuth `documents:read` token for the signer's workspace. All calls above send no body.
+
+## Tags (`TagResource`)
+
+| SDK method | Official operation | Auth | Request | SDK success return | Statuses |
+|---|---|---|---|---|---|
+| `list($search)` | [`GET /v1/accounts/{accountId}/tags`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftags) | Workspace | Optional `search` query. The SDK requests every page (`page`, `per-page=50`) and returns the complete list. | Unwrapped `Tag[]`, flat. | `200; 401, 500` |
+| `create($name, $color)` | [`POST /v1/accounts/{accountId}/tags`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftags) | Workspace | Required `name` (maximum 64 chars after trimming and collapsing whitespace, as the API normalizes it); optional nullable six-character hex `color`, with or without `#`. | Unwrapped `Tag`. Name collision returns 409. | `200; 400, 401, 409, 500` |
+| `update($tagId, $data)` | [`PUT /v1/accounts/{accountId}/tags/{tagId}`](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftags%2F%7BtagId%7D) | Workspace | Required JSON object with optional `name`, nullable `color`. SDK rejects an empty update. | Unwrapped `Tag`. | `200; 400, 401, 404, 500` |
+| `delete($tagId, $force)` | [`DELETE /v1/accounts/{accountId}/tags/{tagId}`](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftags%2F%7BtagId%7D) | Workspace | Optional `force: boolean` query to detach before deletion. | Unwrapped `{deleted: boolean}`. | `200; 401, 404, 500` |
+
+## Templates (`TemplateResource`)
+
+Only `list()` has an OpenAPI template-management operation. The remaining service routes are
+undocumented and may change independently of the specification.
+
+| SDK method | Operation | Auth | Request | SDK success return | Statuses/contract |
+|---|---|---|---|---|---|
+| `list($page, $perPage, $filters)` | [`GET /v1/accounts/{accountId}/templates`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftemplates) | Workspace | Published query `search`, `page`, `per-page`. SDK also forwards undocumented filters such as `status` and `sort`. | Envelope with `data: Template[]` and normalized `pagination`. | `200; 401, 500` |
+| `create($filePath)` | `POST /v1/accounts/{accountId}/templates` | Workspace | Undocumented multipart `file` (PDF, DOC, DOCX or ODT); SDK applies the same preflight as document upload. | Unwrapped `Template`. | **Absent from OpenAPI; subject to change.** |
+| `get($templateId)` | `GET /v1/accounts/{accountId}/templates/{templateId}` | Workspace | Template path ID. | Unwrapped `Template`, including roles, pages, and `default_document_tags`. | **Absent from OpenAPI; subject to change.** |
+| `update($templateId, $data)` | `PUT /v1/accounts/{accountId}/templates/{templateId}` | Workspace | Undocumented editable subset `{name, document_name, message}`. | Unwrapped `Template`. | **Absent from OpenAPI; subject to change.** |
+| `delete($templateId)` | `DELETE /v1/accounts/{accountId}/templates/{templateId}` | Workspace | Template path ID. | Unwrapped success data. | **Absent from OpenAPI; subject to change.** |
+| `downloadPage($templateId, $pageId)` | `GET /v1/accounts/{accountId}/templates/{templateId}/pages/{pageId}/download` | Workspace | Template/page path IDs. | Raw rendered image bytes. | **Absent from OpenAPI; subject to change.** |
+| `waitUntilReady($templateId, $maxWaitSeconds, $pollIntervalSeconds)` | Composite over undocumented template `get()` | Workspace | Polls the template ID until `ready`, `failed`/`processing_failed`, or timeout. | Unwrapped `Template` when ready. | Local/composite helper. |
+
+The `Template` schema includes `default_document_tags` for a single-template response even though
+the corresponding single-template operation is absent from OpenAPI.
+
+## Webhooks (`WebhookResource`)
+
+An account can register 1 endpoint, or up to 3 on paid plans; every active endpoint subscribed to
+an event receives it independently. The subscription methods (`register`, `get`, `deactivate`,
+`activate`) act on the account's oldest endpoint.
+
+| SDK method | Official operation | Auth | Request | SDK success return | Statuses |
+|---|---|---|---|---|---|
+| `listEndpoints($url = null)` | [`GET /v1/accounts/{accountId}/webhooks/endpoints`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints) | Workspace (`account:read`) | Account path and optional exact `url` query. | Unwrapped `WebhookEndpoint[]`, oldest first. | `200; 401, 500` |
+| `createEndpoint($url, $email, $events = [], ?$name = null, $isActive = true, $signingEnabled = false)` | [`POST /v1/accounts/{accountId}/webhooks/endpoints`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints) | Workspace (`webhooks:write`) | Required JSON `{url, email, events}`, plus `is_active`, `signing_enabled` and, when not null, `name`. New URLs require HTTPS. Empty SDK events selects `DEFAULT_EVENTS`. | Unwrapped `WebhookEndpoint`, plus `secret` when signing is enabled. | `200; 400 duplicate/invalid URL, 401, 403 past the plan's endpoint limit, 500` |
+| `getEndpoint($endpointId)` | [`GET /v1/accounts/{accountId}/webhooks/endpoints/{endpointId}`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints%2F%7BendpointId%7D) | Workspace (`account:read`) | Endpoint path ID. | Unwrapped `WebhookEndpoint`. | `200; 401, 404, 500` |
+| `updateEndpoint($endpointId, $changes)` | [`PUT /v1/accounts/{accountId}/webhooks/endpoints/{endpointId}`](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints%2F%7BendpointId%7D) | Workspace (`webhooks:write`) | Non-empty partial JSON of `url`, `email`, `events` (`[]` accepted), `name`, `is_active`, `signing_enabled`; changed URLs require HTTPS. Event keys are reindexed to send a JSON array. `signing_enabled: true` generates a secret when the endpoint has none and keeps the current one otherwise; `false` discards it. Setting `is_active: true` lifts a delivery hold. | Unwrapped `WebhookEndpoint`, plus `secret` only when this request turned signing on. | `200; 400, 401, 404, 500` |
+| `deleteEndpoint($endpointId)` | [`DELETE /v1/accounts/{accountId}/webhooks/endpoints/{endpointId}`](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints%2F%7BendpointId%7D) | Workspace (`webhooks:write`) | Endpoint path ID. | `[]`. | `200; 401, 404, 500` |
+| `deleteEndpointByUrl($url)` | [`DELETE /v1/accounts/{accountId}/webhooks/endpoints`](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints) | Workspace (`webhooks:write`) | Required exact `url` query; no body. | `[]`. | `200; 400 missing URL, 401, 404 no matching endpoint, 500` |
+| `endpointSecret($endpointId)` | [`GET /v1/accounts/{accountId}/webhooks/endpoints/{endpointId}/secret`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints%2F%7BendpointId%7D%2Fsecret) | API key or user token; not OAuth | Endpoint path ID. | The `whsec_` secret string from `data.secret`. | `200; 400 signing disabled, 401, 404, 500` |
+| `rotateEndpointSecret($endpointId, $keepPrevious = false)` | [`POST /v1/accounts/{accountId}/webhooks/endpoints/{endpointId}/secret/rotate`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints%2F%7BendpointId%7D%2Fsecret%2Frotate) | Workspace (`webhooks:write` for OAuth) | `keep_previous: bool`; false replaces the previous secret immediately, true retains its signature for 24 hours. See [rotation metadata and test deliveries](sdk/WORKSPACE.md). | The new `whsec_` secret string. | `200; 400 signing disabled, 401, 404, 500` |
+| `register($url, $email, $events, $isActive)` | [`PUT /v1/accounts/{accountId}/webhooks/subscriptions`](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fsubscriptions) | Workspace | Required JSON `{events: string[], is_active: boolean, url: URI, email: email}`. New or changed URLs require HTTPS. Empty SDK events selects `DEFAULT_EVENTS`. | Unwrapped `WebhookSubscription`. | `200; 400, 401, 500` |
+| `get()` | [`GET /v1/accounts/{accountId}/webhooks/subscriptions`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fsubscriptions) | Workspace | Account path only. | Unwrapped `WebhookSubscription`, or null when the returned data is empty. | `200; 401, 500` |
+| `deactivate()` | [`PUT /v1/accounts/{accountId}/webhooks/inactivate`](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Finactivate) | Workspace | No body. | Unwrapped `WebhookSubscription`. | `200; 401, 500` |
+| `activate()` | Composite over [`GET`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fsubscriptions) and [`PUT /v1/accounts/{accountId}/webhooks/subscriptions`](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fsubscriptions) | Workspace | Reads the stored subscription and re-sends it with `is_active=true`; throws when no URL is configured. | Unwrapped `WebhookSubscription`. | Combined get/update behavior. |
+| `eventTypes()` | [`GET /v1/webhooks/event-types`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fwebhooks%2Fevent-types) | Workspace | No parameters. | Unwrapped `WebhookEventType[]`. | `200; 401, 500` |
+| `dispatches($filters)` | [`GET /v1/accounts/{accountId}/webhooks`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks) | Workspace | Query `endpoint_id`, `event`, `delivered: "true"\|"false"`, Unix `from`, Unix `to`, `page`, `per-page`. | Envelope with `data: WebhookDispatch[]` and normalized `pagination`. | `200; 401, 500` |
+| `retryDispatch($dispatchId)` | [`POST /v1/accounts/{accountId}/webhooks/{historyId}/retry`](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2F%7BhistoryId%7D%2Fretry) | Workspace | Dispatch history path ID. | Unwrapped new `WebhookDispatch`. | `200; 400, 401, 404, 500` |
+
+## Schema dictionary
+
+Capitalized names in every **SDK success return** cell resolve here. This dictionary also includes
+`DisplaySettings`, the shared request component used by collect-assignment field placements.
+
+Operations above refer to the shared response schemas below. `?` means nullable. Open objects are intentionally shown as `object`: the official schema does not constrain their inner properties.
+
+### Transport and authentication schemas
+
+| Schema | Fields |
+|---|---|
+| `Envelope` | `status: integer`, `message: string`. Operations add their own `data` property; some success envelopes have no data. |
+| `ErrorEnvelope` | `status: integer`, `message: string`, `data: object?`. |
+| `OAuthTokenRequest` | Required `grant_type`, `client_id`; authorization-code fields `code`, `redirect_uri`, `code_verifier`; refresh field `refresh_token`; optional `client_secret` for confidential clients and `resource`. Internal-only token exchange additionally uses `subject_token`, `subject_token_type`, `requested_token_type`; ordinary clients cannot use it and the SDK exposes no exchange helper for that grant. |
+| `OAuthRevokeRequest` | Required `token`, `client_id`; optional `token_type_hint: access_token\|refresh_token` and confidential-client `client_secret`. |
+| `AuthUser` | `id`, `name`, `email`, `telephone?`, `government_id?`, `is_email_verified`, `has_accepted_terms`, `created_at`, `to_be_deleted_at?`. Dates are ISO-8601 date-times. |
+| `AuthAccount` | `id`, `name`, `roles: string[]`, `is_delete_allowed: boolean`, `created_at`. |
+| `NotificationPreferences` | 13 boolean keys: `DocumentCompleted`, `SignerDeclined`, `DocumentCancelled`, `DocumentAboutToExpire`, `DocumentExpired`, `DocumentExpirationReset`, `DocumentProcessingFailed`, `TemplateProcessingFailed`, `SignerWhatsappFailed`, `ContractRenewalNotice`, `ContractExpiring`, `ContractExpired`, `ContractRenewed`. All are returned and default to true. |
+
+### Account, signer, and tag schemas
+
+| Schema | Fields |
+|---|---|
+| `Account` | `resource`, `id`, `name`, `primary_color?`, `secondary_color?`, `notification_sender_type: "User"\|"Account"`, `roles: string[]`, `is_delete_allowed`, `limits: {webhook_endpoints: integer}` (only from `get()`, not in lists; more keys may be added), `signing_features` (only with `expand=signing_features`: booleans `DigitalCertificate`, `VerificationIdDocumentFaceMatchBasic`, `WhatsappNotification`, `VerificationBypass`, `Embed`), `created_at`. |
+| `AccountTheme` | `account_name`, `primary_color`, `secondary_color`, `logo?`. Colors omit the leading `#` and fall back to the platform defaults; `logo` is an absolute URL, or `null` when the account has no logo. |
+| `Signer` | `resource`, `id`, `full_name`, `email?`, `whatsapp_phone_number?`, `government_id?`, `has_accepted_terms`. `government_id` is the normalized CPF (11 digits) or CNPJ (14 characters; may be alphanumeric); create and update payloads accept it with or without formatting, and the server saves the normalized value. |
+| `SignerSelf` | Every `Signer` field plus `has_signature`, `has_initial`, `is_signature_reusable`, `verification_method` (this signature request's). |
+| `Tag` | `resource`, `id`, `name`, `color?`, `created_at`, `updated_at`. Color is six-character hex without `#`. |
+
+### Document schemas
+
+| Schema | Fields |
+|---|---|
+| `Document` | `resource` (single responses), `id`, `account_id`, `template_id?`, `name`, `status`, `artifacts: object`, `is_closed`, `signing_url`, `verification_code?`, `verification_url?` (both `null` until `certificated`), `decline_reason?`, `declined_by: Signer?`, `tags: {id,name,color?}[]`, `assignment: Assignment?`, `pages: DocumentPage[]`, `envelope_id?` and `envelope: {id,name}?` (only with `expand` on `get()`), `has_contract` (only on `get()` by the workspace; a missing key means unknown), `created_at`, `updated_at`. |
+| `DocumentPage` | `id`, `number: integer`, `height: integer`, `width: integer`, `download_url`. |
+| `SigningDocument` | Every `Document` field plus `current_signer` (`Signer` plus `verification_method`, `notification_methods?`, `completed`), `is_signer_access_closed: boolean`, `certified_copy: {available, notification_method: Email\|Whatsapp?, resends_left: integer?}`. The assignment carries only this signer's items and leaves out the other signers, `signing_urls`, copy receivers and `summary`. Once the code is closed, only `id`, `name`, `status`, these three, and `envelope` when requested. |
+| `DocumentStatus` | `code`, `deletable: boolean`. Catalog codes: `uploading`, `uploaded`, `metadata_processing`, `metadata_ready`, `expired`, `certificating`, `certificated`, `rejected_by_signer`, `pending_signature`, `pending_identity_review`, `rejected_by_user`, `failed`. `ready` is not a document status, so `DocumentResource::STATUS_READY` is deprecated. |
+| `DocumentVerification` | `hash`, `id?`, `agreement_code?: string?` (the agreement code printed on the certificate; may be absent — sandbox omits it — or null, so read it with `$result['agreement_code'] ?? null`), `status?`, `page_count: string?`, `signer_count: string?`, `completed_count: integer?`, `completed_at?`, `certificated_at?` (when certification was recorded; `null` when unknown), `verified_at`, `is_valid`, `message`. Note that the published types of page and signer count are strings. |
+| `DocumentActivity` | `id: integer`, `event`, `message`, `payload: object?`, `origin: {ip, user-agent}?`, `created_at` ISO-8601 date-time. |
+| `DocumentStatsRow` | `period`, `documents_uploaded`, `documents_sent`, `signature_requests`, `signature_requests_notification_email`, `signature_requests_notification_whatsapp`, `signature_requests_notification_bypass`, `signature_requests_verification_email`, `signature_requests_verification_whatsapp`, `signature_requests_verification_bypass`, `signature_requests_verification_digital_certificate`, `signature_requests_viewed`, `signature_requests_completed`, `documents_certified`; all metrics except `period` are integers. |
+
+`period` is `YYYY-MM` for monthly series or `YYYY-MM-DD` for daily series, and the series is
+zero-filled without gaps. The three `signature_requests_notification_*` counters form a channel
+breakdown. A signer notified on more than one channel counts once in each channel, so the counters
+sum to at least `signature_requests`. The four `signature_requests_verification_*` counters are
+mutually exclusive and always sum to `signature_requests`.
+
+### Contract schemas
+
+| Schema | Fields |
+|---|---|
+| `DocumentContract` | `resource: document_contract`, `document_id`, `status: draft\|active\|expired\|terminated`, `counterparty_name?`, `counterparty_taxpayer_id?`, `value: number?`, `currency?`, `start_date?`, `end_date?`, `auto_renew`, `renewal_term_months: integer?`, `notice_period_days: integer?`, `term: integer`, `owner_id?`, `metadata: object?`, `external_references: {system,id}[]?`, optional expanded `document: Document`, `amendments: DocumentContractAmendment[]` (only on `get()` and `related()`, never on lists or write responses), `created_at`, `updated_at`. |
+| `DocumentContractAmendment` | `resource: document_contract_amendment`, `document_id`, `document_name`, `parent_document_id`, `relation_type: amendment\|renewal\|termination`, `number: integer?`, `status: pending\|applied`, `document_status`, `apply_error?`, `currency?`, `terms: object?`, `changes: object?`, `applied_at?`, `created_at`, `updated_at`. |
+| `DocumentContractInput` | Optional `status`, `counterparty_name?`, `counterparty_taxpayer_id?`, `value?`, `currency?`, `start_date?`, `end_date?`, `auto_renew`, `renewal_term_months?`, `notice_period_days?`, `owner_id?`, `metadata?`, `external_references?`, `parent_document_id?`, `relation_type`, `updated_at`. A request must contain at least one field. |
+
+### Assignment schemas
+
+| Schema | Fields |
+|---|---|
+| `Assignment` | `resource`, `id`, `document_id`, `sender_email`, `method: "virtual"\|"collect"`, `expires_at?`, `message?`, `signers: AssignmentSigner[]`, `copy_receivers: object[]`, `items: AssignmentItem[]`, `summary: AssignmentSummary`, `signing_urls: SigningUrl[]`, `created_at`. |
+| `IdentityVerificationState` | `can_start: boolean`, `status: string?`, `url: string?` (Pending only), `expires_at: date-time?`, `completed_at: date-time?`. |
+| `IdentityVerificationSession` | `id: string`, `url: string`, `expires_at: date-time?`. Open the capture URL unchanged, including `#t=`; keep this bearer link out of logs and browser storage. |
+| `SignerIdentityReview` | `id`, `status: Pending\|InReview\|Approved\|Declined\|Expired\|Abandoned`, `provider: AssinafyVerify`, `verification_method: IdDocumentFaceMatchBasic`, `reason_codes: {code,description}[]`, `evidence_available: boolean`, `expected: {name?,cpf?}?`, `document: {type?,name?,cpf?}?`, `matches: {cpf: boolean?,name: number?,birth_date: boolean?}?`, `checks: {name,result,score: number?,reasons: string[]}[]`, `images: string[]`, `ruleset_version?`, `evidence_sha256?`, `reviewed_by: {id,name}?`, `reviewed_at: date-time?`, `review_note?`, `completed_at: date-time?`. Images exist only during InReview. Provider-approved evidence without review is in the signer_identity_verified activity. |
+| `AssignmentSigner` | Every `Signer` field plus `verification_method?`, `notification_methods: string[]?`, `step: integer?`, `notified: boolean?`, `identity_verification_status: Pending\|InReview\|Approved\|Declined\|Expired\|Abandoned?`, `completed: boolean?`, `notification_history: NotificationHistoryEntry[]?`. |
+| `NotificationHistoryEntry` | `event`, `status: "sent"\|"delivered"\|"opened"\|"failed"` (furthest stage reached), `error_code: MailboxFull\|AddressNotFound\|AddressSuppressed\|ContentRejected\|MarkedAsSpam\|NotOnWhatsapp\|RecipientRestricted\|NotSent\|Unknown?` and `error_message?` (only when `failed`), `sent_at: date-time?`, `failed_at: date-time?`. |
+| `DisplaySettings` | Required `left: number >= 0`, `top: number >= 0`, `width: number > 0`, `height: number > 0`, `fontSize: number > 0`; optional `fontFamily: string`, `backgroundColor: string`. Geometry is in 150-DPI page-image pixels from the upper-left corner and must remain within the page. |
+| `AssignmentItem` | `id`, `page: DocumentPage?`, `signer: object`, `field: object?`, `display_settings: DisplaySettings\|open legacy value`, `value: object?`, `completed: boolean`. Collect items use `DisplaySettings`; virtual/legacy responses may return an empty or non-object value. |
+| `AssignmentSummary` | `signer_count: integer`, `completed_count: integer`, `signers: object[]`. |
+| `SigningUrl` | `signer_id`, `url: string?`, `embedded: boolean`. With Email the URL is a page where the signer asks for their invitation again; it is `null` for a signer notified only by WhatsApp and for an embedded signer. It has no access-code field, and the URL must not be parsed as if one were present. |
+| `CostEstimate` | `documents: integer`, `credits: number`, `needs_extra_document`, `extra_document_cost: number`, `total_credits: number`, `breakdown: CostEstimateBreakdownItem[]`, `document_balance: number`, `credit_balance: number`, `has_sufficient_resources`, `blocking_reason?`, `message?`. |
+| `CostEstimateBreakdownItem` | `code`, `name`, `cost: number`, `quantity: integer`, `unit_cost: number`. |
+| `ResendCostEstimate` | `total: number`, `breakdown: {code, name, cost: number}[]`, `credit_balance: number?` (`null` when unlimited), `has_sufficient_credits: boolean`. |
+
+`CostEstimate.blocking_reason` is one of `PendingPayment`, `InsufficientDocuments`, or
+`InsufficientCredits`. Use the returned `unit_cost`, `quantity` and `cost` values for current prices.
+`credits` sums the breakdown; `total_credits` also includes `extra_document_cost` when
+`needs_extra_document` is true. An envelope consumes one document allowance; notification and
+biometric verification are priced once per signer, while DigitalCertificate is priced per signed
+document. Balances can be null when unlimited. Estimates do not reserve resources.
+
+A resend estimate returns the following SDK value for Email notifications. Use
+`has_sufficient_credits` to decide whether to resend:
 
-Example response (SDK return; optional fields depend on state):
 ```php
 [
     'total' => 0,
@@ -2026,6525 +1024,186 @@ Example response (SDK return; optional fields depend on state):
 ]
 ```
 
-Breakdown items may also carry `quantity` and `unit_cost` (per the published
-`CostEstimateBreakdownItem`), e.g. two WhatsApp notifications at 0.45 each.
-
-The live-verified resend response uses `total` and `has_sufficient_credits`;
-the published `CostEstimate` schema describes assignment creation instead.
-
-@return array<string, mixed>
-@throws ValidationException when any identifier is empty
-
-### `resetExpiration()`
-
-```php
-public function resetExpiration(string $documentId, string $assignmentId, ?string $expiresAt): array
-```
-
-Reset the expiration date of an assignment.
-`PUT /documents/{document_id}/assignments/{assignment_id}/reset-expiration`
-
-Use this to revive an assignment whose deadline has passed, to extend one still
-running, or — by passing `null` — to remove the expiration entirely (the `expires_at`
-key itself is always required by the API). A new expiration must be at least one hour
-in the future, and the route is not allowed once the document is closed. A non-null
-`$expiresAt` is validated locally before the request is sent, so a malformed value
-never reaches the API.
-
-Request body:
-```
-['expires_at' => '2026-12-31T23:59:59Z']  // ISO 8601; offset is optional and defaults to UTC
-['expires_at' => '2026-12-31']            // expires at 23:59 UTC on this date
-['expires_at' => null]                    // removes the expiration
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'assignment',
-    'id' => 'assignment-id',
-    'document_id' => 'document-id',
-    'sender_email' => 'person@example.com',
-    'method' => 'virtual',
-    'expires_at' => '2026-12-31T23:59:59Z',
-    'message' => null,
-    'created_at' => '2026-09-01T12:00:00Z',
-    'signers' => [
-        [
-            'id' => 'signer-id',
-            'full_name' => 'Example Signer',
-            'email' => 'person@example.com',
-            'whatsapp_phone_number' => null,
-            'government_id' => null,
-            'has_accepted_terms' => false,
-            'completed' => false,
-            'notification_history' => [
-                [
-                    'event' => 'signature_request',
-                    'status' => 'sent',
-                    'error_code' => null,
-                    'error_message' => null,
-                    'sent_at' => '2026-09-01T12:00:00Z',
-                    'failed_at' => null,
-                ],
-            ],
-            'verification_method' => 'Email',
-            'notification_methods' => ['Email'],
-            'step' => 1,
-            'notified' => true,
-        ],
-    ],
-    'copy_receivers' => [],
-    'items' => [
-        [
-            'id' => 'assignment-item-id',
-            'page' => null,
-            'signer' => [
-                'id' => 'signer-id',
-                'full_name' => 'Example Signer',
-                'email' => 'person@example.com',
-                'whatsapp_phone_number' => null,
-                'government_id' => null,
-                'has_accepted_terms' => false,
-            ],
-            'field' => [
-                'id' => 'field-id',
-                'name' => 'Virtual',
-                'type' => 'virtual',
-                'regex' => null,
-                'is_pre_defined' => true,
-                'is_active' => true,
-                'is_required' => false,
-                'is_standard' => false,
-                'is_read_only' => false,
-                'is_visible' => true,
-            ],
-            'display_settings' => [],
-            'value' => null,
-            'completed' => false,
-        ],
-    ],
-    'summary' => [
-        'signer_count' => 1,
-        'completed_count' => 0,
-        'signers' => [
-            [
-                'id' => 'signer-id',
-                'full_name' => 'Example Signer',
-                'email' => 'person@example.com',
-                'whatsapp_phone_number' => null,
-                'government_id' => null,
-                'has_accepted_terms' => false,
-                'completed' => false,
-            ],
-        ],
-    ],
-    'signing_urls' => [
-        [
-            'signer_id' => 'signer-id',
-            'url' => 'https://app-sandbox.assinafy.com.br/sign/signing-token?email=signer%40example.com',
-        ],
-    ],
-]
-```
-
-@param string|null $expiresAt ISO 8601 date or date-time; a missing offset is UTC,
-    a date alone expires at 23:59 UTC, and null removes the expiration
-@return array<string, mixed>
-@throws ValidationException when `$expiresAt` is not a valid ISO 8601 date or date-time
-
-### `whatsappNotifications()`
-
-```php
-public function whatsappNotifications(string $documentId, string $assignmentId): array
-```
-
-List the WhatsApp notification messages sent for an assignment, with the rendered
-header/body/buttons exactly as the signer sees them.
-`GET /documents/{document_id}/assignments/{assignment_id}/whatsapp-notifications`
-
-Useful for supporting a signer who says the message never arrived: `status` shows how
-far the delivery got. Returns an empty array for assignments notified only by email.
-
-Request: no parameters.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    [
-        'sent_at' => 1710000000,
-        'header' => 'Documento para assinatura: Contrato de Servico',
-        'body' => 'example',
-        'buttons' => [
-            [
-                'text' => 'Abrir documento',
-            ],
-        ],
-        'phone_number' => '+5511999990001',
-        'signer_id' => 'signer-id',
-    ],
-]
-```
-
-@return array<int, array<string, mixed>> empty when nothing was sent over WhatsApp
-@throws ValidationException when any identifier is empty
-
-### `identityVerification()`
-
-```php
-public function identityVerification(string $documentId, string $assignmentId, string $signerId): array
-```
-
-Read a signer's identity-document verification as the workspace reviewer.
-`GET /documents/{documentId}/assignments/{assignmentId}/signers/{signerId}/identity-verification`
-
-Authentication: configured API key or workspace Bearer token. Request: the three IDs
-in the path; no query or body. Requires an identity verification for this assignment.
-An InReview signer may continue signing; certification waits for the account's decision.
-Provider-approved verifications may have no evidence here; read their activity instead.
-
-Example SDK response:
-```php
-[
-    'id' => 'verification-id', 'status' => 'InReview', 'provider' => 'AssinafyVerify',
-    'verification_method' => 'IdDocumentFaceMatchBasic',
-    'reason_codes' => [['code' => 'NAME_MISMATCH', 'description' => 'Name differs']],
-    'evidence_available' => true,
-    'expected' => ['name' => 'Example Signer', 'cpf' => '52998224725'],
-    'document' => ['type' => 'CNH', 'name' => 'EXAMPLE SIGNER', 'cpf' => '52998224725'],
-    'matches' => ['cpf' => true, 'name' => 0.52, 'birth_date' => null],
-    'checks' => [['name' => 'name', 'result' => 'review', 'score' => 0.52, 'reasons' => ['NAME_MISMATCH']]],
-    'images' => ['document_front', 'document_back', 'face'],
-    'ruleset_version' => '2026-10-12.2', 'evidence_sha256' => '<sha256-digest>',
-    'reviewed_by' => null, 'reviewed_at' => null, 'review_note' => null, 'completed_at' => null,
-]
-```
-
-@param string $documentId the document ID
-@param string $assignmentId the document's assignment ID
-@param string $signerId the assigned signer ID
-@return array<string, mixed> the unwrapped SignerIdentityReview
-@throws ValidationException when an ID is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 404 when the assignment, signer or verification is missing
-
-### `identityVerificationImage()`
-
-```php
-public function identityVerificationImage(
-        string $documentId,
-        string $assignmentId,
-        string $signerId,
-        string $name
-    ): string
-```
-
-Download one identity-review evidence image or PDF as raw bytes.
-`GET /documents/{documentId}/assignments/{assignmentId}/signers/{signerId}/identity-verification/images/{name}`
-
-Authentication: configured API key or workspace Bearer token. No query or body.
-Requires an InReview verification and a name from its images list. Evidence is fetched
-from the provider, never stored by Assinafy, and unavailable after the review is decided.
-The response is image/jpeg, image/png or application/pdf, with Cache-Control: no-store.
-```php
-$bytes = $client->assignments()->identityVerificationImage('document-id', 'assignment-id', 'signer-id', 'face');
-// The complete image byte string, without a JSON envelope.
-```
-
-@param string $documentId the document ID
-@param string $assignmentId the assignment ID
-@param string $signerId the assigned signer ID
-@param string $name document_front, document_back, document_pdf or face, from the review's images
-@return string the image or PDF bytes
-@throws ValidationException when an ID is empty or the image name is unknown
-@throws \Assinafy\SDK\Exceptions\ApiException 404 when the image or open review is unavailable
-
-### `reviewIdentityVerification()`
-
-```php
-public function reviewIdentityVerification(
-        string $documentId,
-        string $assignmentId,
-        string $signerId,
-        string $decision,
-        #[\SensitiveParameter] ?string $note = null
-    ): array
-```
-
-Approve or reject an InReview identity verification.
-`POST /documents/{documentId}/assignments/{assignmentId}/signers/{signerId}/identity-verification/review`
-
-Authentication: configured API key or workspace Bearer token. The document must be
-pending_signature or pending_identity_review. Approval releases certification once all
-signers have signed and all reviews are approved. Rejection cancels the document and
-notifies signers and copy receivers; the note is never shown to them. The decision and
-note are sent to the provider and recorded in activity. Evidence images then become unavailable.
-
-Request body: ['decision' => 'Approved', 'note' => 'Checked by reviewer']; note is optional.
-Example SDK response:
-```php
-[
-    'id' => 'verification-id', 'status' => 'Approved', 'provider' => 'AssinafyVerify',
-    'verification_method' => 'IdDocumentFaceMatchBasic', 'reason_codes' => [],
-    'evidence_available' => false, 'expected' => null, 'document' => null, 'matches' => null,
-    'checks' => [], 'images' => [], 'ruleset_version' => null, 'evidence_sha256' => null,
-    'reviewed_by' => ['id' => 'user-id', 'name' => 'Reviewer'],
-    'reviewed_at' => '2026-10-16T12:00:00Z', 'review_note' => 'Checked by reviewer',
-    'completed_at' => '2026-10-16T12:00:00Z',
-]
-```
-
-@param string $documentId the document ID
-@param string $assignmentId the assignment ID
-@param string $signerId the assigned signer ID
-@param string $decision Approved or Rejected (case-sensitive)
-@param string|null $note optional reviewer note, at most 2000 characters
-@return array<string, mixed> the unwrapped SignerIdentityReview after the decision
-@throws ValidationException on an empty ID, invalid decision or oversized note
-@throws \Assinafy\SDK\Exceptions\ApiException 400 when the review/document is not open; 404 when missing
-
-## `Resources/AuthResource`
-
-Authentication resource — every endpoint under `/login`, `/authentication/*` (including
-the two-factor login step)
-and `/users/api-keys`.
-
-These endpoints are mostly used to bootstrap a user session. The Assinafy
-API supports three concurrent auth schemes:
-  1. `X-Api-Key` header (the SDK's default — see {@see Configuration})
-  2. `Authorization: Bearer <token>` header (configured globally or per call here)
-  3. `?access-token=<token>` query parameter
-
-@see https://api.assinafy.com.br/v1/docs
-
-### `login()`
-
-```php
-public function login(
-        #[\SensitiveParameter] string $email,
-        #[\SensitiveParameter] string $password
-    ): array
-```
-
-Sign in with email + password.
-`POST /login`
-
-The bootstrap call: exchange credentials for a Bearer token when you don't yet hold an
-API key. Callable on a {@see \Assinafy\SDK\AssinafyClient::forAuth()} client, which
-carries no credentials of its own.
-
-Request body:
-```
-['email' => 'person@example.com', 'password' => 's3cret']
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'access_token' => '<access-token>',
-    'user' => [
-        'id' => 'auth-user-id',
-        'name' => 'John Smith',
-        'email' => 'person@example.com',
-        'telephone' => null,
-        'government_id' => null,
-        'is_email_verified' => false,
-        'has_accepted_terms' => true,
-        'created_at' => '2023-03-03T11:51:34Z',
-        'to_be_deleted_at' => null,
-    ],
-    'accounts' => [
-        [
-            'id' => 'auth-account-id',
-            'name' => 'JS',
-            'roles' => ['owner'],
-            'is_delete_allowed' => true,
-            'created_at' => '2023-03-03T11:51:34Z',
-        ],
-    ],
-]
-```
-
-Feed `access_token` and one of the `accounts[].id` values into
-{@see \Assinafy\SDK\AssinafyClient::forBearer()} to get a workspace-scoped client.
-
-When the user has two-factor authentication enabled, the response carries an
-`mfa_token` instead of an `access_token`; complete the login with
-{@see self::verifyMfa()} within five minutes.
-
-@return array<string, mixed> `{ access_token, user, accounts }`, or a two-factor
-    challenge carrying `mfa_token`
-@throws ValidationException on a malformed email or empty password
-@throws \Assinafy\SDK\Exceptions\ApiException 401 on wrong credentials
-
-### `verifyMfa()`
-
-```php
-public function verifyMfa(
-        #[\SensitiveParameter] string $mfaToken,
-        #[\SensitiveParameter] string $code
-    ): array
-```
-
-Complete a two-factor login.
-`POST /authentication/mfa/verify`
-
-Exchanges the `mfa_token` from {@see self::login()} plus the user's second factor for an
-access token. `$code` is the 6-digit authenticator code or one of the recovery codes
-issued at enrollment (consumed on use). The challenge is single-use and expires five
-minutes after login. Credentialless: no workspace key or Bearer token is sent.
-
-Request body:
-```php
-['mfa_token' => '<mfa-token>', 'code' => '123456']
-```
-
-Example response (SDK return):
-```php
-[
-    'access_token' => '<access-token>',
-    'user' => [
-        'id' => 'auth-user-id',
-        'name' => 'John Smith',
-        'email' => 'person@example.com',
-        'telephone' => null,
-        'government_id' => null,
-        'is_email_verified' => true,
-        'has_accepted_terms' => true,
-        'created_at' => '2023-03-03T11:51:34Z',
-        'to_be_deleted_at' => null,
-    ],
-    'accounts' => [
-        [
-            'id' => 'auth-account-id',
-            'name' => 'JS',
-            'roles' => ['owner'],
-            'is_delete_allowed' => true,
-            'created_at' => '2023-03-03T11:51:34Z',
-        ],
-    ],
-]
-```
-
-@return array<string, mixed> `{ access_token, user, accounts }`
-@throws ValidationException on an empty token or code
-@throws \Assinafy\SDK\Exceptions\ApiException 400 on a wrong or already-used code;
-    401 when the challenge expired, was already used, or too many codes were tried
-
-### `socialLogin()`
-
-```php
-public function socialLogin(
-        string $provider,
-        #[\SensitiveParameter] string $token,
-        bool $hasAcceptedTerms = false
-    ): array
-```
-
-Sign in with a social provider.
-`POST /authentication/social-login`
-
-`$token` is the provider's own ID token, obtained in the browser — the SDK does not
-run the OAuth dance. Only `google` is accepted today ({@see self::PROVIDER_GOOGLE}).
-Set `$hasAcceptedTerms` on the first sign-in of a brand-new user.
-
-Request body:
-```
-['provider' => 'google', 'token' => '<google id token>', 'has_accepted_terms' => true]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'access_token' => '<access-token>',
-    'user' => [
-        'id' => 'auth-user-id',
-        'name' => 'John Smith',
-        'email' => 'person@example.com',
-        'telephone' => null,
-        'government_id' => null,
-        'is_email_verified' => false,
-        'has_accepted_terms' => true,
-        'created_at' => '2023-03-03T11:51:34Z',
-        'to_be_deleted_at' => null,
-    ],
-    'accounts' => [
-        [
-            'id' => 'auth-account-id',
-            'name' => 'JS',
-            'roles' => ['owner'],
-            'is_delete_allowed' => true,
-            'created_at' => '2023-03-03T11:51:34Z',
-        ],
-    ],
-]
-```
-
-@return array<string, mixed> `{ access_token, user, accounts }`
-@throws ValidationException on an unsupported provider or empty token
-
-### `linkSocialLogin()`
-
-```php
-public function linkSocialLogin(
-        string $provider,
-        #[\SensitiveParameter] string $token,
-        #[\SensitiveParameter] ?string $accessToken = null
-    ): array
-```
-
-Link a social provider account to the authenticated Assinafy user.
-`POST /auth/link-social-login`
-
-Attaches a social identity to an account that already exists, so the user can sign in
-either way afterwards. Distinct from {@see self::socialLogin()}, which authenticates.
-
-Uses the configured API key by default. Pass `$accessToken` when using a
-public/bootstrap client.
-
-Request body:
-```
-['provider' => 'google', 'token' => '<google id token>']
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'status' => 200,
-    'message' => '',
-]
-```
-
-@return array<string, mixed>
-@throws ValidationException on an unsupported provider, an empty token, or an empty
-    access token on a public client
-
-### `socialLoginUrl()`
-
-```php
-public function socialLoginUrl(string $provider = self::PROVIDER_GOOGLE): string
-```
-
-Build the legacy browser OAuth start URL without requesting it.
-
-Pure string construction — makes **no** HTTP request. Redirect a browser here to
-begin the provider handshake; the result comes back to
-{@see self::socialLoginCallbackUrl()}.
-
-Request/Response: none.
-
-Returns, for the default base URL:
-```
-https://api.assinafy.com.br/v1/auth/authenticate?authclient=google
-```
-
-This legacy social-login route is outside OpenAPI. The production route returns
-a redirect; this builder does not complete provider authentication. Marketplace
-OAuth uses the separate authorization server and PKCE flow in [connection guide](user-guide.en.md#3-configuration).
-
-@return string absolute URL
-@throws ValidationException on an unsupported provider
-
-### `socialLoginCallbackUrl()`
-
-```php
-public function socialLoginCallbackUrl(): string
-```
-
-Return the legacy browser callback URL without requesting it.
-
-Pure string construction — makes **no** HTTP request. This is where the provider
-returns the browser after {@see self::socialLoginUrl()}.
-
-Request/Response: none.
-
-Returns, for the default base URL:
-```
-https://api.assinafy.com.br/v1/login-callback
-```
-
-`/login-callback` is not part of the current OpenAPI contract and serves HTML rather
-than JSON, so it is a redirect target rather than an endpoint to call.
-
-@return string absolute URL
-
-### `generateApiKey()`
-
-```php
-public function generateApiKey(
-        #[\SensitiveParameter] ?string $accessToken,
-        #[\SensitiveParameter] string $password
-    ): array
-```
-
-Generate (or regenerate) the API key for the authenticated user.
-`POST /users/api-keys` — uses the configured API key/Bearer credential or an
-explicitly supplied Bearer access token.
-
-**This is the only call that ever returns the key in full**; {@see self::getApiKey()}
-returns it masked from then on. Store the value now or you will have to regenerate.
-Regenerating invalidates the previous key immediately.
-
-The password is re-checked here even though the request is already authenticated.
-
-Request body:
-```
-['password' => 's3cret']
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'api_key' => '<api-key>',
-]
-```
-
-@param string|null $accessToken Bearer token, or null to use the configured credential
-@return array<string, mixed> `{ api_key }` — the full, unmasked key
-@throws ValidationException on an empty password or empty access token
-
-### `getApiKey()`
-
-```php
-public function getApiKey(#[\SensitiveParameter] ?string $accessToken = null): array
-```
-
-Retrieve the masked API key for the authenticated user.
-`GET /users/api-keys` — uses the configured API key/Bearer credential or an
-explicitly supplied Bearer access token.
-
-Confirms a key exists and shows its last four characters; it is **not** usable for
-authentication. Only {@see self::generateApiKey()} ever returns the full value.
-
-Request: no parameters.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'api_key' => '<masked-api-key>',
-]
-```
-
-@return array<string, mixed> `{ api_key }` — masked
-@throws ValidationException when called on a public client without an access token
-The returned api_key is null when no key has been generated.
-
-### `deleteApiKey()`
-
-```php
-public function deleteApiKey(#[\SensitiveParameter] ?string $accessToken = null): array
-```
-
-Delete the API key for the authenticated user.
-`DELETE /users/api-keys` — uses the configured API key/Bearer credential or an
-explicitly supplied Bearer access token.
-
-Revokes the key immediately. If the client was authenticating **with** that key, every
-later call on it fails with 401 — pass a Bearer `$accessToken` when you need the
-session to survive the revocation.
-
-Request: no body.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'status' => 200,
-    'message' => '',
-    'data' => [],
-]
-```
-
-@return array<array-key, mixed> the raw envelope
-@throws ValidationException when called on a public client without an access token
-
-### `changePassword()`
-
-```php
-public function changePassword(
-        #[\SensitiveParameter] ?string $accessToken,
-        #[\SensitiveParameter] string $email,
-        #[\SensitiveParameter] string $password,
-        #[\SensitiveParameter] string $newPassword
-    ): array
-```
-
-Change the password of the authenticated user.
-`PUT /authentication/change-password` — uses the configured API key/Bearer
-credential or an explicitly supplied Bearer access token.
-
-For a user who knows their current password. When they don't, use
-{@see self::requestPasswordReset()} followed by {@see self::resetPassword()}.
-
-Request body:
-```
-[
-  'email'        => 'person@example.com',
-  'password'     => 's3cret',      // current
-  'new_password' => 'n3wS3cret',
-]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'email' => 'person@example.com',
-]
-```
-
-@return array<string, mixed> `{ email }`
-@throws ValidationException on a malformed email or an empty password
-@throws \Assinafy\SDK\Exceptions\ApiException 401 when the current password is wrong
-
-### `requestPasswordReset()`
-
-```php
-public function requestPasswordReset(#[\SensitiveParameter] string $email): array
-```
-
-Trigger a password-reset email.
-`PUT /authentication/request-password-reset`
-
-Unauthenticated — callable on a {@see \Assinafy\SDK\AssinafyClient::forAuth()} client.
-The SDK strips workspace credentials from this request even on an authenticated one.
-Step one of two; the emailed token is then spent by {@see self::resetPassword()}.
-
-Request body:
-```
-['email' => 'person@example.com']
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'email' => 'person@example.com',
-]
-```
-
-Answers 200 whether or not the address belongs to a user, so it cannot be used to
-enumerate accounts — a 200 is not proof the mail was sent.
-
-@return array<string, mixed> `{ email }`
-@throws ValidationException on a malformed email
-
-### `resetPassword()`
-
-```php
-public function resetPassword(
-        #[\SensitiveParameter] string $email,
-        #[\SensitiveParameter] string $token,
-        #[\SensitiveParameter] string $newPassword
-    ): array
-```
-
-Complete a password reset using the token emailed to the user.
-`PUT /authentication/reset-password`
-
-Step two of the flow started by {@see self::requestPasswordReset()}. Unauthenticated —
-callable on a {@see \Assinafy\SDK\AssinafyClient::forAuth()} client, and the SDK strips
-workspace credentials from this request even on an authenticated one.
-
-Request body:
-```
-[
-  'email'        => 'person@example.com',
-  'token'        => '<token from the reset email>',
-  'new_password' => 'n3wS3cret',
-]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'email' => 'person@example.com',
-]
-```
-
-@return array<string, mixed> `{ email }`
-@throws ValidationException on a malformed email, or an empty token or password
-@throws \Assinafy\SDK\Exceptions\ApiException 400 when the token is expired or already used
-
-## `Resources/ContractResource`
-
-Contract tracking for documents in the configured workspace.
-
-A document may hold the root contract terms or be linked as an amendment, renewal,
-or termination. Reading requires `documents:read`; writes require `documents:write`
-for OAuth clients and a plan that includes contract tracking.
-
-@see https://api.assinafy.com.br/v1/docs
-
-### `list()`
-
-```php
-public function list(int $page = 1, int $perPage = 25, array $filters = []): array
-```
-
-List tracked contracts in the workspace.
-`GET /accounts/{account_id}/contracts`
-
-Request query example:
-```php
-[
-    'page' => 1,
-    'per-page' => 25,
-    'status' => 'active,expired',
-    'counterparty' => 'Example',
-    'search' => 'services',
-    'end_date_from' => '2026-11-01',
-    'end_date_to' => '2027-10-31',
-    'ending_within_days' => 90,
-    'external_system' => 'erp',
-    'external_id' => 'C-1042',
-    'sort' => '-updated_at',
-    'expand' => 'document',
-]
-```
-
-Example response (SDK return):
-```php
-[
-    'status' => 200,
-    'message' => '',
-    'data' => [[
-        'resource' => 'document_contract',
-        'document_id' => 'document-id',
-        'status' => 'active',
-        'counterparty_name' => 'Example Company',
-        'counterparty_taxpayer_id' => '11222333000181',
-        'value' => 120000.50,
-        'currency' => 'BRL',
-        'start_date' => '2026-11-01',
-        'end_date' => '2027-10-31',
-        'auto_renew' => true,
-        'renewal_term_months' => 12,
-        'notice_period_days' => 30,
-        'term' => 1,
-        'owner_id' => 'user-id',
-        'metadata' => ['crm_stage' => 'won'],
-        'external_references' => [['system' => 'erp', 'id' => 'C-1042']],
-        'created_at' => '2026-10-23T12:00:00Z',
-        'updated_at' => '2026-10-23T12:00:00Z',
-    ]],
-    'pagination' => [
-        'current_page' => 1,
-        'page_count' => 1,
-        'per_page' => 25,
-        'total_count' => 1,
-    ],
-]
-```
-
-@param array<string, scalar> $filters optional `status`, `counterparty`, `search`,
-    `end_date_from`, `end_date_to`, `ending_within_days`, `external_system`,
-    `external_id`, `sort`, and `expand` filters
-@return array{status?: int, message?: string, data?: array<int, array<string, mixed>>,
-    pagination?: array{current_page: int, page_count: int, per_page: int, total_count: int}}
-@throws ValidationException when `$page` < 1 or `$perPage` is outside 1–100
-
-### `get()`
-
-```php
-public function get(string $documentId): array
-```
-
-Read the terms or amendment link tracked on a document.
-`GET /accounts/{account_id}/documents/{document_id}/contract`
-
-Request: no query or body.
-
-Example root-contract response (SDK return):
-```php
-[
-    'resource' => 'document_contract',
-    'document_id' => 'document-id',
-    'status' => 'active',
-    'counterparty_name' => 'Example Company',
-    'counterparty_taxpayer_id' => '11222333000181',
-    'value' => 120000.50,
-    'currency' => 'BRL',
-    'start_date' => '2026-11-01',
-    'end_date' => '2027-10-31',
-    'auto_renew' => true,
-    'renewal_term_months' => 12,
-    'notice_period_days' => 30,
-    'term' => 1,
-    'owner_id' => 'user-id',
-    'metadata' => ['crm_stage' => 'won'],
-    'external_references' => [['system' => 'erp', 'id' => 'C-1042']],
-    'amendments' => [],
-    'created_at' => '2026-10-23T12:00:00Z',
-    'updated_at' => '2026-10-23T12:00:00Z',
-]
-```
-
-An amendment document returns `resource: document_contract_amendment` with
-`parent_document_id`, `relation_type`, `status`, `document_status`, `terms`,
-`changes`, `apply_error`, and `applied_at` instead.
-
-@return array<string, mixed> the contract terms or amendment link
-@throws ValidationException when `$documentId` is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 404 when the document has no contract terms
-
-### `update()`
-
-```php
-public function update(string $documentId, array $data): array
-```
-
-Create or partially update contract terms, or link a document as an amendment.
-`PUT /accounts/{account_id}/documents/{document_id}/contract`
-
-Request body example for root terms:
-```php
-[
-    'status' => 'active',
-    'counterparty_name' => 'Example Company',
-    'counterparty_taxpayer_id' => '11.222.333/0001-81',
-    'value' => 120000.50,
-    'currency' => 'BRL',
-    'start_date' => '2026-11-01',
-    'end_date' => '2027-10-31',
-    'auto_renew' => true,
-    'renewal_term_months' => 12,
-    'notice_period_days' => 30,
-    'owner_id' => 'user-id',
-    'metadata' => ['crm_stage' => 'won'],
-    'external_references' => [['system' => 'erp', 'id' => 'C-1042']],
-    'updated_at' => '2026-10-23T12:00:00Z',
-]
-```
-
-Link an amendment with `parent_document_id`, `relation_type` (`amendment`, `renewal`,
-or `termination`) and the changed terms. `external_references` replaces the list;
-`parent_document_id: null` unlinks a pending amendment. Send the last `updated_at`
-to make concurrent changes fail with 409.
-
-Example response (SDK return): the `document_contract` shape from {@see self::get()},
-or this amendment shape:
-```php
-[
-    'resource' => 'document_contract_amendment',
-    'document_id' => 'amendment-document-id',
-    'document_name' => 'Amendment 1.pdf',
-    'parent_document_id' => 'document-id',
-    'relation_type' => 'amendment',
-    'number' => null,
-    'status' => 'pending',
-    'document_status' => 'pending_signature',
-    'apply_error' => null,
-    'currency' => 'BRL',
-    'terms' => ['value' => 130000, 'end_date' => '2028-06-30'],
-    'changes' => ['value' => ['from' => 120000.50, 'to' => 130000]],
-    'applied_at' => null,
-    'created_at' => '2027-05-10T15:00:00Z',
-    'updated_at' => '2027-05-10T15:00:00Z',
-]
-```
-
-@param array<string, mixed> $data at least one documented contract or amendment field
-@return array<string, mixed> the saved contract terms or amendment link
-@throws ValidationException when `$documentId` or `$data` is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 403 when the plan lacks contract tracking,
-    409 when `updated_at` no longer matches
-
-### `related()`
-
-```php
-public function related(string $documentId, ?string $expand = null): array
-```
-
-Read the root contract and every related amendment, renewal, or termination document.
-`GET /accounts/{account_id}/documents/{document_id}/contract/related`
-
-Request: optional query ['expand' => 'document'], no body. OAuth scope: documents:read.
-`$documentId` may identify the root or any related document. Expansion adds the root
-document as `document`, including its name; amendments already include document_name.
-The response is the root `document_contract` shape from {@see self::get()}, including
-its complete `amendments` array.
-
-@return array<string, mixed> the root contract and its related documents
-@throws ValidationException when `$documentId` is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 404 when the document has no contract family
-
-### `renew()`
-
-```php
-public function renew(string $documentId, array $data = []): array
-```
-
-Start the contract's next term.
-`POST /accounts/{account_id}/documents/{document_id}/contract/renew`
-
-Request body examples:
-```php
-['term' => 1, 'value' => 126000, 'updated_at' => '2026-10-23T12:00:00Z']
-['end_date' => '2029-06-30', 'value' => 130000]
-```
-
-With no explicit `end_date`, send the current `term`; the API advances by
-`renewal_term_months` (12 when unset). A terminated contract cannot be renewed.
-The SDK returns the updated `document_contract` shape from {@see self::get()}.
-
-@param array<string, mixed> $data optional `end_date`, `value`, `term`, and `updated_at`
-@return array<string, mixed> the renewed contract
-@throws ValidationException when `$documentId` is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 400 for an invalid/repeated renewal,
-    403 when the plan lacks contract tracking, or 409 on a stale `updated_at`
-
-### `terminate()`
-
-```php
-public function terminate(string $documentId, array $data = []): array
-```
-
-Terminate a contract and stop its lifecycle alerts.
-`POST /accounts/{account_id}/documents/{document_id}/contract/terminate`
-
-Request body example:
-```php
-['reason' => 'Supplier replaced', 'updated_at' => '2026-10-23T12:00:00Z']
-```
-
-Both fields are optional; `reason` is stored on the
-`document_contract_terminated` event and is limited by the API to 500 characters.
-The SDK returns the terminated `document_contract` shape from {@see self::get()}.
-
-@param array<string, mixed> $data optional `reason` and `updated_at`
-@return array<string, mixed> the terminated contract
-@throws ValidationException when `$documentId` is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 403 when the plan lacks contract tracking,
-    or 409 on a stale `updated_at`
-
-## `Resources/DocumentResource`
-
-Documents resource — covers every documented endpoint under `/documents`
-and `/accounts/{account_id}/documents`.
-
-@see https://api.assinafy.com.br/v1/docs
-
-### `upload()`
-
-```php
-public function upload(#[\SensitiveParameter] string $filePath): array
-```
-
-Upload a PDF and create a new document.
-`POST /accounts/{account_id}/documents`
-
-The first step of every signature workflow. The file is checked locally (exists,
-readable, PDF, ≤ 25 MB) before any bytes go over the wire.
-
-The upload returns immediately with `status: uploaded`; the API then renders pages
-asynchronously. Wait for {@see self::waitUntilReady()} before creating an assignment.
-
-Request: `multipart/form-data` with the PDF under the field name `file`.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'document',
-    'id' => 'document-id',
-    'account_id' => 'account-id',
-    'template_id' => null,
-    'name' => 'agreement.pdf',
-    'status' => 'uploaded',
-    'artifacts' => [
-        'original' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/download/original',
-    ],
-    'is_closed' => false,
-    'has_contract' => false,
-    'signing_url' => 'https://app-sandbox.assinafy.com.br/sign/signing-token',
-    'decline_reason' => null,
-    'declined_by' => null,
-    'tags' => [],
-    'created_at' => '2026-09-01T12:00:00Z',
-    'updated_at' => '2026-09-01T12:00:00Z',
-    'pages' => [],
-]
-```
-
-@return array<string, mixed> the created document
-@throws ValidationException when the file is missing, not a PDF, or over 25 MB
-
-### `get()`
-
-```php
-public function get(string $documentId, ?string $expand = null): array
-```
-
-Retrieve a document, including its pages and current assignment.
-`GET /documents/{document_id}`
-
-Richer than the {@see self::list()} entries: only this route returns `pages` (with the
-page IDs {@see self::downloadPage()} and `collect` assignments need) and the fully
-expanded `assignment`.
-
-Request: no parameters.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'document',
-    'id' => 'document-id',
-    'account_id' => 'account-id',
-    'template_id' => null,
-    'name' => 'agreement.pdf',
-    'status' => 'metadata_ready',
-    'artifacts' => [
-        'original' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/download/original',
-        'thumbnail' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/thumbnail',
-    ],
-    'is_closed' => false,
-    'has_contract' => false,
-    'signing_url' => 'https://app-sandbox.assinafy.com.br/sign/signing-token',
-    'decline_reason' => null,
-    'declined_by' => null,
-    'tags' => [],
-    'created_at' => '2026-09-01T12:00:00Z',
-    'updated_at' => '2026-09-01T12:00:00Z',
-    'assignment' => null,
-    'pages' => [
-        [
-            'id' => 'page-id',
-            'number' => 1,
-            'height' => 1651,
-            'width' => 1275,
-            'download_url' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/pages/page-id/download',
-        ],
-    ],
-]
-```
-
-@param string|null $expand optional comma-separated envelope_id,envelope; workspace reads only
-    Query ['expand' => 'envelope_id,envelope'] adds 'envelope_id' => 'envelope-id' and
-    'envelope' => ['id' => 'envelope-id', 'name' => 'Agreement']; null outside an envelope.
-@return array<string, mixed>
-@throws ValidationException when `$documentId` is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 404 when the document does not exist
-
-### `list()`
-
-```php
-public function list(int $page = 1, int $perPage = 20, array $filters = []): array
-```
-
-List documents in the workspace.
-`GET /accounts/{account_id}/documents`
-
-Example query (no request body):
-```php
-['page' => 1, 'per-page' => 20]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'status' => 200,
-    'message' => '',
-    'data' => [
-        [
-            'id' => 'document-id',
-            'account_id' => 'account-id',
-            'template_id' => null,
-            'name' => 'agreement.pdf',
-            'status' => 'metadata_ready',
-            'artifacts' => [
-                'original' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/download/original',
-                'thumbnail' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/thumbnail',
-            ],
-            'is_closed' => false,
-            'has_contract' => false,
-            'signing_url' => 'https://app-sandbox.assinafy.com.br/sign/signing-token',
-            'decline_reason' => null,
-            'declined_by' => null,
-            'tags' => [],
-            'created_at' => '2026-09-01T12:00:00Z',
-            'updated_at' => '2026-09-01T12:00:00Z',
-            'assignment' => null,
-            'pages' => [
-                [
-                    'id' => 'page-id',
-                    'number' => 1,
-                    'height' => 1651,
-                    'width' => 1275,
-                    'download_url' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/pages/page-id/download',
-                ],
-            ],
-        ],
-    ],
-    'pagination' => [
-        'current_page' => 1,
-        'page_count' => 1,
-        'per_page' => 20,
-        'total_count' => 1,
-    ],
-]
-```
-
-@param array<string, scalar> $filters optional `status`, `method`, `search`, `tags`,
-    and `sort` (`sort` accepts `name` or `updated_at`; `tags` takes comma-separated tag
-    IDs and returns documents having ALL listed tags)
-@return array{status?: int, message?: string, data?: array<int, array<string, mixed>>,
-    pagination?: array{current_page: int, page_count: int, per_page: int, total_count: int}}
-
-### `search()`
-
-```php
-public function search(string $term, int $page = 1, int $perPage = 20, array $filters = []): array
-```
-
-Search documents, returning a lighter representation than {@see self::list()}.
-`GET /accounts/{account_id}/documents/search`
-
-Matches `$term` against the document name. Entries omit `assignment` and `pages`,
-which makes this the cheaper choice for type-ahead and pickers; fetch the full record
-with {@see self::get()} once the user picks one.
-
-Request (query string): `search`, `page`, `per-page`, plus an optional `status` filter.
-
-Example query (no request body):
-```php
-['search' => 'agreement', 'page' => 1, 'per-page' => 20]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'status' => 200,
-    'message' => '',
-    'data' => [
-        [
-            'id' => 'document-id',
-            'account_id' => 'account-id',
-            'template_id' => null,
-            'name' => 'agreement.pdf',
-            'status' => 'metadata_ready',
-            'artifacts' => [
-                'original' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/download/original',
-                'thumbnail' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/thumbnail',
-            ],
-            'is_closed' => false,
-            'has_contract' => false,
-            'signing_url' => 'https://app-sandbox.assinafy.com.br/sign/signing-token',
-            'decline_reason' => null,
-            'declined_by' => null,
-            'tags' => [],
-            'created_at' => '2026-09-01T12:00:00Z',
-            'updated_at' => '2026-09-01T12:00:00Z',
-        ],
-    ],
-    'pagination' => [
-        'current_page' => 1,
-        'page_count' => 1,
-        'per_page' => 20,
-        'total_count' => 1,
-    ],
-]
-```
-
-@param array<string, scalar> $filters additional optional filters, e.g. `status`
-@return array{status?: int, message?: string, data?: array<int, array<string, mixed>>,
-    pagination?: array{current_page: int, page_count: int, per_page: int, total_count: int}}
-@throws ValidationException when `$page` < 1 or `$perPage` is outside 1–100
-
-### `rename()`
-
-```php
-public function rename(string $documentId, #[\SensitiveParameter] string $name): array
-```
-
-Rename a document.
-`PATCH /documents/{document_id}`
-
-Only allowed before the signature process starts — the document must be in `uploaded`
-or `metadata_ready` status with no signers yet. Once an assignment exists (or the
-document is certificated) the API rejects the call with
-`400 "Document cannot be renamed after the signature process has started."`
-
-The API normalises the name server-side: diacritics are stripped and unsupported
-characters become dashes, so `"renamed áç.pdf"` is stored as `"renamed ac.pdf"`.
-Max 255 characters.
-
-Request body:
-```
-['name' => 'Service agreement.pdf']
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'document',
-    'id' => 'document-id',
-    'account_id' => 'account-id',
-    'template_id' => null,
-    'name' => 'Service agreement.pdf',
-    'status' => 'metadata_ready',
-    'artifacts' => [
-        'original' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/download/original',
-        'thumbnail' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/thumbnail',
-    ],
-    'is_closed' => false,
-    'has_contract' => false,
-    'signing_url' => 'https://app-sandbox.assinafy.com.br/sign/signing-token',
-    'decline_reason' => null,
-    'declined_by' => null,
-    'tags' => [],
-    'created_at' => '2026-09-01T12:00:00Z',
-    'updated_at' => '2026-09-01T12:00:00Z',
-    'assignment' => null,
-    'pages' => [
-        [
-            'id' => 'page-id',
-            'number' => 1,
-            'height' => 1651,
-            'width' => 1275,
-            'download_url' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/pages/page-id/download',
-        ],
-    ],
-]
-```
-
-@return array<string, mixed> the updated document
-@throws ValidationException when `$name` is empty or exceeds 255 characters
-@throws \Assinafy\SDK\Exceptions\ApiException 400 once signing has started
-
-### `delete()`
-
-```php
-public function delete(string $documentId): array
-```
-
-Delete a document.
-`DELETE /documents/{document_id}`
-
-Only allowed from a status whose `deletable` flag is true — call
-{@see self::statuses()} for the authoritative list. A document mid-certification
-cannot be removed.
-
-Request: no body.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'status' => 200,
-    'message' => '',
-    'data' => [],
-]
-```
-
-@return array<array-key, mixed> the raw envelope
-@throws ValidationException when `$documentId` is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 400 from a non-deletable status
-
-### `download()`
-
-```php
-public function download(string $documentId, string $artifact = self::ARTIFACT_CERTIFICATED): string
-```
-
-Download an artifact for a document.
-`GET /documents/{document_id}/download/{artifact_name}`
-
-Artifacts, via the `ARTIFACT_*` constants:
-
-| Constant                     | Value              | What you get                              |
-|------------------------------|--------------------|-------------------------------------------|
-| `ARTIFACT_ORIGINAL`          | `original`         | The PDF exactly as uploaded               |
-| `ARTIFACT_CERTIFICATED`      | `certificated`     | Signed PDF with the certificate page      |
-| `ARTIFACT_CERTIFICATE_PAGE`  | `certificate-page` | The certificate page on its own     |
-| `ARTIFACT_PADES`            | `pades`            | PAdES-conformant signed PDF               |
-| `ARTIFACT_BUNDLE`           | `bundle`           | ZIP of every artifact above               |
-
-Everything except `original` exists only once the document reaches `certificated`.
-Use `pades` to preserve ICP-Brasil A1/A3 cryptographic signatures; `certificated`
-contains their flattened representation.
-Authentication: configured API key or workspace Bearer token (`documents:read` for OAuth).
-
-Request: no parameters — the artifact is a path segment.
-
-Response: the raw bytes (`application/pdf`, or `application/zip` for `bundle`) —
-**not** the JSON envelope:
-```php
-file_put_contents('signed.pdf', $client->documents()->download($id));
-```
-
-@return string raw file bytes
-@throws ValidationException on an unknown artifact name or an empty document ID
-@throws \Assinafy\SDK\Exceptions\ApiException 404 when the artifact is not ready yet
-
-### `downloadThumbnail()`
-
-```php
-public function downloadThumbnail(string $documentId, ?string $artifact = null): string
-```
-
-Download the JPEG thumbnail for a document.
-`GET /documents/{document_id}/thumbnail`
-
-A preview of the first page, available once the document reaches `metadata_ready`.
-
-Request: no body; optional query ['artifact' => 'certificated'] for the signed render.
-Only workspace credentials can request signed renders of certificated documents (otherwise 404).
-Rendering may return 503 with Retry-After; the SDK does not retry automatically.
-Certificate-only pages have no page IDs; the digital-certificate seal is in the PAdES file.
-Omit artifact for the original render; the API ignores values other than certificated.
-
-Response: raw `image/jpeg` bytes — not the JSON envelope.
-
-Authentication: configured API key or workspace Bearer token (`documents:read` for OAuth).
-```php
-$jpeg = $client->documents()->downloadThumbnail('document-id', 'certificated');
-// $jpeg is the complete signed JPEG byte string; no request body is sent.
-```
-
-@param string $documentId the prepared document ID
-@param string|null $artifact certificated for signed renders; null for the original
-@return string raw JPEG bytes
-@throws ValidationException when `$documentId` is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 404 before page rendering finishes
-
-### `downloadPage()`
-
-```php
-public function downloadPage(string $documentId, string $pageId, ?string $artifact = null): string
-```
-
-Download a rendered page as JPEG.
-`GET /documents/{document_id}/pages/{page_id}/download`
-
-Page IDs come from the `pages` array on {@see self::get()}. Use these renders to
-position fields when building a `collect` assignment — the `width`/`height` reported
-alongside each page are the coordinate space `display_settings` is expressed in.
-
-Request: no body; optional query ['artifact' => 'certificated'] for the signed render.
-Only workspace credentials can request signed renders of certificated documents (otherwise 404).
-Rendering may return 503 with Retry-After; the SDK does not retry automatically.
-Certificate-only pages have no page IDs; the digital-certificate seal is in the PAdES file.
-Omit artifact for the original render; the API ignores values other than certificated.
-
-Response: raw `image/jpeg` bytes — not the JSON envelope.
-
-Authentication: configured API key or workspace Bearer token (`documents:read` for OAuth).
-```php
-$jpeg = $client->documents()->downloadPage('document-id', 'page-id', 'certificated');
-// $jpeg is the complete signed JPEG byte string; no request body is sent.
-```
-
-@param string $documentId the prepared document ID
-@param string $pageId an ID from the document's pages array
-@param string|null $artifact certificated for signed renders; null for the original
-@return string raw JPEG bytes
-@throws ValidationException when either identifier is empty
-
-### `activities()`
-
-```php
-public function activities(string $documentId, int $page = 1, int $perPage = 20, string $sort = '-id'): array
-```
-
-List activity events for a document.
-`GET /documents/{document_id}/activities`
-
-The activity history: upload, preparation, each notification, each view, each signature,
-and certification — **newest first**. This is the record behind the certificate page.
-
-`event` uses the same vocabulary as the webhook event types
-({@see \Assinafy\SDK\Resources\WebhookResource} `EVENT_*`), so one switch can handle
-both. `origin` is null for events the platform raised itself rather than a request.
-
-Authentication: workspace API key or Bearer token (OAuth documents:read).
-Request: no body; query ['page' => 1, 'per-page' => 20, 'sort' => '-id'].
-Returns only this page as a direct array for compatibility. Use {@see self::activitiesPage()}
-for pagination metadata; keep requesting pages until page_count or an empty data array.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    [
-        'id' => 31451,
-        'event' => 'document_metadata_ready',
-        'message' => 'Documento processado.',
-        'payload' => [],
-        'origin' => null,
-        'created_at' => '2026-09-01T12:00:00Z',
-    ],
-    [
-        'id' => 31450,
-        'event' => 'document_uploaded',
-        'message' => 'Documento criado.',
-        'payload' => [],
-        'origin' => [
-            'ip' => '<ip>',
-            'user-agent' => 'Assinafy-PHP-SDK/v2.2.0',
-        ],
-        'created_at' => '2026-09-01T12:00:00Z',
-    ],
-]
-```
-
-@param string $documentId existing document ID; no signing-state restriction
-@param int $page positive page number
-@param int $perPage positive page size
-@param string $sort -id (newest first) or id (oldest first)
-@return array<int, array<string, mixed>> one page of activities
-@throws ValidationException for empty IDs, invalid pagination or sort
-
-### `activitiesPage()`
-
-```php
-public function activitiesPage(string $documentId, int $page = 1, int $perPage = 20, string $sort = '-id'): array
-```
-
-Read one page of document activities with pagination metadata.
-GET /documents/{documentId}/activities. Authentication: workspace API key or Bearer (documents:read).
-The document must be accessible to the workspace; no signing-state restriction.
-Request: no body; query ['page' => 2, 'per-page' => 20, 'sort' => 'id'].
-Response: ['status' => 200, 'message' => '', 'data' => [
-    ['id' => 21, 'event' => 'document_uploaded', 'message' => 'Uploaded', 'payload' => [],
-     'origin' => null, 'created_at' => '2026-11-01T12:00:00Z']],
-    'pagination' => ['current_page' => 2, 'page_count' => 2, 'per_page' => 20, 'total_count' => 21]].
-Pagination is omitted if the server omits its headers. A page past the end has empty data.
-@param string $documentId existing document ID
-@param int $page positive page number
-@param int $perPage positive page size
-@param string $sort -id (newest first) or id (oldest first)
-@return array<string, mixed> response envelope with pagination when supplied by the API
-@throws ValidationException for empty IDs, invalid pagination or sort
-
-### `statuses()`
-
-```php
-public function statuses(): array
-```
-
-List all possible document statuses, with their `deletable` flag.
-`GET /documents/statuses`
-
-The authoritative source for which statuses {@see self::delete()} accepts — prefer it
-over hard-coding, since the platform can add statuses. The `STATUS_*` constants mirror
-the codes below.
-
-Request: no parameters. Not account-scoped.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    [
-        'code' => 'uploading',
-        'deletable' => false,
-    ],
-    [
-        'code' => 'uploaded',
-        'deletable' => false,
-    ],
-    [
-        'code' => 'metadata_processing',
-        'deletable' => false,
-    ],
-    [
-        'code' => 'metadata_ready',
-        'deletable' => true,
-    ],
-    [
-        'code' => 'expired',
-        'deletable' => true,
-    ],
-    [
-        'code' => 'certificating',
-        'deletable' => false,
-    ],
-    [
-        'code' => 'certificated',
-        'deletable' => false,
-    ],
-    [
-        'code' => 'rejected_by_signer',
-        'deletable' => true,
-    ],
-    [
-        'code' => 'pending_signature',
-        'deletable' => true,
-    ],
-    [
-        'code' => 'rejected_by_user',
-        'deletable' => true,
-    ],
-    [
-        'code' => 'failed',
-        'deletable' => true,
-    ],
-]
-```
-
-@return array<int, array{code: string, deletable: bool}>
-
-### `verify()`
-
-```php
-public function verify(string $signatureHash): array
-```
-
-Verify a certificated document by its signature hash. Public endpoint, no auth.
-`GET /documents/{signature_hash}/verify`
-
-The hash is printed on the certificate page, so any recipient can confirm a PDF is
-genuine and unaltered without holding credentials. The SDK strips workspace
-credentials from this request even on an authenticated client.
-
-Request: no parameters — the hash is the path segment.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'hash' => 'FE32EDDADE7CBDDCBB934E7402047450B0E59C02',
-    'id' => 'document-verification-id',
-    'agreement_code' => '550E8400-E29B-41D4-A716-446655440000',
-    'status' => 'certificated',
-    'page_count' => '1',
-    'signer_count' => '1',
-    'completed_count' => 1,
-    'completed_at' => '2023-01-27T19:27:44Z',
-    'verified_at' => '2023-01-27T19:27:46Z',
-    'is_valid' => true,
-    'message' => '',
-]
-```
-
-`agreement_code` is the agreement code printed on the document certificate. It may be null
-or absent (the sandbox omits it), so read it with `$result['agreement_code'] ?? null`.
-
-An unknown or unsigned hash answers **200, not 404** — always branch on `is_valid`:
-```
-[
-  'hash' => 'resource-id', 'id' => null, 'agreement_code' => null, 'status' => null,
-  'page_count' => null, 'signer_count' => null, 'completed_count' => null,
-  'completed_at' => null, 'verified_at' => '2026-08-27T22:20:03Z',
-  'is_valid' => false, 'message' => 'Documento não assinado ou não encontrado.',
-]
-```
-
-@return array<string, mixed>
-@throws ValidationException when `$signatureHash` is empty
-
-### `publicInfo()`
-
-```php
-public function publicInfo(string $documentId): array
-```
-
-Public document info (no auth).
-`GET /public/documents/{document_id}`
-
-The deliberately thin projection behind a public signing link — enough to render
-"Acme Inc. sent you contract.pdf" before the recipient has proved who they are. No
-signer list, no artifacts, no content. The SDK strips workspace credentials from this
-request even on an authenticated client.
-
-Request: no parameters.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'document',
-    'id' => 'document-id',
-    'name' => 'agreement.pdf',
-    'page_count' => '1',
-    'created_by' => 'Example Signer',
-]
-```
-
-@return array<string, mixed>
-@throws ValidationException when `$documentId` is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 404 when the document does not exist
-
-### `sendToken()`
-
-```php
-public function sendToken(
-        string $documentId,
-        #[\SensitiveParameter] string $recipient,
-        string $channel = self::SEND_TOKEN_CHANNEL_EMAIL
-    ): array
-```
-
-Request an access token to be sent to a signer through email.
-`PUT /public/documents/{document_id}/send-token` (no auth).
-
-Only the `email` channel is supported. Pass {@see SEND_TOKEN_CHANNEL_EMAIL} — arbitrary
-strings are rejected up front so a typo never reaches the API. The recipient is validated
-as an email address locally for the same reason.
-
-The published OpenAPI schema matches the contract below: `channel` (required, enum
-`["email"]`, "Only email is supported") and `recipient` (required). Live-verified:
-`whatsapp` draws `400 "Canal inválido"` from the API — the same error a nonsense channel
-gets — and a lowercase `sms` passes the channel check but always fails with
-`404 "Solicitação de entrada do signatário não encontrada."`: it needs an SMS signer
-entry, and none can be created, because `verification_method` accepts only
-Email/Whatsapp/DigitalCertificate and `notification_methods` only Email/Whatsapp.
-The single-channel list is deliberate and live-verified; do not widen it.
-
-Request body (both keys are mandatory):
-```
-['recipient' => 'person@example.com', 'channel' => 'email']
-```
-
-The document must be in `pending_signature`; otherwise the API answers
-`400 "O documento não está com status de assinatura pendente."`
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'document' => [
-        'resource' => 'document',
-        'id' => 'document-id',
-        'name' => 'agreement.pdf',
-        'page_count' => '1',
-        'created_by' => 'Example Signer',
-    ],
-    'channel' => 'email',
-    'recipient' => 'person@example.com',
-]
-```
-
-@param string $recipient email address to receive the one-time token
-@param string $channel   delivery channel; only {@see SEND_TOKEN_CHANNEL_EMAIL}
-@return array<array-key, mixed>
-@throws ValidationException on an unsupported channel or a malformed recipient
-
-### `listTags()`
-
-```php
-public function listTags(string $documentId): array
-```
-
-List the tags currently attached to a document.
-`GET /accounts/{account_id}/documents/{document_id}/tags`
-
-Request: no parameters.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    [
-        'id' => 'resource-id',
-        'name' => 'Example',
-        'color' => null,
-        'created_at' => '2026-09-01T12:00:00Z',
-        'updated_at' => '2026-09-01T12:00:00Z',
-    ],
-]
-```
-
-@return array<int, array<string, mixed>>
-@throws ValidationException when `$documentId` is empty
-
-### `replaceTags()`
-
-```php
-public function replaceTags(string $documentId, array $tagNames): array
-```
-
-Replace the document's entire tag set with the given names.
-`PUT /accounts/{account_id}/documents/{document_id}/tags`
-
-Names that don't yet exist in the workspace are created automatically
-(case-insensitive). An empty array detaches all tags — that is the difference from
-{@see self::appendTags()}, which never removes anything.
-
-The request addresses tags by **name**; the response contains the resulting tag objects.
-
-Request body:
-```
-['tags' => ['contracts']]   // [] clears every tag
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    [
-        'id' => 'tag-id',
-        'name' => 'contracts',
-        'color' => null,
-        'created_at' => '2026-09-01T12:00:00Z',
-        'updated_at' => '2026-09-01T12:00:00Z',
-    ],
-]
-```
-
-@param array<int, string> $tagNames tag names; `[]` detaches all
-@return array<int, array<string, mixed>> the document's resulting tag set
-@throws ValidationException when a name is not a non-empty string
-
-### `appendTags()`
-
-```php
-public function appendTags(string $documentId, array $tagNames): array
-```
-
-Attach tags to a document without removing existing ones (idempotent).
-`POST /accounts/{account_id}/documents/{document_id}/tags`
-
-Unknown names are auto-created. Re-attaching a tag the document already carries is a
-no-op rather than an error, which makes this safe to retry.
-
-Request body (at least one name required):
-```
-['tags' => ['urgent']]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    [
-        'id' => 'tag-id',
-        'name' => 'urgent',
-        'color' => null,
-        'created_at' => '2026-09-01T12:00:00Z',
-        'updated_at' => '2026-09-01T12:00:00Z',
-    ],
-]
-```
-
-@param array<int, string> $tagNames tag names to attach
-@return array<int, array<string, mixed>> the document's resulting tag set
-
-@throws ValidationException when no tag names are provided, or one is not a
-    non-empty string
-
-### `detachTag()`
-
-```php
-public function detachTag(string $documentId, string $tagId): array
-```
-
-Detach a single tag from a document (the tag itself is not deleted).
-`DELETE /accounts/{account_id}/documents/{document_id}/tags/{tag_id}`
-
-Note the asymmetry with {@see self::appendTags()}: attaching takes tag **names**,
-detaching takes a tag **ID** — read it from {@see self::listTags()}. To remove the
-tag from the workspace entirely, use {@see TagResource::delete()} instead.
-
-Request: no body.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'detached' => true,
-]
-```
-
-@return array<string, mixed>
-@throws ValidationException when either identifier is empty
-
-### `createFromTemplate()`
-
-```php
-public function createFromTemplate(
-        string $templateId,
-        #[\SensitiveParameter] array $signers,
-        #[\SensitiveParameter] array $options = [],
-        ?string $idempotencyKey = null
-    ): array
-```
-
-Create a document from a template.
-`POST /accounts/{account_id}/templates/{template_id}/documents`
-
-Instantiates a prepared template — its field placements are reused, so no `entries`
-are needed here. Each signer binds to one of the template's `roles`; read the role IDs
-from {@see TemplateResource::get()}. Unlike {@see self::upload()} this creates the
-document *and* dispatches its assignment in one call.
-
-Signer roles and field placements are configured in the Assinafy web app; a template
-created through the API carries only the default `Editor` role.
-
-Request body:
-```
-[
-  'signers' => [
-    [
-      'role_id'              => 'role-id',  // required
-      'id'                   => 'signer-id',   // required
-      'verification_method'  => 'Email',
-      'notification_methods' => ['Email'],
-      'step'                 => 1,
-    ],
+### Field schemas
+
+| Schema | Fields |
+|---|---|
+| `Field` | `resource`, `id`, `name`, `type`, `regex?`, `is_pre_defined`, `is_active`, `is_required`, `is_standard`, `is_read_only`, `is_visible`. |
+| `FieldType` | `type`, `name`. |
+| `FieldValidation` | `type`, `success: boolean`, `error_message`. |
+| `FieldValidationResult` | `field_id`, `type`, `success: boolean`, `error_message`. |
+
+### Template schemas
+
+| Schema | Fields |
+|---|---|
+| `Template` | `resource`, `id`, `name`, `document_name?`, `message?`, `status`, `pages: TemplatePage[]`, `roles: TemplateRole[]`, `tags: {id,name}[]`, `default_document_tags: {id,name}[]`, `created_at`, `updated_at`. |
+| `TemplatePage` | `id`, `number`, `height`, `width`, `download_url`, `fields: TemplateFieldPlacement[]`. |
+| `TemplateFieldPlacement` | `id`, `field_id`, `role_id`, `label`, `display_settings: object`, `created_at`, `updated_at`. |
+| `TemplateRole` | `id`, `name`, `assignment_type`, `created_at`, `updated_at`. |
+
+Template status is one of `Uploading`, `Uploaded`, `Processing`, `Ready`, or `Failed`; readiness checks accept either casing.
+
+### Webhook schemas
+
+| Schema | Fields |
+|---|---|
+| `WebhookEndpoint` | Single responses add `resource`; all responses include `id`, `name: string?`, `url`, `email`, `events: string[]`, `is_active`, `is_held`, `held_since?`, `signing_enabled`, `created_at`, `updated_at`. |
+| `WebhookEndpointSecret` | `secret: string`, a `whsec_` prefix followed by the base64-encoded HMAC key. Secret reads and rotation return this object inside `data`; SDK methods return the string. |
+| `WebhookSubscription` | `events: string[]`, `is_active`, `is_held`, `held_since: integer?` (Unix seconds; `null` while deliveries run), `url?`, `email?`, `updated_at?`. |
+| `WebhookDispatch` | `resource`, `id`, `event`, `activity_id: integer`, `endpoint_id?`, `endpoint?`, `payload: object?`, `delivered`, `webhook_id?`, `attempt: integer?`, `kind: scheduled\|probe\|manual`, `will_retry`, `duration_ms: integer?` (`null` when no request was sent), `http_status: integer?`, `response_body?`, `error?`, `created_at`, `updated_at`. Stored response body is truncated to 2,000 characters. |
+| `WebhookEvent` | Required `id: integer`, `event: string`, `created_at: integer` Unix seconds, `subject: object`, `object: object`, `account_id: string`; nullable `message`, `payload: object?`, `origin: {ip,user-agent}?`. See the complete incoming body and event catalog below. |
+| `WebhookEventType` | `id`, `description`. |
+| `WhatsappNotification` | `sent_at: date-time`, `header`, `body`, `buttons: {text}[]`, `phone_number`, `signer_id`. |
+
+### Inline success and restriction shapes
+
+These response data objects are defined directly on operations rather than as reusable components:
+
+- Resend result: `{is_sent: boolean, document_id: string, signer_id: string}`.
+- Document tag detach: `{detached: boolean}`.
+- Tag deletion: `{deleted: boolean}`.
+- Password change/reset responses: `{email: string}`.
+- Sign-assignment response: the `Assignment` as the signer reads it, with no `signing_urls`, only their own `items`, and the other parties' contact details and ID number null.
+- Successful deletion responses: empty array `[]`.
+- Account deletion restriction error: `restrictions[]` containing `code`, `message`, and `account_ids[]`; code is `ActivePaidSubscription` or `PendingDocuments`.
+
+## Incoming webhook delivery contract
+
+Webhook deliveries are outbound requests from Assinafy to every active endpoint subscribed to the event; each endpoint is delivered to independently with its own failure count. They are separate from the webhook-management operations above.
+
+| Property | Published behavior |
+|---|---|
+| Method and media type | `POST`, `Content-Type: application/json`, `Connection: close`. |
+| Success | Any 2xx response. |
+| Attempts | Up to six attempts per event, approximately ten minutes apart, for connection failures, timeouts, 408, 429, and 5xx responses. Other HTTP responses are final. |
+| Delivery hold | After ten failed deliveries in a row, the endpoint is held. The oldest missed event is probed after about 3, 15, and 60 minutes, then every 6 hours. A successful probe or manual retry lifts the hold and delivers the backlog oldest first; changing the URL or setting `is_active: true` also lifts it. |
+| Response capture | First 2,000 response-body characters are stored. Dispatch entries are retained for seven days. |
+| `webhook-id` header | Message ID, identical on every attempt of the same event to the same endpoint; the deduplication key. |
+| `webhook-timestamp` header | Unix timestamp (seconds) of the attempt. |
+| `webhook-signature` header | Present when the endpoint has `signing_enabled`: space-separated `v1,<base64 HMAC-SHA256>` entries following Standard Webhooks. Verify with `WebhookEventParser::verifySignature()`. |
+
+### Incoming body
+
+```text
+id          integer activity ID; prefer the webhook-id header for deduplication
+event       event code
+message     string|null
+payload     object|null, event-specific
+origin      {ip, user-agent}|null
+created_at  integer Unix timestamp in seconds
+subject     polymorphic resource object
+object      polymorphic resource object with expanded relationships
+account_id  owning account ID
+```
+
+`subject` and `object` include a `type` of `User`, `Signer`, `Account`, `Document`, or `Template`,
+or `ActivityEventSubscription` (a webhook endpoint) in a `webhook_test` delivery.
+Account payloads omit the `integration` relationship. `WebhookEventParser` accepts these
+polymorphic objects without imposing a fixed resource shape.
+
+### Event catalog
+
+| Event | Subject → object | Published payload keys |
+|---|---|---|
+| `document_uploaded` | User → Document | none |
+| `document_metadata_ready` | User → Document | none |
+| `document_prepared` | User → Document | none |
+| `assignment_created` | User → Document | `user_name`, `user_email`, `user_telephone` |
+| `document_ready` | Account → Document | none |
+| `document_processing_failed` | Account → Document | `error_message` |
+| `document_expiring` | Document → Document | none; sent once per deadline, under 24 hours before it |
+| `document_expired` | Document → Document | none; the document is now `expired` |
+| `document_contract_updated` | User or Account → Document | `user_name` for a user change, `end_date`, `changed` |
+| `document_contract_renewal_notice` | Account → Document | `end_date` |
+| `document_contract_expiring` | Account → Document | `days_before`, `end_date` |
+| `document_contract_expired` | Account → Document | `end_date`, `changed` |
+| `document_contract_renewed` | User or Account → Document | optional `user_name`, `end_date`, `changed` |
+| `document_contract_terminated` | User → Document | `user_name`, `reason`, `end_date`, `changed` |
+| `document_contract_amended` | User or Account → parent Document | related `document_id`, `relation_type`, `number`, `changes`, `end_date`, `changed`, optional `user_name` |
+| `document_contract_amendment_updated` | User → related Document | `user_name`, `parent_document_id`, `relation_type`, `terms`, `changed` |
+| `signature_requested` | User → Document | `signer_full_name`, `signer_email`, `signer_whatsapp_phone_number`, `notification_method` (`email`, `whatsapp` or `bypass`) |
+| `signature_reminder_sent` | Document → Document | `signer_full_name`, `signer_email`, `signer_whatsapp_phone_number`, `notification_method` (`email` or `whatsapp`); one per method sent |
+| `signature_request_delivery_failed` | Signer → Document | `signer_full_name`, `signer_email`, `signer_whatsapp_phone_number`, `notification_method` (`whatsapp`) |
+| `signer_created` | User → Signer | `signer_full_name` |
+| `signer_email_verified` | Signer → Document | `signer_full_name`, `signer_email` |
+| `signer_whatsapp_verified` | Signer → Document | `signer_full_name`, `signer_whatsapp_phone_number` |
+| `signer_data_confirmed` | Signer → Document | `signer_full_name`, `signer_email`, `signer_whatsapp_phone_number`, `verification_method` |
+| `signer_viewed_document` | Signer → Document | `signer_full_name` |
+| `signer_identity_verified` | Signer → Document | `signer_full_name`, `evidence` when available |
+| `signer_identity_verification_failed` | Signer → Document | `signer_full_name`, `reason` (`provider_declined`, `identity_binding_failed`, `workflow_capability_mismatch`, `reviewer_rejected`) |
+| `signer_identity_review_required` | Signer → Document | `signer_full_name`, `reason_codes` |
+| `signer_identity_review_approved` | Signer → Document | `signer_full_name`, `reviewer_id`, `reviewer_name`, `reason_codes` |
+| `signer_identity_review_rejected` | Signer → Document | `signer_full_name`, `reviewer_id`, `reviewer_name`, `note` (HTML-escaped) |
+| `signer_signed_document` | Signer → Document | `signer_full_name`; a digital-certificate signer adds `verification_method` (`DigitalCertificate`), `certificate_holder`, `certificate_type`, `cpf`, `cnpj`, `serial_number`, `issuer`, `signed_at` (Unix time) |
+| `signer_rejected_document` | Signer → Document | `signer_full_name` |
+| `user_rejected_document` | User → Document | `user_name` |
+| `template_created` | User → Template | none |
+| `template_processed` | User → Template | none |
+| `template_processing_failed` | Account → Template | `error_message` |
+
+`assignment_created` and `document_metadata_ready` have no guaranteed order in the virtual pre-metadata flow. Consumers must tolerate new event fields and unknown event codes. The SDK exposes constants for all 35 documented events; `eventTypes()` remains the authoritative runtime catalog for future additions.
+
+`document_ready` is sent once the document status is `certificated`; `artifacts` holds the signed
+files. Consumers should use the actual `Document.status` value delivered and tolerate future status
+values.
+
+## Named OpenAPI examples
+
+Assignment creation has six named examples:
+
+| Example | Purpose |
+|---|---|
+| `AssignmentCreateVirtual` | Virtual request with signer IDs, sequential steps, and expiration. |
+| `AssignmentCreateVirtualFull` | Same, with explicit Email and Whatsapp verification/notification methods. |
+| `AssignmentCreateCollect` | Collect request with page/field placements and display settings. |
+| `AssignmentCreateCollectFull` | Same, with explicit verification/notification methods. |
+| `AssignmentCreatedVirtual` | Full success envelope containing assignment, signers, virtual item, summary, and signing URLs. |
+| `AssignmentCreatedCollect` | Full success envelope containing assigned page fields, summary, and signing URLs. |
+
+Representative request shapes, with identifiers replaced by placeholders:
+
+```json
+{
+  "method": "virtual",
+  "signers": [
+    {
+      "id": "signer-id",
+      "verification_method": "Email",
+      "notification_methods": ["Email"],
+      "step": 1
+    }
   ],
-  'editor_fields' => [
-    ['field_id' => 'field-id', 'value' => 'Acme Inc.'],
-  ],
-  'name'       => 'agreement.pdf',
-  'message'    => 'Please sign this contract',
-  'expires_at' => '2026-12-31T23:59:59Z',
-  'tags'       => [],
-]
-```
-
-Example response shape (SDK return; relationship expansion depends on document state):
-```php
-[
-    'resource' => 'document',
-    'id' => 'document-id',
-    'account_id' => 'account-id',
-    'template_id' => 'template-id',
-    'name' => 'agreement.pdf',
-    'status' => 'metadata_ready',
-    'artifacts' => [
-        'original' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/download/original',
-        'thumbnail' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/thumbnail',
-    ],
-    'is_closed' => false,
-    'has_contract' => false,
-    'signing_url' => 'https://app-sandbox.assinafy.com.br/sign/signing-token',
-    'decline_reason' => null,
-    'declined_by' => null,
-    'tags' => [],
-    'created_at' => '2026-09-01T12:00:00Z',
-    'updated_at' => '2026-09-01T12:00:00Z',
-    'assignment' => null,
-    'pages' => [
-        [
-            'id' => 'page-id',
-            'number' => 1,
-            'height' => 1651,
-            'width' => 1275,
-            'download_url' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/pages/page-id/download',
-        ],
-    ],
-]
-```
-
-@param array<int, array<string, mixed>> $signers each entry: `{ role_id, id? (or email/name),
-    verification_method?, notification_methods?, embedded?, step? }`
-@param array<string, mixed>             $options optional `name`, `message`, `editor_fields`,
-    `expires_at`, `tags`, and `max_total_credits`
-@param string|null $idempotencyKey Idempotency-Key header, unique per intended template document;
-    reuse after ambiguous failure. A deleted result returns 404; an in-flight key returns 409.
-    Signers may use email/name instead of id; existing id takes precedence. Embedded is forwarded.
-    Options accept max_total_credits: exceeding the ceiling returns 409 without charging;
-    a later price increase can produce failed status and document_processing_failed.
-@return array<string, mixed> the created document
-@throws ValidationException when `$signers` is empty or an entry is malformed
-
-### `estimateCostFromTemplate()`
-
-```php
-public function estimateCostFromTemplate(
-        string $templateId,
-        #[\SensitiveParameter] array $signers
-    ): array
-```
-
-Estimate cost of creating a document from a template.
-`POST /accounts/{account_id}/templates/{template_id}/documents/estimate-cost`
-
-Read-only: nothing is created and no credits are spent. Signer IDs are not needed —
-price depends only on `role_id` plus the verification/notification channels, so you
-can quote a workflow before the signers exist.
-
-Request body:
-```
-[
-  'signers' => [
-    [
-      'role_id'              => 'role-id',  // required
-      'verification_method'  => 'Email',
-      'notification_methods' => ['Email'],
-    ],
-  ],
-]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'documents' => 1,
-    'credits' => 0,
-    'needs_extra_document' => false,
-    'extra_document_cost' => 0,
-    'total_credits' => 0,
-    'breakdown' => [],
-    'document_balance' => 66,
-    'credit_balance' => 0,
-    'has_sufficient_resources' => true,
-    'blocking_reason' => null,
-    'message' => null,
-]
-```
-
-Check `has_sufficient_resources` before creating; `blocking_reason` is a
-machine-readable code and `message` is localised for display.
-
-@param array<int, array<string, mixed>> $signers each entry: `{ role_id,
-    verification_method?, notification_methods? }`
-@return array<string, mixed>
-@throws ValidationException when `$signers` is empty or an entry is malformed
-
-### `waitUntilReady()`
-
-```php
-public function waitUntilReady(string $documentId, int $maxWaitSeconds = 60, int $pollIntervalSeconds = 2): array
-```
-
-Poll `GET /documents/{id}` until the document reaches a usable status.
-
-Client-side helper, not an API endpoint. Page rendering after {@see self::upload()}
-is asynchronous. Collect assignments need prepared pages; virtual assignments can
-also be created before metadata processing finishes:
-```php
-$document = $client->documents()->upload('/path/contract.pdf');
-$ready    = $client->documents()->waitUntilReady($document['id']);
-```
-
-Returns as soon as `status` is one of {@see self::READY_STATUSES}, throws on any of
-{@see self::FAILURE_STATUSES}, and otherwise sleeps `$pollIntervalSeconds` and retries.
-The deadline is checked between calls; an in-flight request is bounded separately by
-the transport timeout on {@see \Assinafy\SDK\Configuration}, so the worst-case wall
-time is `$maxWaitSeconds` plus one request timeout.
-
-Response: the same payload as {@see self::get()}, once it is ready.
-
-Request: path parameters shown above; no request body.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'document',
-    'id' => 'document-id',
-    'account_id' => 'account-id',
-    'template_id' => null,
-    'name' => 'agreement.pdf',
-    'status' => 'metadata_ready',
-    'artifacts' => [
-        'original' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/download/original',
-        'thumbnail' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/thumbnail',
-    ],
-    'is_closed' => false,
-    'has_contract' => false,
-    'signing_url' => 'https://app-sandbox.assinafy.com.br/sign/signing-token',
-    'decline_reason' => null,
-    'declined_by' => null,
-    'tags' => [],
-    'created_at' => '2026-09-01T12:00:00Z',
-    'updated_at' => '2026-09-01T12:00:00Z',
-    'assignment' => null,
-    'pages' => [
-        [
-            'id' => 'page-id',
-            'number' => 1,
-            'height' => 1651,
-            'width' => 1275,
-            'download_url' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/pages/page-id/download',
-        ],
-    ],
-]
-```
-
-@param int $maxWaitSeconds      total budget before giving up
-@param int $pollIntervalSeconds delay between polls; the last sleep is trimmed so the
-    helper never overshoots the deadline
-@return array<string, mixed> the ready document
-@throws ValidationException when either interval is not a positive integer
-@throws \RuntimeException on a terminal failure status or on timeout
-
-### `isFullySigned()`
-
-```php
-public function isFullySigned(string $documentId): bool
-```
-
-`true` once every signer has completed, including while certification is in progress.
-
-Client-side helper over {@see self::get()} — costs one API call. True for
-`pending_identity_review`, `ready`,
-`certificating` and `certificated`, so it answers "is everyone done signing?" rather
-than "is the certified PDF downloadable?". For the latter, compare `status` against
-{@see self::STATUS_CERTIFICATED} directly.
-
-Request/Response: as {@see self::get()}; only `status` is read.
-
-Authentication: configured API key or workspace Bearer token (`documents:read` for OAuth).
-```php
-$fullySigned = $client->documents()->isFullySigned('document-id');
-// true while identity review or certification remains, after everyone has signed.
-```
-
-@param string $documentId the document ID to read
-@return bool whether all signers have completed
-@throws ValidationException when `$documentId` is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 404 when the document does not exist
-
-### `getSigningProgress()`
-
-```php
-public function getSigningProgress(string $documentId): array
-```
-
-Return a signed/total/percentage summary derived from the document's assignment.
-
-Client-side helper over {@see self::get()} — costs one API call, and derives the
-counts from the assignment's `items`/`signers` rather than a dedicated endpoint.
-
-Request: as {@see self::get()}; only `status` and `assignment` are read.
-
-Response (computed locally, ready for a progress bar):
-```php
-['signed' => 1, 'total' => 3, 'pending' => 2, 'percentage' => 33.33]
-```
-
-Once the document reaches a fully-signed status the counts are forced to 100% —
-the API prunes assignment items after certification, so counting them would
-otherwise regress to 0%.
-
-Before a fully-signed status, a document without an assignment yields `total => 0`
-and `percentage => 0.0`. Identity review can hold certification after signing reaches 100%.
-
-Authentication: configured API key or workspace Bearer token (`documents:read` for OAuth).
-@param string $documentId the document ID to read
-@return array{signed:int,total:int,pending:int,percentage:float}
-@throws ValidationException when `$documentId` is empty
-
-### `assertUploadable()`
-
-```php
-public static function assertUploadable(#[\SensitiveParameter] string $filePath): void
-```
-
-Assert a file can be uploaded as a document or template: it must be a readable
-PDF with a header and end marker, and not exceed the 25 MB API limit. Shared with
-{@see TemplateResource::create()} so both upload paths enforce identical constraints.
-
-Local only: no authentication, request or response body.
-```php
-DocumentResource::assertUploadable('/private/documents/agreement.pdf');
-// Returns normally for a readable PDF within the limit; otherwise throws.
-```
-
-@param string $filePath the local regular PDF file
-@return void
-@throws ValidationException when the file is missing, unreadable, invalid, or too large
-
-### `assertArtifact()`
-
-```php
-public static function assertArtifact(string $artifact): void
-```
-
-Assert that `$artifact` is one of the documented artifact names. Shared with
-{@see SignerDocumentResource::download()} so both download paths validate identically.
-
-Local only: no authentication, request or response body.
-```php
-DocumentResource::assertArtifact(DocumentResource::ARTIFACT_PADES);
-// Returns normally for an allowed name; otherwise throws.
-```
-
-@param string $artifact original, certificated, certificate-page, pades or bundle
-@return void
-@throws ValidationException on an unknown artifact name
-
-## `Resources/EmbeddedSigningResource`
-
-Embedded signer sessions; configure allowed origins through AccountResource first.
-
-### `createSession()`
-
-```php
-public function createSession(string $documentId, string $assignmentId, string $signerId): array
-```
-
-Mint a single-use URL for a prepared document's active, embedded signer.
-POST /documents/{documentId}/assignments/{assignmentId}/signers/{signerId}/embed-sessions
-
-Requires an API key or user-session Bearer, the Embed plan feature and a registered
-origin. Marketplace OAuth tokens cannot create sessions. Request: no body.
-```php
-$client->embeddedSigning()->createSession('document-id', 'assignment-id', 'signer-id');
-// ['url' => 'https://app.assinafy.com.br/embed/<token>',
-//  'expires_at' => '2027-01-01T12:05:00Z']
-```
-Load the URL within five minutes; mint a new one for each iframe opening. The API
-permits 30 sessions per signer per hour. No signer access code is returned.
-
-@param string $documentId Document containing the assignment
-@param string $assignmentId Existing assignment ID
-@param string $signerId Signer marked embedded on that assignment
-@return array<string, mixed> Unwrapped session: url and expires_at
-@throws \Assinafy\SDK\Exceptions\ValidationException on an empty identifier
-@throws \Assinafy\SDK\Exceptions\ApiException 400 if not embedded, 403 if plan restricted,
-    404 if missing, 409 if already signed, not ready, unavailable or origins missing;
-    429 when the hourly limit is reached
-
-### `exchangeSession()`
-
-```php
-public function exchangeSession(#[\SensitiveParameter] string $token, ?string $parentOrigin = null): array
-```
-
-Exchange a session token once. Intended for Assinafy's hosted embed page;
-integrations normally load the createSession() URL instead of exchanging it.
-POST /embed/sessions/{token}/exchange
-
-Public: the path token is the credential; workspace credentials are stripped.
-Optional request: ['parent_origin' => 'https://app.example.com']; omitted sends no body.
-```php
-$public->embeddedSigning()->exchangeSession($token, 'https://app.example.com');
-// ['signer_access_code' => '<signer-access-code>', 'signer_id' => 'signer-id',
-//  'document_id' => 'document-id', 'verification_method' => 'Email',
-//  'embed_origins' => ['https://app.example.com']]
-```
-Even a 409 refusal spends the token. Never retry or log the token or returned code.
-
-@param string $token Single-use session token from the embed URL
-@param string|null $parentOrigin Origin of the page hosting the iframe
-@return array<string, mixed> Unwrapped EmbedSessionExchange
-@throws \Assinafy\SDK\Exceptions\ValidationException on an empty token
-@throws \Assinafy\SDK\Exceptions\ApiException 409 if signing is unavailable;
-    410 for an unknown, expired or already used token
-
-## `Resources/EnvelopeResource`
-
-Workspace document envelopes. API key or workspace Bearer authentication; reads require
-documents:read and writes documents:write. Creation, estimation and addition require the
-Envelopes plan feature. See [REST payload reference](api-payloads.md) for complete request and response examples.
-
-### `list()`
-
-```php
-public function list(int $page = 1, int $perPage = 20, array $filters = []): array
-```
-
-GET /accounts/{accountId}/envelopes. No body; filters: search, status (open/closed).
-Request: ['page' => 1, 'per-page' => 20, 'status' => 'open'].
-Response: ['status' => 200, 'data' => [], 'pagination' => ['current_page' => 1,
-'page_count' => 0, 'per_page' => 20, 'total_count' => 0]].
-@param array<string, scalar> $filters
-@return array<string, mixed> paginated envelope response
-
-### `get()`
-
-```php
-public function get(string $envelopeId): array
-```
-
-GET /accounts/{accountId}/envelopes/{envelopeId}. No body or query.
-Response: the DocumentEnvelope array illustrated in [REST payload reference](api-payloads.md).
-@param string $envelopeId existing envelope ID
-@return array<string, mixed> envelope with documents, counts and signing_urls
-
-### `create()`
-
-```php
-public function create(#[\SensitiveParameter] array $data, ?string $idempotencyKey = null): array
-```
-
-POST /accounts/{accountId}/envelopes. Documents must be metadata_ready and unassigned.
-Request: ['name' => 'Agreement', 'signers' => [['id' => 'signer-id']],
-'documents' => [['id' => 'document-id', 'signer_ids' => ['signer-id']]]].
-Response: the DocumentEnvelope array illustrated in [REST payload reference](api-payloads.md).
-An optional Idempotency-Key replays the original result without charging again.
-A 200 means creation succeeded; inspect notification_history for delivery failures.
-@param array<string, mixed> $data complete EnvelopeCreateRequest, including optional max_total_credits
-@param string|null $idempotencyKey unique per intended envelope; preserve on ambiguous failures
-@return array<string, mixed> created envelope
-
-### `estimateCost()`
-
-```php
-public function estimateCost(#[\SensitiveParameter] array $data): array
-```
-
-POST /accounts/{accountId}/envelopes/estimate-cost. Same request as create(); no mutation.
-Response: ['documents' => 1, 'credits' => 0, 'needs_extra_document' => false,
-'extra_document_cost' => 0, 'total_credits' => 0, 'breakdown' => [],
-'document_balance' => 10, 'credit_balance' => 20, 'has_sufficient_resources' => true,
-'blocking_reason' => null, 'message' => null]. max_total_credits is ignored by estimates.
-@param array<string, mixed> $data EnvelopeCreateRequest; documents must be ready and unassigned
-@return array<string, mixed> cost and balances; does not prove notification delivery
-
-### `update()`
-
-```php
-public function update(string $envelopeId, #[\SensitiveParameter] array $data): array
-```
-
-PATCH /accounts/{accountId}/envelopes/{envelopeId}. Open or closed envelope; sends no notice.
-Request: ['name' => 'Agreement', 'message' => null, 'document_ids' => ['document-id']].
-Send only changes; document_ids must list every current document once in its new order.
-Response: DocumentEnvelope as in [REST payload reference](api-payloads.md), with updated values.
-@param string $envelopeId existing envelope ID
-@param array<string, mixed> $data name, message and/or document_ids
-@return array<string, mixed> updated envelope
-
-### `delete()`
-
-```php
-public function delete(string $envelopeId): array
-```
-
-DELETE /accounts/{accountId}/envelopes/{envelopeId}. No body or query; response: [].
-All documents must be closed (otherwise 409 EnvelopeOpen); documents remain available.
-@param string $envelopeId closed envelope ID
-@return array<string, mixed> empty unwrapped data
-
-### `activities()`
-
-```php
-public function activities(string $envelopeId, int $page = 1, int $perPage = 20, string $sort = '-id'): array
-```
-
-GET /accounts/{accountId}/envelopes/{envelopeId}/activities. Query: page, per-page, sort.
-Response: ['status' => 200, 'data' => [['id' => 1, 'document_id' => 'document-id',
-'document_name' => 'Agreement.pdf', 'event' => 'document_uploaded', 'message' => 'Uploaded',
-'payload' => [], 'origin' => null, 'created_at' => '2026-11-01T12:00:00Z']],
-'pagination' => ['current_page' => 1, 'page_count' => 1, 'per_page' => 20, 'total_count' => 1]].
-Includes removed documents, excludes deleted documents. Default newest first.
-@param string $envelopeId existing envelope ID
-@param int $page positive page number
-@param int $perPage positive page size
-@param string $sort -id (newest first) or id (oldest first)
-@return array<string, mixed> paginated activities
-
-### `download()`
-
-```php
-public function download(string $envelopeId, string $artifact = DocumentResource::ARTIFACT_CERTIFICATED): string
-```
-
-GET /accounts/{accountId}/envelopes/{envelopeId}/download/{artifactName}. No body or query.
-Response: application/zip bytes, ordered by document position. 404 if none has the artifact.
-@param string $envelopeId existing envelope ID
-@param string $artifact original, certificated, certificate-page, pades or bundle
-@return string ZIP bytes; non-original artifacts include only certified documents
-
-### `cancel()`
-
-```php
-public function cancel(string $envelopeId): array
-```
-
-PUT /accounts/{accountId}/envelopes/{envelopeId}/cancel. No body or query.
-Response: [['id' => 'document-id', 'status' => 'rejected_by_user', 'cancelled' => true]].
-Cancels cancellable documents and notifies participants; safe to repeat. Closed documents,
-documents signed by everyone and documents undergoing certification stay unchanged.
-@param string $envelopeId existing envelope ID
-@return array<int, array<string, mixed>> per-document cancellation results
-
-### `resend()`
-
-```php
-public function resend(string $envelopeId, string $signerId): array
-```
-
-PUT /accounts/{accountId}/envelopes/{envelopeId}/signers/{signerId}/resend. No body or query.
-Response: ['is_sent' => true, 'envelope_id' => 'envelope-id', 'signer_id' => 'signer-id'].
-Requires a signer with pending documents in an open envelope; paid notifications cost credits.
-@param string $envelopeId open envelope ID
-@param string $signerId signer in this envelope
-@return array<string, mixed> notification result; is_sent reports delivery submission
-
-### `addDocument()`
-
-```php
-public function addDocument(string $envelopeId, #[\SensitiveParameter] array $document): array
-```
-
-POST /accounts/{accountId}/envelopes/{envelopeId}/documents. Open envelope, ready unassigned document.
-Request: ['id' => 'document-id', 'signer_ids' => ['signer-id'], 'method' => 'virtual',
-'expires_at' => null, 'copy_receiver_ids' => [], 'max_total_credits' => 0].
-Response: DocumentEnvelope from [REST payload reference](api-payloads.md), with the new document last.
-Only existing envelope signers may participate. Sends invitations; certificate signatures cost credits.
-@param string $envelopeId open envelope ID
-@param array<string, mixed> $document EnvelopeDocumentRequest and optional max_total_credits
-@return array<string, mixed> updated envelope
-
-### `removeDocument()`
-
-```php
-public function removeDocument(string $envelopeId, string $documentId): array
-```
-
-DELETE /accounts/{accountId}/envelopes/{envelopeId}/documents/{documentId}. No body or query.
-Response: DocumentEnvelope from [REST payload reference](api-payloads.md) without that document.
-Cancels the removed document and notifies its participants; 409 DocumentClosed if not cancellable.
-@param string $envelopeId existing envelope ID
-@param string $documentId cancellable document currently in the envelope
-@return array<string, mixed> updated envelope
-
-## `Resources/FieldResource`
-
-Field definitions resource — `/accounts/{account_id}/fields` plus the global
-`/field-types` catalog.
-
-Field definitions describe the inputs (text, CPF, e-mail, date, …) that can be
-placed on a document when building a `collect` assignment. The `validate` and
-`validateMultiple` endpoints remain workspace-authenticated in the published
-OpenAPI contract. Pass `$signerAccessCode` only when the workflow also needs
-signer context; it does not replace API-key or bearer authentication.
-
-@see https://api.assinafy.com.br/v1/docs
-
-### `create()`
-
-```php
-public function create(string $type, string $name, array $options = []): array
-```
-
-Create a field definition.
-`POST /accounts/{account_id}/fields`
-
-Defines a reusable input for the workspace. The definition is what a `collect`
-assignment places on a page — see {@see AssignmentResource::create()} `entries`.
-
-Typed fields (`cpf`, `cnpj`, `email`, `date`, …) validate their own format; add `regex`
-only to narrow a `text` field further.
-
-Request body:
-```
-[
-  'type'        => 'text',            // required — a code from types()
-  'name'        => 'Job title',       // required — the label the signer sees
-  'regex'       => '^[A-Z].*$',       // optional extra constraint
-  'is_required' => true,              // optional, defaults to false
-]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'field_definition',
-    'id' => 'field-id',
-    'name' => 'Job title',
-    'type' => 'text',
-    'regex' => '^[A-Z].*$',
-    'is_pre_defined' => false,
-    'is_active' => true,
-    'is_required' => true,
-    'is_standard' => false,
-    'is_read_only' => false,
-    'is_visible' => true,
-]
-```
-
-@param string               $type    field type code (see {@see types()})
-@param string               $name    label shown for the input
-@param array<string, mixed> $options optional `regex` and `is_required`
-@return array<string, mixed> the created field definition
-
-@throws ValidationException when type or name is empty
-
-### `list()`
-
-```php
-public function list(bool $includeInactive = false, bool $includeStandard = false): array
-```
-
-List field definitions.
-`GET /accounts/{account_id}/fields`
-
-Defaults to the active, non-standard fields — the ones a person would pick from when
-preparing a document. Not paginated; the whole set comes back at once.
-
-Set `$includeStandard` to also get the platform's `signature`, `initial` and
-`signatureDate` fields, which every `collect` assignment needs but which are hidden
-from the default listing.
-
-Request (query string): `include_inactive=true`, `include_standard=true` — each sent
-only when its flag is set.
-
-Example query (no request body):
-```php
-['include_inactive' => 'true', 'include_standard' => 'true']
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    [
-        'resource' => 'field_definition',
-        'id' => 'field-id',
-        'name' => 'Example',
-        'type' => 'text',
-        'regex' => null,
-        'is_pre_defined' => false,
-        'is_active' => true,
-        'is_required' => true,
-        'is_standard' => false,
-        'is_read_only' => false,
-        'is_visible' => true,
-    ],
-]
-```
-
-@param bool $includeInactive also return fields that have been deactivated
-@param bool $includeStandard also return the platform's signature/initial fields
-@return array<int, array<string, mixed>>
-
-### `get()`
-
-```php
-public function get(string $fieldId): array
-```
-
-Retrieve a single field definition.
-`GET /accounts/{account_id}/fields/{field_id}`
-
-Request: no parameters.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'field_definition',
-    'id' => 'field-id',
-    'name' => 'Example',
-    'type' => 'text',
-    'regex' => null,
-    'is_pre_defined' => false,
-    'is_active' => true,
-    'is_required' => true,
-    'is_standard' => false,
-    'is_read_only' => false,
-    'is_visible' => true,
-]
-```
-
-@return array<string, mixed>
-@throws ValidationException when `$fieldId` is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 404 when the field does not exist
-
-### `update()`
-
-```php
-public function update(string $fieldId, array $data): array
-```
-
-Update a field definition.
-`PUT /accounts/{account_id}/fields/{field_id}`
-
-`type` is immutable — create a new field instead of retyping one. Setting
-`is_active => false` retires a field from the picker without breaking documents that
-already use it; that is the graceful alternative to {@see self::delete()}.
-
-Request body (send only what changes):
-```
-['name' => 'Job title', 'regex' => null, 'is_active' => false]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'field_definition',
-    'id' => 'field-id',
-    'name' => 'Job title',
-    'type' => 'text',
-    'regex' => null,
-    'is_pre_defined' => false,
-    'is_active' => false,
-    'is_required' => true,
-    'is_standard' => false,
-    'is_read_only' => false,
-    'is_visible' => true,
-]
-```
-
-@param array<string, mixed> $data subset of `{ name, regex, is_active }`
-@return array<string, mixed> the updated field definition
-@throws ValidationException when `$data` is empty or `$fieldId` is empty
-
-### `delete()`
-
-```php
-public function delete(string $fieldId): array
-```
-
-Delete a field definition. A field already used in a document cannot be deleted.
-`DELETE /accounts/{account_id}/fields/{field_id}`
-
-Because a field in use is undeletable, prefer `is_active => false` via
-{@see self::update()} for anything that has ever been placed on a document.
-
-Request: no body.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[]
-```
-
-@return array<array-key, mixed>
-@throws ValidationException when `$fieldId` is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 400 when the field is in use
-
-### `validate()`
-
-```php
-public function validate(
-        string $fieldId,
-        #[\SensitiveParameter] mixed $value,
-        #[\SensitiveParameter] ?string $signerAccessCode = null
-    ): array
-```
-
-Validate a single input value against a field definition.
-`POST /accounts/{account_id}/fields/{field_id}/validate`
-
-Runs the field's own rules (type check plus any `regex`) server-side, so a form can
-give the same verdict the API will give at signing time. Punctuation is ignored for
-`cpf`/`cnpj`.
-
-A failed validation is **not** an error: the call answers 200 and reports the verdict
-in `success`. Branch on `success`, not on the HTTP status.
-
-Request body:
-```
-['value' => '111.444.777-35']
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'type' => 'text',
-    'success' => true,
-    'error_message' => '',
-]
-```
-…and invalid:
-```
-['type' => 'cpf', 'success' => false, 'error_message' => 'CPF inválido.']
-```
-
-@param mixed       $value            the input to check
-@param string|null $signerAccessCode optional signer context in addition to
-                                      workspace authentication
-@return array<string, mixed> `{ type, success, error_message }`
-@throws ValidationException when `$fieldId` is empty or the access code is blank
-
-### `validateMultiple()`
-
-```php
-public function validateMultiple(
-        #[\SensitiveParameter] array $values,
-        #[\SensitiveParameter] ?string $signerAccessCode = null
-    ): array
-```
-
-Validate several input values at once.
-`POST /accounts/{account_id}/fields/validate-multiple`
-
-One round trip for a whole form. As with {@see self::validate()}, failures come back
-as 200 with `success => false` — branch on the per-entry flag, not the HTTP status.
-
-The request body is a bare JSON **array**, not an object with a wrapper key. Results
-come back in request order and each carries its `field_id`, so the same field may
-appear more than once.
-
-Request body:
-```
-[
-  ['field_id' => 'field-id', 'value' => '111.444.777-35'],
-  ['field_id' => 'field-id', 'value' => '123'],
-]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    [
-        'field_id' => 'field-id',
-        'type' => 'cpf',
-        'success' => false,
-        'error_message' => 'Invalid CPF.',
-    ],
-]
-```
-
-@param array<int, array{field_id: string, value: mixed}> $values
-@param string|null                                       $signerAccessCode optional signer
-    context in addition to workspace authentication
-@return array<int, array<string, mixed>> one verdict per input, in request order
-@throws ValidationException when the access code is blank
-
-### `types()`
-
-```php
-public function types(): array
-```
-
-List the field types supported by the platform.
-`GET /field-types` (not account-scoped).
-
-The vocabulary for the `type` argument of {@see self::create()}. `name` is a
-Portuguese display label; `type` is the code to send.
-
-`cpf` expects 11 digits. `cnpj` accepts 14 characters, where positions 1–12 may
-include letters A–Z under the CNPJ Alfanumérico rule and the two check digits stay
-numeric. Punctuation is ignored during validation.
-
-Request: no parameters.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    [
-        'type' => 'personName',
-        'name' => 'Nome',
-    ],
-    [
-        'type' => 'cpf',
-        'name' => 'CPF',
-    ],
-    [
-        'type' => 'phoneNumber',
-        'name' => 'Número de Telefone',
-    ],
-    [
-        'type' => 'postalCode',
-        'name' => 'CEP',
-    ],
-    [
-        'type' => 'email',
-        'name' => 'E-mail',
-    ],
-    [
-        'type' => 'cnpj',
-        'name' => 'CNPJ',
-    ],
-    [
-        'type' => 'companyName',
-        'name' => 'Nome da empresa',
-    ],
-    [
-        'type' => 'email',
-        'name' => 'E-mail',
-    ],
-    [
-        'type' => 'text',
-        'name' => 'Texto',
-    ],
-    [
-        'type' => 'number',
-        'name' => 'Número',
-    ],
-    [
-        'type' => 'date',
-        'name' => 'Data',
-    ],
-]
-```
-
-The live list repeats `email`; de-duplicate on `type` before rendering a picker.
-
-@return array<int, array{type: string, name: string}>
-
-## `Resources/OAuthResource`
-
-Marketplace OAuth 2.1 resource — the authorization-code + PKCE flow an application
-uses to act on **another** workspace, plus `/oauth/token`, `/oauth/revoke`,
-`/oauth/userinfo` and the two discovery documents.
-
-Automating your own workspace needs none of this: keep using an API key.
-
-Two hosts are involved on purpose. The browser-facing authorization page lives on
-the authorization server (`https://auth.assinafy.com.br`); the token, revocation and
-userinfo endpoints live on this API under `/v1`. The discovery documents sit at the
-origin of each host, outside `/v1`, so they are fetched with short-lived public
-clients built for that origin — see {@see self::authorizationServerMetadata()}.
-
-Every response on this resource is **flat JSON**: RFC 6749 §5.1/§5.2, RFC 8414 and
-OIDC Core §5.3.2 all forbid the `{ status, message, data }` envelope the rest of the
-API uses, so these methods return the decoded body as-is rather than unwrapping it.
-
-Failures raise {@see ApiException}. On the token and revocation endpoints — and on a
-callback error surfaced by {@see self::handleCallback()} — `getMessage()` is the RFC
-error code (`invalid_grant`, `invalid_client`, `access_denied`, …) and
-`getResponseData()` carries `error_description`, so branch on the message. Userinfo is
-the exception: it authenticates like any other API route, so its `401`/`403` arrive in
-the ordinary `{ status, message, data }` envelope and `getMessage()` is the API's own
-message. Log neither.
-
-```php
-$oauth = AssinafyClient::forAuth()->oauth($clientId, $clientSecret);
-
-// 1. Send the browser to Assinafy, keeping the transaction in the user's session.
-$start = $oauth->startAuthorization('https://app.example.com/callback', [
-    OAuthResource::SCOPE_DOCUMENTS_READ,
-    OAuthResource::SCOPE_DOCUMENTS_WRITE,
-    OAuthResource::SCOPE_OFFLINE_ACCESS,
-]);
-$_SESSION['assinafy_oauth'] = $start;
-header('Location: ' . $start['authorization_url']);
-
-// 2. On the redirect URI, validate the callback and exchange the code.
-$transaction = $_SESSION['assinafy_oauth'];
-unset($_SESSION['assinafy_oauth']);
-$code = $oauth->handleCallback($_GET, $transaction);
-$tokens = $oauth->exchangeCode($code, $transaction);
-```
-
-The SDK does not store tokens, hold refresh locks, or renew anything automatically.
-Those are application concerns — see [connection guide](user-guide.en.md#3-configuration).
-
-@see https://api.assinafy.com.br/v1/docs#tag/OAuth-Integration-Guide
-
-### `__construct()`
-
-```php
-public function __construct(
-        HttpClientInterface $httpClient,
-        #[\SensitiveParameter] Configuration $config,
-        ?LoggerInterface $logger = null,
-        string $clientId = '',
-        #[\SensitiveParameter] ?string $clientSecret = null,
-        ?\Closure $discoveryTransport = null
-    )
-```
-
-@param string      $clientId     the application's `client_id` from the Assinafy app
-@param string|null $clientSecret confidential applications only; public applications
-    authenticate with PKCE alone and are never issued a secret
-@param (\Closure(string): HttpClientInterface)|null $discoveryTransport builds a
-    credential-free client for a given origin. Defaults to a Guzzle client; tests
-    inject a stub because the discovery documents live on origins the configured
-    transport cannot reach.
-@throws ValidationException on an empty client ID or a present-but-blank secret
-
-### `__debugInfo()`
-
-```php
-public function __debugInfo(): array
-```
-
-Keep the client secret out of diagnostic object dumps.
-
-@return array{client_id: string, client_type: string}
-
-### `startAuthorization()`
-
-```php
-public function startAuthorization(
-        string $redirectUri,
-        array $scopes,
-        #[\SensitiveParameter] array $options = []
-    ): array
-```
-
-Begin a connection: mint PKCE material and build the authorization URL.
-Pure string construction — makes **no** HTTP request.
-
-Call this once per connection attempt. A fresh `code_verifier` and `state` are
-generated every time, which is the single rule that stops one attempt's material
-being replayed against another. Persist the whole return value in the user's
-authenticated server-side session, then redirect the browser to
-`authorization_url` with a full page navigation (never an AJAX call).
-
-Request/Response: none.
-
-Returns:
-```php
-[
-    'authorization_url' => 'https://auth.assinafy.com.br/oauth/authorize?response_type=code&…',
-    'state' => '<43-char random string>',
-    'code_verifier' => '<43-char random string>',
-    'code_challenge' => '<base64url sha256 of the verifier>',
-    'nonce' => '<43-char random string, only when the openid scope was requested>',
-    'redirect_uri' => 'https://app.example.com/oauth/callback',
-    'issuer' => 'https://auth.assinafy.com.br',
-    'resource' => 'https://api.assinafy.com.br',
-]
-```
-
-Feed the same array back into {@see self::handleCallback()} and
-{@see self::exchangeCode()}; neither re-derives anything from it that it cannot check.
-
-@param string             $redirectUri one of the application's registered URIs,
-    character for character — `…/callback` and `…/callback/` are different
-@param array<int, mixed>  $scopes      the permissions to request, e.g.
-    {@see self::SCOPE_DOCUMENTS_WRITE}. The user approves all of them or none.
-@param array<string, mixed> $options overrides: `state`, `code_verifier`, `nonce`,
-    `issuer`, `authorization_endpoint`, `resource`. Every one has a correct default;
-    supply `issuer`/`authorization_endpoint` from
-    {@see self::authorizationServerMetadata()} to avoid hardcoding them.
-@return array<string, string> the transaction to persist
-@throws ValidationException on a non-HTTPS or fragment-bearing redirect URI, an
-    empty scope list, an invalid RFC 6749 scope token, or an out-of-grammar verifier
-
-### `handleCallback()`
-
-```php
-public function handleCallback(
-        #[\SensitiveParameter] array $query,
-        #[\SensitiveParameter] array $transaction
-    ): string
-```
-
-Validate the browser's return to your redirect URI and return the authorization code.
-Pure verification — makes **no** HTTP request.
-
-This is the security-critical step of the flow. It rejects a response whose `state`
-does not match the stored transaction (CSRF, or another tab's attempt) and one whose
-`iss` is not the expected authorization server (a mixed-up or spoofed issuer), before
-the code is ever sent anywhere. Consume the stored transaction exactly once.
-
-Request/Response: none — `$query` is your framework's already-parsed query string.
-
-Approved callback:
-```php
-['code' => '<authorization-code>', 'state' => '<state>', 'iss' => 'https://auth.assinafy.com.br']
-```
-
-Declined callback, which raises `ApiException` with message `access_denied`:
-```php
-['error' => 'access_denied', 'error_description' => '…', 'state' => '<state>',
- 'iss' => 'https://auth.assinafy.com.br']
-```
-
-@param array<string, mixed> $query       the callback query parameters
-@param array<string, mixed> $transaction the array {@see self::startAuthorization()}
-    returned, loaded back from the user's session
-@return string the single-use authorization code, which expires 60 seconds after approval
-@throws ValidationException when the transaction is unusable, `state` does not match,
-    `iss` is absent or wrong, or no code was returned
-@throws ApiException when the authorization server reported an error — `getMessage()`
-    is the RFC code (`access_denied`, `invalid_scope`, `invalid_request`,
-    `unsupported_response_type`, `invalid_target`)
-
-### `exchangeCode()`
-
-```php
-public function exchangeCode(
-        #[\SensitiveParameter] string $code,
-        #[\SensitiveParameter] array $transaction
-    ): array
-```
-
-Exchange an authorization code for tokens.
-`POST /oauth/token` with `grant_type=authorization_code`
-
-Server-side only, and only once: the code is single-use and expires 60 seconds
-after approval. The `redirect_uri` and `code_verifier` must be byte-identical to
-the ones the authorization request was made with, which is why the whole stored
-transaction is passed rather than re-supplied by hand.
-
-Request body (`application/x-www-form-urlencoded`; `client_secret` is omitted by
-public applications):
-```php
-[
-    'grant_type' => 'authorization_code',
-    'code' => '<authorization-code>',
-    'redirect_uri' => 'https://app.example.com/oauth/callback',
-    'code_verifier' => '<code-verifier>',
-    'client_id' => '<client-id>',
-    'client_secret' => '<client-secret>',
-    'resource' => 'https://api.assinafy.com.br',
-]
-```
-
-Example response (flat JSON — no `data` envelope):
-```php
-[
-    'access_token' => '<access-token>',
-    'token_type' => 'Bearer',
-    'expires_in' => 3600,
-    'scope' => 'documents:read documents:write',
-    'refresh_token' => '<refresh-token>',
-    'id_token' => '<signed-id-token>',
-]
-```
-
-`refresh_token` appears only when `offline_access` was requested and approved;
-`id_token` only with `openid`. Read the returned `scope` instead of assuming every
-requested permission was granted — `offline_access` is a request-time signal and
-never appears there. Then call {@see \Assinafy\SDK\Resources\AccountResource::list()}
-with the access token: an OAuth token returns exactly the one authorized workspace,
-whose `data[0].id` belongs in the connection record next to the tokens.
-
-@param array<string, mixed> $transaction the array {@see self::startAuthorization()}
-    returned; `code_verifier`, `redirect_uri` and `resource` are read from it
-@return array<string, mixed> `{ access_token, token_type, expires_in, scope,
-    refresh_token?, id_token? }`
-@throws ValidationException on an empty code or a transaction missing its verifier,
-    redirect URI, or resource
-@throws ApiException `invalid_grant` (expired, replayed, or mismatched code),
-    `invalid_client`, `invalid_target`; 429 when rate-limited — wait the `Retry-After`
-    seconds, readable via {@see ApiException::getRetryAfter()}
-
-### `refresh()`
-
-```php
-public function refresh(#[\SensitiveParameter] string $refreshToken): array
-```
-
-Renew an access token without the user.
-`POST /oauth/token` with `grant_type=refresh_token`
-
-Access tokens last one hour. A refresh token is valid for 30 days, and every refresh
-returns a new one with a fresh 30 days, so a connection only expires after 30 days
-without a refresh; after that, the user has to reconnect.
-
-**Every refresh retires the token it used and returns a new one.** A replayed refresh
-token cannot be distinguished from a stolen one, so the server ends the entire
-connection when it sees one. Hold a per-connection lock, persist the returned
-`refresh_token` before doing anything else with the response, and never resend a
-refresh token after an ambiguous failure (timeout, reset): re-read what you stored and,
-if it is still the token you sent, ask the user to reconnect. The SDK never retries.
-
-Request body (`application/x-www-form-urlencoded`):
-```php
-[
-    'grant_type' => 'refresh_token',
-    'refresh_token' => '<current-refresh-token>',
-    'client_id' => '<client-id>',
-    'client_secret' => '<client-secret>',
-]
-```
-
-Example response (flat JSON — no `data` envelope):
-```php
-[
-    'access_token' => '<new-access-token>',
-    'token_type' => 'Bearer',
-    'expires_in' => 3600,
-    'scope' => 'documents:read documents:write',
-    'refresh_token' => '<new-refresh-token>',
-]
-```
-
-@return array<string, mixed> the same shape as {@see self::exchangeCode()}
-@throws ValidationException on an empty refresh token
-@throws ApiException `invalid_grant` when the token was already used, has expired,
-    lost `offline_access`, or the user reconnected with different permissions —
-    reconnect rather than retry; 429 when rate-limited — wait the `Retry-After`
-    seconds, readable via {@see ApiException::getRetryAfter()}
-
-### `revoke()`
-
-```php
-public function revoke(
-        #[\SensitiveParameter] string $token,
-        ?string $tokenTypeHint = null
-    ): array
-```
-
-Disconnect: revoke an access or refresh token.
-`POST /oauth/revoke`
-
-Call this when a user disconnects in your product, instead of only deleting your
-copy. Revoking the refresh token ends the whole connection, so pass that when you
-hold one. The endpoint answers `200` for every token outcome — revoked, already
-revoked, unknown, malformed — so it can never be used to probe whether a token
-exists, and a success here is not evidence the token was real. Only failed client
-authentication answers `401`.
-
-Request body (`application/x-www-form-urlencoded`):
-```php
-[
-    'token' => '<refresh-or-access-token>',
-    'token_type_hint' => 'refresh_token',
-    'client_id' => '<client-id>',
-    'client_secret' => '<client-secret>',
-]
-```
-
-Response: `200` with an empty body, returned as `[]`.
-
-@param string      $token         the refresh token when one is stored, else the access token
-@param string|null $tokenTypeHint {@see self::TOKEN_TYPE_HINT_REFRESH} or
-    {@see self::TOKEN_TYPE_HINT_ACCESS}; omit when unsure
-@return array<string, mixed> an empty array on success
-@throws ValidationException on an empty token or an unknown hint
-@throws ApiException `invalid_client` on failed client authentication
-
-### `userinfo()`
-
-```php
-public function userinfo(#[\SensitiveParameter] string $accessToken): array
-```
-
-Read the OpenID Connect claims of the user who authorized the token.
-`GET /oauth/userinfo`
-
-Requires the `openid` scope; `name` additionally requires `profile` and `email`
-requires `email`. Use this for the user's profile rather than decoding the
-`id_token`, which needs full RS256/JWKS validation by a maintained OIDC library
-before any claim in it can be trusted.
-
-Request: no body. The token travels in `Authorization: Bearer`, which is the only
-accepted method — an OAuth token sent as `X-Api-Key` or in the query string is refused.
-
-Example response (flat OIDC claims — no `data` envelope):
-```php
-[
-    'sub' => 'd6zqpbyog2v3xvxerwn8la94',
-    'name' => 'Example User',
-    'email' => 'person@example.com',
-    'email_verified' => true,
-]
-```
-
-`sub` is the user's stable identifier; the optional claims are null or absent when
-the matching scope was not granted.
-
-@return array<string, mixed> `{ sub, name?, email?, email_verified? }`
-@throws ValidationException on an empty access token
-@throws ApiException 401 when the token expired or was revoked; 403 when `openid`
-    was not granted. Unlike the token and revocation endpoints, these errors arrive
-    in the ordinary API envelope rather than as flat `{ error, error_description }`.
-
-### `protectedResourceMetadata()`
-
-```php
-public function protectedResourceMetadata(): array
-```
-
-Read this API's protected-resource metadata.
-`GET /.well-known/oauth-protected-resource` — at the API origin, outside `/v1`.
-
-RFC 9728. Names the authorization server that issues tokens for this API and the
-scopes it accepts, and is what the `resource_metadata="…"` parameter of a
-`WWW-Authenticate` challenge points at. Start an integration here, then read the
-authorization server's own document from `authorization_servers[0]`.
-
-Uses a separate credential-free client for the API origin: this document sits above
-the `/v1` prefix the configured transport is pinned to, and carries no workspace
-credential.
-
-Request: none.
-
-Example response (flat JSON — no `data` envelope):
-```php
-[
-    'resource' => 'https://api.assinafy.com.br',
-    'authorization_servers' => ['https://auth.assinafy.com.br'],
-    'scopes_supported' => [
-        'documents:read', 'documents:write', 'templates:read', 'templates:write',
-        'account:read', 'webhooks:write', 'openid', 'profile', 'email',
-    ],
-    'bearer_methods_supported' => ['header'],
-]
-```
-
-`scopes_supported` deliberately omits `offline_access`: asking for a refresh token
-is a client concern, not something this resource is protected by.
-
-@return array<string, mixed> `{ resource, authorization_servers, scopes_supported,
-    bearer_methods_supported }`
-@throws ApiException when the deployment does not serve OAuth
-
-### `authorizationServerMetadata()`
-
-```php
-public function authorizationServerMetadata(?string $issuer = null): array
-```
-
-Read the authorization server's metadata.
-`GET {issuer}/.well-known/oauth-authorization-server`
-
-RFC 8414. This is the document to configure from rather than hardcoding endpoint
-URLs: pass its `issuer` and `authorization_endpoint` into
-{@see self::startAuthorization()}. It is served **only** by the authorization
-server, never by this API, so it is fetched with a separate credential-free client
-for that origin.
-
-Request: none.
-
-Example response (flat JSON — no `data` envelope):
-```php
-[
-    'issuer' => 'https://auth.assinafy.com.br',
-    'authorization_endpoint' => 'https://auth.assinafy.com.br/oauth/authorize',
-    'token_endpoint' => 'https://api.assinafy.com.br/v1/oauth/token',
-    'introspection_endpoint' => 'https://api.assinafy.com.br/v1/oauth/introspect',
-    'revocation_endpoint' => 'https://api.assinafy.com.br/v1/oauth/revoke',
-    'userinfo_endpoint' => 'https://api.assinafy.com.br/v1/oauth/userinfo',
-    'jwks_uri' => 'https://auth.assinafy.com.br/.well-known/jwks.json',
-    'scopes_supported' => [
-        'documents:read', 'documents:write', 'templates:read', 'templates:write',
-        'account:read', 'webhooks:write', 'openid', 'profile', 'email', 'offline_access',
-    ],
-    'response_types_supported' => ['code'],
-    'grant_types_supported' => [
-        'authorization_code', 'refresh_token', 'urn:ietf:params:oauth:grant-type:token-exchange',
-    ],
-    'code_challenge_methods_supported' => ['S256'],
-    'token_endpoint_auth_methods_supported' => ['client_secret_post', 'none'],
-    'introspection_endpoint_auth_methods_supported' => ['client_secret_post'],
-    'authorization_response_iss_parameter_supported' => true,
-    'client_id_metadata_document_supported' => true,
-]
-```
-
-The introspection endpoint and the token-exchange grant serve internal service
-clients — an ordinary client authenticating there gets `invalid_client` — so the
-SDK exposes neither.
-
-Validate the returned `issuer` against the one you expect before sending a secret
-to any endpoint it names.
-
-@param string|null $issuer the authorization server origin; defaults to
-    {@see self::DEFAULT_ISSUER}, or pass `authorization_servers[0]` from
-    {@see self::protectedResourceMetadata()}
-@return array<string, mixed> the RFC 8414 metadata object
-@throws ValidationException on a non-HTTPS issuer
-@throws ApiException when the issuer does not serve the document
-
-### `createCodeVerifier()`
-
-```php
-public static function createCodeVerifier(): string
-```
-
-Generate an RFC 7636 code verifier: 43 characters from the unreserved set.
-
-A new one is required for every connection attempt. {@see self::startAuthorization()}
-calls this for you; use it directly only when your framework owns the session material.
-No authentication or HTTP request is involved.
-```php
-$verifier = OAuthResource::createCodeVerifier();
-// A cryptographically random 43-character base64url string.
-```
-
-@return string the verifier to store in the authorization transaction
-
-### `codeChallenge()`
-
-```php
-public static function codeChallenge(#[\SensitiveParameter] string $codeVerifier): string
-```
-
-Derive the RFC 7636 S256 challenge locally, without authentication or an HTTP call.
-```php
-OAuthResource::codeChallenge('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk');
-// 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM'
-```
-
-@param string $codeVerifier the verifier saved for this connection attempt
-@return string the base64url-encoded SHA-256 digest, without padding
-
-### `createState()`
-
-```php
-public static function createState(): string
-```
-
-Generate the per-attempt state locally, without authentication or an HTTP call.
-```php
-$state = OAuthResource::createState();
-// A cryptographically random 43-character base64url string.
-```
-
-@return string the state to store and compare with the callback
-
-## `Resources/SignerDocumentResource`
-
-Signer Documents resource — the signer-facing document list/sign/decline/download
-endpoints under `/signers/{signer_id}/...` and `/signers/documents/...`.
-
-Calls are authenticated by a `signer-access-code` (the code embedded in the link a
-signer receives), not by the workspace API key — so these work on a
-{@see \Assinafy\SDK\Configuration::forPublic()} client too. {@see self::list()} and
-{@see self::search()} also accept the workspace credentials (API key or Bearer token)
-when no access code is given; the signer must then belong to that workspace.
-
-@see https://api.assinafy.com.br/v1/docs
-
-### `current()`
-
-```php
-public function current(
-        string $signerId,
-        #[\SensitiveParameter] string $accessCode,
-        ?string $expand = null
-    ): array
-```
-
-Get the document tied to the signer's access code, with the signer's assignment items.
-`GET /signers/{signer_id}/document?signer-access-code={code}`
-
-Returns the full document record, including the assignment `items` the signer must
-complete and the page list. Useful right after the signer opens the link, to show
-which document is about to be signed before asking them to verify their code. Does
-not require the signer to have verified or confirmed their data yet — that is what
-distinguishes it from {@see SignerSessionResource::currentDocument()}, which needs a
-verified session, marks the document as viewed, and enforces the DigitalCertificate
-confirm-data gate.
-
-Request: no body; query ['signer-access-code' => '<code>', 'expand' => 'envelope'].
-Expansion is optional and adds ['id' => 'envelope-id', 'name' => 'Agreement'] to the response
-below, or null for a link outside an envelope. It works before certificate/identity confirmation
-and after the code closes (when the response contains reduced document metadata).
-Authentication is solely the signer code; workspace credentials are not sent.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'document',
-    'id' => 'document-id',
-    'account_id' => 'account-id',
-    'template_id' => null,
-    'name' => 'agreement.pdf',
-    'status' => 'pending_signature',
-    'artifacts' => [
-        'original' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/download/original',
-        'thumbnail' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/thumbnail',
-    ],
-    'is_closed' => false,
-    'has_contract' => false,
-    'signing_url' => 'https://app-sandbox.assinafy.com.br/sign/signing-token',
-    'decline_reason' => null,
-    'declined_by' => null,
-    'tags' => [],
-    'created_at' => '2026-09-01T12:00:00Z',
-    'updated_at' => '2026-09-01T12:00:00Z',
-    'assignment' => [
-        'id' => 'assignment-id',
-        'sender_email' => 'person@example.com',
-        'method' => 'collect',
-        'expires_at' => null,
-        'message' => null,
-        'signers' => [
-            [
-                'id' => 'signer-id',
-                'full_name' => 'Example Signer',
-                'email' => 'person@example.com',
-                'whatsapp_phone_number' => null,
-                'government_id' => null,
-                'has_accepted_terms' => false,
-                'completed' => false,
-                'notification_history' => [
-                    [
-                        'event' => 'signature_request',
-                        'status' => 'sent',
-                        'error_code' => null,
-                        'error_message' => null,
-                        'sent_at' => '2026-09-01T12:00:00Z',
-                        'failed_at' => null,
-                    ],
-                ],
-                'verification_method' => 'Email',
-                'notification_methods' => ['Email'],
-                'step' => 1,
-                'notified' => true,
-            ],
-        ],
-        'copy_receivers' => [],
-        'items' => [
-            [
-                'id' => 'assignment-item-id',
-                'page' => [
-                    'id' => 'page-id',
-                    'number' => 1,
-                    'height' => 1651,
-                    'width' => 1275,
-                    'download_url' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/pages/page-id/download',
-                ],
-                'signer' => [
-                    'id' => 'signer-id',
-                    'full_name' => 'Example Signer',
-                    'email' => 'person@example.com',
-                    'whatsapp_phone_number' => null,
-                    'government_id' => null,
-                    'has_accepted_terms' => false,
-                ],
-                'field' => [
-                    'id' => 'field-id',
-                    'name' => 'Assinatura',
-                    'type' => 'signature',
-                    'regex' => null,
-                    'is_pre_defined' => true,
-                    'is_active' => true,
-                    'is_required' => true,
-                    'is_standard' => true,
-                    'is_read_only' => false,
-                    'is_visible' => true,
-                ],
-                'display_settings' => [
-                    'top' => 10,
-                    'left' => 10,
-                    'width' => 240,
-                    'height' => 60,
-                    'fontSize' => 18,
-                ],
-                'value' => null,
-                'completed' => false,
-            ],
-        ],
-        'summary' => [
-            'signer_count' => 1,
-            'completed_count' => 0,
-            'signers' => [
-                [
-                    'id' => 'signer-id',
-                    'full_name' => 'Example Signer',
-                    'email' => 'person@example.com',
-                    'whatsapp_phone_number' => null,
-                    'government_id' => null,
-                    'has_accepted_terms' => false,
-                    'completed' => false,
-                ],
-            ],
-        ],
-        'signing_urls' => [
-            [
-                'signer_id' => 'signer-id',
-                'url' => 'https://app-sandbox.assinafy.com.br/sign/signing-token?email=signer%40example.com',
-            ],
-        ],
-    ],
-    'pages' => [
-        [
-            'id' => 'page-id',
-            'number' => 1,
-            'height' => 1651,
-            'width' => 1275,
-            'download_url' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/pages/page-id/download',
-        ],
-    ],
-]
-```
-
-@param string|null $expand envelope to include envelope identity
-@return array<string, mixed>
-@throws ValidationException when the signer ID or access code is blank
-@throws \Assinafy\SDK\Exceptions\ApiException 401 when the access code is wrong
-
-### `list()`
-
-```php
-public function list(
-        string $signerId,
-        #[\SensitiveParameter] string $accessCode,
-        array $filters = []
-    ): array
-```
-
-List the signer's documents.
-`GET /signers/{signer_id}/documents?signer-access-code={code}`
-
-Authentication: the signer access code. To list with the workspace API key or Bearer
-token instead, call {@see self::listAsWorkspace()}.
-
-Everything this signer has been asked to sign across the workspace — the backing call
-for a "my documents" inbox. Combine with {@see self::signMultiple()} to let a signer
-clear several at once.
-
-Request (query string): `page`, `per-page`, and `signer-access-code`.
-
-Example query (no request body):
-```php
-['page' => 1, 'per-page' => 20, 'signer-access-code' => '<access-code>']
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'status' => 200,
-    'message' => '',
-    'data' => [
-        [
-            'id' => 'document-id',
-            'account_id' => 'account-id',
-            'template_id' => null,
-            'name' => 'agreement.pdf',
-            'status' => 'metadata_ready',
-            'artifacts' => [
-                'original' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/download/original',
-                'thumbnail' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/thumbnail',
-            ],
-            'is_closed' => false,
-            'has_contract' => false,
-            'signing_url' => 'https://app-sandbox.assinafy.com.br/sign/signing-token',
-            'decline_reason' => null,
-            'declined_by' => null,
-            'tags' => [],
-            'created_at' => '2026-09-01T12:00:00Z',
-            'updated_at' => '2026-09-01T12:00:00Z',
-            'assignment' => null,
-            'pages' => [
-                [
-                    'id' => 'page-id',
-                    'number' => 1,
-                    'height' => 1651,
-                    'width' => 1275,
-                    'download_url' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/pages/page-id/download',
-                ],
-            ],
-        ],
-    ],
-    'pagination' => [
-        'current_page' => 1,
-        'page_count' => 1,
-        'per_page' => 20,
-        'total_count' => 1,
-    ],
-]
-```
-
-@param string                $accessCode signer access code
-@param array<string, scalar> $filters optional `page` and `per-page`
-@return array{status?: int, message?: string, data?: array<int, array<string, mixed>>,
-    pagination?: array{current_page: int, page_count: int, per_page: int, total_count: int}}
-@throws ValidationException when `page`/`per-page` are not integers or the access code
-    is blank
-@throws \Assinafy\SDK\Exceptions\ApiException 401 on invalid credentials
-
-### `listAsWorkspace()`
-
-```php
-public function listAsWorkspace(string $signerId, array $filters = []): array
-```
-
-List a workspace signer's documents with the workspace API key or Bearer token.
-`GET /signers/{signer_id}/documents`
-
-Same request and response as {@see self::list()}, authenticated with the client's
-workspace credentials instead of a signer access code. The signer must belong to the
-configured workspace.
-
-Request: no body; query `['page' => 1, 'per-page' => 20]`.
-```php
-$result = $client->signerDocuments()->listAsWorkspace('signer-id', ['per-page' => 20]);
-// Complete SDK response when this signer has no documents:
-[
-    'status' => 200, 'message' => 'Success', 'data' => [],
-    'pagination' => ['current_page' => 1, 'page_count' => 0, 'per_page' => 20, 'total_count' => 0],
-]
-```
-Non-empty `data` contains the complete document arrays shown in {@see self::list()}.
-OAuth requires `documents:read`.
-
-@param string $signerId the workspace signer ID
-@param array<string, scalar> $filters optional `page` and `per-page`
-@return array{status?: int, message?: string, data?: array<int, array<string, mixed>>,
-    pagination?: array{current_page: int, page_count: int, per_page: int, total_count: int}}
-@throws ValidationException when `page`/`per-page` are not integers, or the client was
-    built with {@see \Assinafy\SDK\Configuration::forPublic()}
-@throws \Assinafy\SDK\Exceptions\ApiException 401 on invalid credentials, 404 when the
-    signer is not in the workspace
-
-### `search()`
-
-```php
-public function search(
-        string $signerId,
-        #[\SensitiveParameter] string $accessCode,
-        string $term,
-        ?string $envelopeId = null
-    ): array
-```
-
-Search the signer's documents using the API's compact representation.
-`GET /signers/{signer_id}/documents/search`
-
-Matches `$term` against the document name. Unlike {@see self::list()} this route is
-not paginated and returns a flat array rather than the paginated envelope.
-
-Authentication: the signer access code. To search with the workspace API key or
-Bearer token instead, call {@see self::searchAsWorkspace()}.
-
-Request (query string): `search` and `signer-access-code`.
-
-Example query (no request body):
-```php
-['search' => 'agreement', 'signer-access-code' => '<access-code>']
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    [
-        'resource' => 'document',
-        'id' => 'document-id',
-        'account_id' => 'account-id',
-        'template_id' => null,
-        'name' => 'document.pdf',
-        'status' => 'metadata_ready',
-        'artifacts' => [
-            'original' => 'https://api.assinafy.com.br/v1/documents/doc1/download/original',
-        ],
-        'is_closed' => false,
-        'has_contract' => false,
-        'signing_url' => 'https://api.assinafy.com.br/v1/sign/document-id',
-        'decline_reason' => null,
-        'declined_by' => null,
-        'tags' => [
-            [
-                'id' => 'document-id',
-                'name' => 'Example',
-            ],
-        ],
-        'created_at' => '2026-06-03T03:54:16Z',
-        'updated_at' => '2026-06-03T03:54:16Z',
-    ],
-]
-```
-
-Request: no body; query ['search' => 'agreement', 'signer-access-code' => '<code>',
-'envelope_id' => 'envelope-id']. envelope_id is optional; results retain the compact shape above.
-Signer-code access remains limited to reached signing steps and, for envelope codes, that envelope.
-
-@param string $accessCode signer access code
-@param string $term       substring to match against the document name
-@param string|null $envelopeId restrict matches to this envelope
-@return array<int, array<string, mixed>>
-@throws ValidationException when the signer ID or access code is blank
-@throws \Assinafy\SDK\Exceptions\ApiException 401 on invalid credentials
-
-### `searchAsWorkspace()`
-
-```php
-public function searchAsWorkspace(string $signerId, string $term, ?string $envelopeId = null): array
-```
-
-Search a workspace signer's documents with the workspace API key or Bearer token.
-`GET /signers/{signer_id}/documents/search`
-
-Same request and response as {@see self::search()}, authenticated with the client's
-workspace credentials instead of a signer access code. The signer must belong to the
-configured workspace.
-
-Request: no body; query ['search' => 'agreement', 'envelope_id' => 'envelope-id'].
-envelope_id is optional and restricts matches to that envelope.
-```php
-$result = $client->signerDocuments()->searchAsWorkspace('signer-id', 'agreement', 'envelope-id');
-// Complete SDK response when there are no matches:
-[]
-```
-Matching document arrays have the shape shown in {@see self::search()}.
-OAuth requires `documents:read`.
-
-@param string $signerId the workspace signer ID
-@param string $term substring to match against the document name
-@param string|null $envelopeId restrict matches to this envelope
-@return array<int, array<string, mixed>>
-@throws ValidationException when the signer ID is blank, or the client was built with
-    {@see \Assinafy\SDK\Configuration::forPublic()}
-@throws \Assinafy\SDK\Exceptions\ApiException 401 on invalid credentials, 404 when the
-    signer is not in the workspace
-
-### `signMultiple()`
-
-```php
-public function signMultiple(#[\SensitiveParameter] string $accessCode, array $documentIds): array
-```
-
-Sign several virtual-method documents in one call.
-`PUT /signers/documents/sign-multiple?signer-access-code={code}`
-
-The bulk "sign all" action for an inbox built on {@see self::list()}. Applies only to
-`virtual` assignments — `collect` documents carry per-field input and must go through
-{@see SignerSessionResource::sign()} one at a time.
-
-Request:
-```
-PUT /signers/documents/sign-multiple?signer-access-code=<access code>
-['document_ids' => ['first-document-id', 'second-document-id']]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[]
-```
-
-@param array<int, string> $documentIds documents to sign; re-indexed so a filtered
-    PHP array still encodes as a JSON list
-@return array<array-key, mixed>
-
-@throws ValidationException when no document IDs are provided, or the access code is blank
-
-### `declineMultiple()`
-
-```php
-public function declineMultiple(
-        #[\SensitiveParameter] string $accessCode,
-        array $documentIds,
-        #[\SensitiveParameter] string $reason
-    ): array
-```
-
-Decline several documents in one call.
-`PUT /signers/documents/decline-multiple?signer-access-code={code}`
-
-The bulk counterpart to {@see self::signMultiple()}. One reason covers every document
-in the batch, and each declined document becomes `rejected_by_signer` — terminal for
-its remaining signers too.
-
-Request:
-```
-PUT /signers/documents/decline-multiple?signer-access-code=<access code>
-[
-  'document_ids'   => ['document-id'],
-  'decline_reason' => 'The payment terms are wrong',
-]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[]
-```
-
-@param array<int, string> $documentIds documents to decline; re-indexed so a filtered
-    PHP array still encodes as a JSON list
-@param string             $reason      applied to every document in the batch;
-    required, non-empty, and at most 2000 characters (the API answers 400 beyond that)
-@return array<array-key, mixed>
-
-@throws ValidationException when no document IDs or no reason is provided, the reason
-    exceeds 2000 characters, or the access code is blank
-
-### `download()`
-
-```php
-public function download(
-        string $signerId,
-        string $documentId,
-        #[\SensitiveParameter] string $accessCode,
-        string $artifact = DocumentResource::ARTIFACT_ORIGINAL
-    ): string
-```
-
-Download one of the signer's document artifacts (raw binary body).
-`GET /signers/{signer_id}/documents/{document_id}/download/{artifact_name}?signer-access-code={code}`
-
-The signer-authenticated counterpart to {@see DocumentResource::download()}: same
-artifacts, but reachable with a `signer-access-code` instead of a workspace API key.
-This is how a signer keeps a copy of what they signed.
-
-Defaults to `original`, unlike {@see DocumentResource::download()} which defaults to
-`certificated` — a signer usually wants the copy before certification completes.
-
-Request (query string): `signer-access-code`. The artifact is a path segment.
-
-Response: the raw bytes (`application/pdf`, or `application/zip` for `bundle`) —
-**not** the JSON envelope:
-```php
-file_put_contents('my-copy.pdf', $client->signerDocuments()->download(
-    $signerId, $documentId, $accessCode, DocumentResource::ARTIFACT_CERTIFICATED,
-));
-```
-
-@param string $artifact one of the {@see DocumentResource} `ARTIFACT_*` constants
-@return string raw file bytes
-@throws ValidationException on an unknown artifact, a blank identifier, or a blank
-    access code
-@throws \Assinafy\SDK\Exceptions\ApiException 404 when the artifact is not ready yet
-
-### `downloadFromToken()`
-
-```php
-public function downloadFromToken(#[\SensitiveParameter] string $token, bool $pades = false): string
-```
-
-GET /signers/downloads/{token}[/pades]. Public token authentication; no query or body.
-Response: application/pdf bytes. Completion links last 7 days; resent links 30 minutes.
-Expired/unknown links return 302: the SDK raises ApiException and never follows redirects.
-@param string $token bearer download token from a delivered link
-@param bool $pades request the qualified certificate artifact; 404 if absent
-@return string certified PDF bytes
-
-### `resendDownload()`
-
-```php
-public function resendDownload(#[\SensitiveParameter] string $token): array
-```
-
-POST /signers/downloads/{token}/resend. Public token authentication; no body or query.
-Works with expired known tokens. Requires a signed, certified document and original contact.
-Response: ['available' => true, 'notification_method' => 'Email', 'resends_left' => null,
-'sent_to' => 's***@example.com']. Replacement links last 30 minutes.
-Same channel, recipient and rate limits as SignerSessionResource::sendCertifiedCopy().
-@param string $token bearer download token; copy receiver links return 409
-@return array<string, mixed> delivery result; unknown token 404, unavailable 409, limited 429
-
-## `Resources/SignerResource`
-
-Signers resource — every endpoint under `/accounts/{account_id}/signers`.
-
-Signer-facing endpoints (the ones consumed by the end-signer in the browser, e.g.
-`/signers/self`, `/signers/accept-terms`, `/signature`) are intentionally NOT exposed
-here: they require a `signer-access-code` rather than an account API key.
-
-### `create()`
-
-```php
-public function create(
-        #[\SensitiveParameter] string $fullName,
-        #[\SensitiveParameter] ?string $email = null,
-        #[\SensitiveParameter] ?string $whatsappPhoneNumber = null,
-        #[\SensitiveParameter] ?string $governmentId = null
-    ): array
-```
-
-Create a signer.
-`POST /accounts/{account_id}/signers`
-
-Only `full_name` is required by the API. `email` and `whatsapp_phone_number`
-are optional but at least one is needed for any verification/notification — a signer
-with neither can never be notified.
-
-Signers are workspace-level and reusable across documents. To avoid duplicates, look
-first with {@see self::findByEmail()}.
-
-Phone numbers are normalised to E.164 locally: a leading `+` and country code are
-mandatory, so a local number is never silently assigned to the wrong country.
-
-Request body:
-```
-[
-  'full_name'             => 'Jane Doe',        // required
-  'email'                 => 'person@example.com',
-  'whatsapp_phone_number' => '+5548999990000',  // E.164
-  'government_id'         => '52998224725',     // CPF (11 digits) or CNPJ (14 characters)
-]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'signer',
-    'id' => 'signer-id',
-    'full_name' => 'Jane Doe',
-    'email' => 'person@example.com',
-    'whatsapp_phone_number' => '+5548999990000',
-    'government_id' => '52998224725',
-    'has_accepted_terms' => false,
-]
-```
-
-`government_id` is a CPF (11 digits) or a CNPJ (14 characters, possibly alphanumeric);
-the API normalises it on save. Digital-certificate signing requires it — it may also be
-added later with {@see self::update()}, but must be present **before** such an
-assignment is created for the signer.
-
-@return array<string, mixed> the created signer
-@throws ValidationException on an empty name, a malformed email, a phone number
-    without a country code, or a blank government ID
-
-### `get()`
-
-```php
-public function get(string $signerId): array
-```
-
-Retrieve a signer.
-`GET /accounts/{account_id}/signers/{signer_id}`
-
-Request: no parameters.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'signer',
-    'id' => 'signer-id',
-    'full_name' => 'Example Signer',
-    'email' => 'person@example.com',
-    'whatsapp_phone_number' => null,
-    'government_id' => null,
-    'has_accepted_terms' => false,
-]
-```
-
-@return array<string, mixed>
-@throws ValidationException when `$signerId` is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 404 when the signer does not exist
-
-### `list()`
-
-```php
-public function list(
-        int $page = 1,
-        int $perPage = 20,
-        #[\SensitiveParameter] ?string $search = null
-    ): array
-```
-
-List signers in the workspace.
-`GET /accounts/{account_id}/signers`
-
-`$search` matches name and email substrings. For an exact email lookup use
-{@see self::findByEmail()}, which pages through and compares case-insensitively.
-
-Request (query string): `page`, `per-page`, and `search` when supplied.
-
-Example query (no request body):
-```php
-['page' => 1, 'per-page' => 20, 'search' => 'Jane']
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'status' => 200,
-    'message' => '',
-    'data' => [
-        [
-            'id' => 'signer-id',
-            'full_name' => 'Example Signer',
-            'email' => 'person@example.com',
-            'whatsapp_phone_number' => null,
-            'government_id' => null,
-            'has_accepted_terms' => false,
-        ],
-    ],
-    'pagination' => [
-        'current_page' => 1,
-        'page_count' => 1,
-        'per_page' => 20,
-        'total_count' => 1,
-    ],
-]
-```
-
-@return array{status?: int, message?: string, data?: array<int, array<string, mixed>>,
-    pagination?: array{current_page: int, page_count: int, per_page: int, total_count: int}}
-    full envelope with pagination lifted from response headers
-@throws ValidationException when `$page` < 1 or `$perPage` is outside 1–100
-
-### `update()`
-
-```php
-public function update(string $signerId, #[\SensitiveParameter] array $data): array
-```
-
-Update a signer.
-`PUT /accounts/{account_id}/signers/{signer_id}`
-
-Send only the keys you want to change. `government_id` may be supplied here or at
-{@see self::create()} time; either way it must be present **before** a
-digital-certificate assignment can be created for this signer.
-
-Verification integrity: changing `email` or `whatsapp_phone_number` returns `400` while
-the signer has verified that channel on an in-flight (not yet certificated) document;
-changing a channel that has only unverified in-flight requests rotates their
-access/verification codes, invalidating previously sent links and OTPs.
-
-`whatsapp_phone_number` is normalised to E.164 locally, exactly as in
-{@see self::create()}.
-
-Request body (at least one key required):
-```
-[
-  'full_name'             => 'Jane A. Doe',
-  'email'                 => 'person@example.com',
-  'whatsapp_phone_number' => '+5548999990000',
-  'government_id'         => '11144477735',
-]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'signer',
-    'id' => 'signer-id',
-    'full_name' => 'Jane A. Doe',
-    'email' => 'person@example.com',
-    'whatsapp_phone_number' => '+5548999990000',
-    'government_id' => null,
-    'has_accepted_terms' => false,
-]
-```
-
-`government_id` may be omitted or masked in the response.
-
-@param array<string, mixed> $data subset of { full_name, email, whatsapp_phone_number,
-    government_id }
-@return array<string, mixed> the updated signer
-@throws ValidationException when `$data` is empty or any supplied value is malformed
-
-### `delete()`
-
-```php
-public function delete(string $signerId): array
-```
-
-Delete a signer.
-`DELETE /accounts/{account_id}/signers/{signer_id}`
-
-Removes the signer from the workspace directory. Documents they have already signed
-keep their record of the signature — the recorded signature history is preserved.
-
-Request: no body.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'status' => 200,
-    'message' => '',
-    'data' => [],
-]
-```
-
-@return array<array-key, mixed> the raw envelope
-@throws ValidationException when `$signerId` is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 400 when an assignment is still pending
-
-### `findByEmail()`
-
-```php
-public function findByEmail(#[\SensitiveParameter] string $email): ?array
-```
-
-Find a signer by email by searching the workspace.
-Returns the first exact-match (case-insensitive) signer, or null if none found.
-
-Client-side helper over `GET /accounts/{account_id}/signers`, not a dedicated
-endpoint. It pages through the `search` results 100 at a time and compares each
-`email` exactly, because the API's `search` is a substring match and would otherwise
-return `person@example.com` for `person@example.com`.
-
-Use it to keep {@see self::create()} idempotent:
-```php
-$signer = $client->signers()->findByEmail('person@example.com')
-    ?? $client->signers()->create('Jane Doe', 'person@example.com');
-```
-
-Costs one request per 100 matches — usually one.
-
-Example query (no request body):
-```php
-['search' => 'person@example.com', 'page' => 1, 'per-page' => 100]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'signer',
-    'id' => 'signer-id',
-    'full_name' => 'Jane Doe',
-    'email' => 'person@example.com',
-    'whatsapp_phone_number' => null,
-    'government_id' => null,
-    'has_accepted_terms' => false,
-]
-```
-
-@return array<string, mixed>|null the matching signer, or null when there is none
-@throws ValidationException on a malformed email
-
-### `normalizePhoneNumber()`
-
-```php
-public static function normalizePhoneNumber(#[\SensitiveParameter] string $phone): string
-```
-
-Normalize explicitly international phone input into E.164 (e.g. `+5548999990000`).
-Common visual separators are removed, but a leading `+` and country code are
-mandatory so a local number is never silently assigned to the wrong country.
-
-Local only: no authentication, request or response body.
-```php
-SignerResource::normalizePhoneNumber('+55 (48) 99999-0000');
-// '+5548999990000'
-```
-
-@param string $phone international number with an explicit country code
-@return string the normalized phone number
-@throws ValidationException on an invalid or ambiguous phone number
-
-## `Resources/SignerSessionResource`
-
-Signer-facing session resource — endpoints consumed by the end-signer in the
-browser, authenticated by a `signer-access-code` (not by the workspace API key).
-
-Covers:
-  - GET  /signers/self
-  - PUT  /signers/accept-terms
-  - POST /verify
-  - PUT  /documents/{documentId}/signers/confirm-data
-  - POST /signature
-  - GET  /signature/{type}
-  - GET  /sign                                       (current document/assignment view)
-  - POST /documents/{documentId}/assignments/{id}    (sign — collect method)
-  - PUT  /documents/{documentId}/assignments/{id}/reject (decline)
-
-The access code is required for every call.
-
-### `self()`
-
-```php
-public function self(#[\SensitiveParameter] string $accessCode): array
-```
-
-Get the signer's own profile.
-`GET /signers/self?signer-access-code={code}`
-
-The signer's "who am I". The `has_signature` / `has_initial` flags tell you whether
-they still need to draw one before signing — see {@see self::uploadSignature()}.
-
-Request (query string): `signer-access-code`.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'signer',
-    'id' => 'signer-id',
-    'full_name' => 'John Signer',
-    'email' => 'person@example.com',
-    'whatsapp_phone_number' => '+5548999990000',
-    'has_accepted_terms' => false,
-    'has_signature' => true,
-    'has_initial' => false,
-    'is_signature_reusable' => false,
-]
-```
-
-@return array<string, mixed>
-@throws ValidationException when the access code is blank
-@throws \Assinafy\SDK\Exceptions\ApiException 401 when the access code is wrong
-
-### `acceptTerms()`
-
-```php
-public function acceptTerms(#[\SensitiveParameter] string $accessCode): array
-```
-
-Accept terms of use.
-`PUT /signers/accept-terms`
-
-A prerequisite for signing: until this is called, `has_accepted_terms` on
-{@see self::self()} stays false and the signing routes refuse. Record it once per
-signer, not per document.
-
-Request: no body; the credential travels as the `signer-access-code` query parameter.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'status' => 200,
-    'message' => '',
-]
-```
-
-@return array<array-key, mixed>
-@throws ValidationException when the access code is blank
-@throws \Assinafy\SDK\Exceptions\ApiException 401 when the access code is wrong
-
-### `verifyCode()`
-
-```php
-public function verifyCode(
-        #[\SensitiveParameter] string $accessCode,
-        #[\SensitiveParameter] string $verificationCode
-    ): array
-```
-
-Verify the one-time code sent to the signer's email/WhatsApp.
-`POST /verify`
-
-Unlocks the signing flow. `$verificationCode` is the OTP from the notification;
-`$accessCode` is the session credential delivered through the signer channel.
-It is separate from both the verification code and the signing URL path token.
-
-Request — the code goes in the body under a **kebab-case** key, while the access code
-travels as a query parameter:
-```
-POST /verify?signer-access-code=<access code>
-['verification-code' => '482913']
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'status' => 200,
-    'message' => '',
-]
-```
-
-@return array<array-key, mixed>
-@throws ValidationException when the access code is blank
-@throws \Assinafy\SDK\Exceptions\ApiException 400 on a wrong or expired code
-
-### `confirmData()`
-
-```php
-public function confirmData(
-        string $documentId,
-        #[\SensitiveParameter] string $accessCode,
-        #[\SensitiveParameter] array $data
-    ): array
-```
-
-Confirm the signer's name, email, government ID, or terms acceptance.
-`PUT /documents/{documentId}/signers/confirm-data?signer-access-code={code}`
-
-The `signer-access-code` is sent as a query parameter, the rest of the data
-goes in the JSON body.
-
-A digital-certificate signer must send `has_accepted_terms: true` here before it
-can open the document. The published `/sign` narrative documents the field as part of
-the confirm-data body even though the published OpenAPI body schema for this operation
-lists only `full_name`, `email` and `government_id`; the SDK forwards it in the JSON
-request body.
-
-The signer confirms the identity details that will be printed on the certificate page.
-
-Request:
-```
-PUT /documents/{documentId}/signers/confirm-data?signer-access-code=<access code>
-[
-  'full_name'          => 'Jane Doe',
-  'email'              => 'person@example.com',
-  'government_id'      => '11144477735',
-  'has_accepted_terms' => true,
-]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'signer',
-    'id' => 'signer-id',
-    'full_name' => 'Jane Doe',
-    'email' => 'person@example.com',
-    'whatsapp_phone_number' => '+5548999990000',
-    'has_accepted_terms' => true,
-]
-```
-
-@param array<string, mixed> $data subset of { full_name, email, government_id,
-    has_accepted_terms }
-@return array<string, mixed> the confirmed signer data
-@throws ValidationException when the document ID or access code is blank
-
-### `uploadSignature()`
-
-```php
-public function uploadSignature(
-        #[\SensitiveParameter] string $accessCode,
-        string $type,
-        #[\SensitiveParameter] string $imageBytes,
-        string $mimeType = 'image/png',
-        ?bool $reuse = null
-    ): array
-```
-
-Upload a signature or initial image (PNG/JPEG bytes).
-`POST /signature?type=signature|initial&signer-access-code={code}`
-
-The drawn or typed mark that gets stamped onto the document. Sent as a **raw image
-body** with a `Content-Type` of `image/png` or `image/jpeg` — not multipart, and not
-base64. Pass the bytes themselves:
-```php
-$client->signerSession()->uploadSignature(
-    $accessCode,
-    SignerSessionResource::TYPE_SIGNATURE,
-    file_get_contents('signature.png'),
-);
-```
-
-`$reuse = true` stores the image for the signer's later documents, so they don't have
-to redraw it; that is what `is_signature_reusable` on {@see self::self()} reports.
-
-Request (query string): `type=signature|initial`, `signer-access-code`, and `reuse`
-when supplied. Body: the raw image bytes.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'status' => 200,
-    'message' => '',
-]
-```
-
-@param string    $type      {@see self::TYPE_SIGNATURE} or {@see self::TYPE_INITIAL}
-@param string    $imageBytes raw PNG/JPEG bytes
-@param string    $mimeType  `image/png` or `image/jpeg`
-@param bool|null $reuse     store the image for the signer's future documents
-@return array<array-key, mixed>
-@throws ValidationException on an unknown type, empty bytes, an unsupported mime type,
-    or a blank access code
-
-### `downloadSignature()`
-
-```php
-public function downloadSignature(#[\SensitiveParameter] string $accessCode, string $type): string
-```
-
-Download the signer's saved signature or initial image (raw PNG/JPEG bytes).
-`GET /signature/{type}?signer-access-code={code}`
-
-Reads back what {@see self::uploadSignature()} stored — useful for showing a signer
-their existing mark and offering to reuse it. Check `has_signature` / `has_initial` on
-{@see self::self()} first to avoid a 404.
-
-Request (query string): `signer-access-code`. The type is a path segment.
-
-Response: raw image bytes — not the JSON envelope.
-
-Authentication: signer access code only, with no workspace credential.
-Example query and result:
-```php
-['signer-access-code' => '<signer-access-code>']
-// downloadSignature($accessCode, 'signature') returns the stored image bytes.
-// Content-Type is image/png or image/jpeg; no request body is sent.
-```
-
-@param string $accessCode the current signer access code
-@param string $type {@see self::TYPE_SIGNATURE} or {@see self::TYPE_INITIAL}
-@return string raw PNG/JPEG bytes
-@throws ValidationException on an unknown type or a blank access code
-@throws \Assinafy\SDK\Exceptions\ApiException 404 when nothing has been stored
-
-### `currentDocument()`
-
-```php
-public function currentDocument(
-        #[\SensitiveParameter] string $accessCode,
-        ?bool $hasAcceptedTerms = null,
-        ?string $documentId = null,
-        ?string $expand = null
-    ): array
-```
-
-Retrieve the document/assignment the signer currently has access to.
-`GET /sign?signer-access-code={code}`
-
-The signer's view of what they have been asked to sign. Requires the access code and
-a completed {@see self::verifyCode()}. The response mirrors the document shape, plus
-the signer's `current_signer` and the assignment `items` they must complete — those
-`items[].id` values are the `itemId`s {@see self::sign()} expects.
-
-Request: no body; query ['signer-access-code' => '<code>', 'has_accepted_terms' => true,
-'document_id' => 'second-document-id', 'expand' => 'envelope']; all but the code are optional.
-With an envelope code, document_id selects another member assigned to this signer and carries
-email/WhatsApp verification there once. Other codes ignore document_id. Workspace credentials
-are not sent. expand=envelope adds ['id' => 'envelope-id', 'name' => 'Agreement'] to the response
-below, or null outside an envelope. Closed codes return reduced metadata; expansion still works.
-
-DigitalCertificate signers must first call {@see self::confirmData()} with
-`has_accepted_terms: true` before opening the document — the query flag here alone
-is too late, and the API answers 400 while that gate is unmet. A 409 means the
-document is still being prepared; retry with backoff.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'document',
-    'id' => 'document-id',
-    'account_id' => 'account-id',
-    'template_id' => null,
-    'name' => 'agreement.pdf',
-    'status' => 'pending_signature',
-    'artifacts' => [
-        'original' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/download/original',
-        'thumbnail' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/thumbnail',
-    ],
-    'is_closed' => false,
-    'has_contract' => false,
-    'signing_url' => 'https://app-sandbox.assinafy.com.br/sign/signing-token',
-    'decline_reason' => null,
-    'declined_by' => null,
-    'tags' => [],
-    'created_at' => '2026-09-01T12:00:00Z',
-    'updated_at' => '2026-09-01T12:00:00Z',
-    'assignment' => [
-        'id' => 'assignment-id',
-        'sender_email' => 'person@example.com',
-        'method' => 'collect',
-        'expires_at' => null,
-        'message' => null,
-        'signers' => [
-            [
-                'id' => 'signer-id',
-                'full_name' => 'Example Signer',
-                'email' => 'person@example.com',
-                'whatsapp_phone_number' => null,
-                'government_id' => null,
-                'has_accepted_terms' => false,
-                'completed' => false,
-                'notification_history' => [
-                    [
-                        'event' => 'signature_request',
-                        'status' => 'sent',
-                        'error_code' => null,
-                        'error_message' => null,
-                        'sent_at' => '2026-09-01T12:00:00Z',
-                        'failed_at' => null,
-                    ],
-                ],
-                'verification_method' => 'Email',
-                'notification_methods' => ['Email'],
-                'step' => 1,
-                'notified' => true,
-            ],
-        ],
-        'copy_receivers' => [],
-        'items' => [
-            [
-                'id' => 'assignment-item-id',
-                'page' => [
-                    'id' => 'page-id',
-                    'number' => 1,
-                    'height' => 1651,
-                    'width' => 1275,
-                    'download_url' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/pages/page-id/download',
-                ],
-                'signer' => [
-                    'id' => 'signer-id',
-                    'full_name' => 'Example Signer',
-                    'email' => 'person@example.com',
-                    'whatsapp_phone_number' => null,
-                    'government_id' => null,
-                    'has_accepted_terms' => false,
-                ],
-                'field' => [
-                    'id' => 'field-id',
-                    'name' => 'Assinatura',
-                    'type' => 'signature',
-                    'regex' => null,
-                    'is_pre_defined' => true,
-                    'is_active' => true,
-                    'is_required' => true,
-                    'is_standard' => true,
-                    'is_read_only' => false,
-                    'is_visible' => true,
-                ],
-                'display_settings' => [
-                    'top' => 10,
-                    'left' => 10,
-                    'width' => 240,
-                    'height' => 60,
-                    'fontSize' => 18,
-                ],
-                'value' => null,
-                'completed' => false,
-            ],
-        ],
-        'summary' => [
-            'signer_count' => 1,
-            'completed_count' => 0,
-            'signers' => [
-                [
-                    'id' => 'signer-id',
-                    'full_name' => 'Example Signer',
-                    'email' => 'person@example.com',
-                    'whatsapp_phone_number' => null,
-                    'government_id' => null,
-                    'has_accepted_terms' => false,
-                    'completed' => false,
-                ],
-            ],
-        ],
-        'signing_urls' => [
-            [
-                'signer_id' => 'signer-id',
-                'url' => 'https://app-sandbox.assinafy.com.br/sign/signing-token?email=signer%40example.com',
-            ],
-        ],
-    ],
-    'pages' => [
-        [
-            'id' => 'page-id',
-            'number' => 1,
-            'height' => 1651,
-            'width' => 1275,
-            'download_url' => 'https://sandbox.assinafy.com.br/v1/documents/document-id/pages/page-id/download',
-        ],
-    ],
-]
-```
-
-@param bool|null $hasAcceptedTerms sent as a query flag when supplied; it does not
-    satisfy the DigitalCertificate confirm-data gate — see above
-@param string|null $documentId another envelope member assigned to this signer
-@param string|null $expand envelope to include envelope identity
-@return array<string, mixed>
-@throws ValidationException when the access code or supplied document ID is blank
-@throws \Assinafy\SDK\Exceptions\ApiException 400 when the confirm-data gate is unmet;
-    401 before the code is verified; 409 while the document is still being prepared
-    (retry with backoff)
-
-### `sign()`
-
-```php
-public function sign(
-        string $documentId,
-        string $assignmentId,
-        #[\SensitiveParameter] string $accessCode,
-        #[\SensitiveParameter] array $fields
-    ): array
-```
-
-Sign a document with input fields (collect method).
-`POST /documents/{documentId}/assignments/{assignmentId}?signer-access-code={code}`
-
-The act of signing: submits a value for every assignment item. For virtual assignments
-the signer must first call {@see confirmData()}. Take the three IDs from the
-`assignment.items` array on {@see self::currentDocument()}.
-
-The request body is a bare JSON **array**, not an object with a wrapper key — the SDK
-re-indexes `$fields` so a filtered PHP array still encodes as a JSON list.
-
-Request:
-```
-POST /documents/{documentId}/assignments/{assignmentId}?signer-access-code=<access code>
-[
-  [
-    'itemId'  => 'assignment-item-id',
-    'fieldId' => 'field-id',
-    'pageId'  => 'page-id',
-    'value'   => '111.444.777-35',
-  ],
-]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[]
-```
-
-When this signer is the last one outstanding, the document moves to `ready` and
-certification begins.
-
-@param array<int, array{itemId: string, fieldId: string, pageId: string, value: string}> $fields
-    empty for a virtual assignment, which carries no collect fields
-@return array<array-key, mixed>
-@throws ValidationException when an identifier or the access code is blank
-@throws \Assinafy\SDK\Exceptions\ApiException 400 when an item is missing or invalid
-
-### `decline()`
-
-```php
-public function decline(
-        string $documentId,
-        string $assignmentId,
-        #[\SensitiveParameter] string $accessCode,
-        #[\SensitiveParameter] string $reason
-    ): array
-```
-
-Decline (reject) an assignment as a signer.
-`PUT /documents/{documentId}/assignments/{assignmentId}/reject?signer-access-code={code}`
-
-Terminal for the whole document, not just this signer: the status becomes
-`rejected_by_signer` and the remaining signers are never asked. The reason is
-mandatory and is surfaced on the document as `decline_reason`.
-
-Request:
-```
-PUT /documents/{documentId}/assignments/{assignmentId}/reject?signer-access-code=<access code>
-['decline_reason' => 'The payment terms are wrong']
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[]
-```
-
-@param string $reason why the signer refuses; required, non-empty, and at most 2000
-    characters (the API answers 400 beyond that)
-@return array<array-key, mixed>
-@throws ValidationException when no reason is provided, the reason exceeds 2000
-    characters, or an identifier is blank
-
-### `identityVerification()`
-
-```php
-public function identityVerification(#[\SensitiveParameter] string $accessCode): array
-```
-
-Read the current signer's identity-document verification state.
-`GET /signers/identity-verification`
-
-Authentication: signer access code only. Query: ['signer-access-code' => '<access-code>'];
-no body. Requires an IdDocumentFaceMatchBasic assignment. can_start is true before a
-session exists or after it expires. Pending, InReview, Approved, Declined and Abandoned
-sessions cannot be restarted here. InReview signers may continue signing while review
-holds certification. The API synchronizes pending provider decisions on this read.
-Example SDK response:
-```php
-[
-    'can_start' => false, 'status' => 'Pending',
-    'url' => 'https://verify.assinafy.com.br/c/session-id#t=<capture-token>',
-    'expires_at' => '2026-10-16T13:00:00Z', 'completed_at' => null,
-]
-```
-Open the capture URL unchanged, including its fragment. It is a bearer credential;
-keep it out of logs and browser storage. It is null outside Pending.
-
-@param string $accessCode the current signer access code
-@return array<string, mixed> the unwrapped can_start/status/url/expires_at/completed_at object
-@throws ValidationException when the access code is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 401 on invalid signer credentials
-
-### `startIdentityVerification()`
-
-```php
-public function startIdentityVerification(#[\SensitiveParameter] string $accessCode, bool $consent): array
-```
-
-Record explicit biometric-processing consent and open a hosted provider session.
-`POST /signers/identity-verification`
-
-Authentication: signer access code only, as ['signer-access-code' => '<access-code>'].
-Request body: ['consent' => true]. The caller must obtain the signer's consent first.
-Allowed before a session exists or after it Expires; other existing states return 400.
-A resend preserves a live session. A restart has no extra charge; billing is once per
-signer at assignment creation. Declined/Abandoned require a new document and assignment.
-Example SDK response:
-```php
-[
-    'id' => 'verification-id',
-    'url' => 'https://verify.assinafy.com.br/c/session-id#t=<capture-token>',
-    'expires_at' => '2026-10-16T13:00:00Z',
-]
-```
-Redirect to the exact returned URL, including #t=. Never log or store this bearer link
-in browser storage. expires_at can be null; review/processing may outlive link expiry.
-
-@param string $accessCode the current signer access code
-@param bool $consent explicit consent to biometric processing; must be true
-@return array<string, mixed> the unwrapped id/url/expires_at object
-@throws ValidationException on an empty access code or missing consent
-@throws \Assinafy\SDK\Exceptions\ApiException 400 when a non-expired session exists; 401 on invalid credentials
-
-### `theme()`
-
-```php
-public function theme(#[\SensitiveParameter] string $accessCode): array
-```
-
-GET /sign/theme. Signer access code only; available before verification and after deletion.
-Request query: ['signer-access-code' => '<access-code>']; no body.
-Response: ['account_name' => 'Example workspace', 'primary_color' => '123456',
-'secondary_color' => 'ffffff', 'logo' => null]. Colors omit the # prefix.
-@param string $accessCode signer access code; a pending sequential step returns 400
-@return array<string, mixed> workspace brand; logo URLs require signer-access-code
-
-### `logo()`
-
-```php
-public function logo(#[\SensitiveParameter] string $accessCode): string
-```
-
-GET /sign/logo. Signer access code only; available before verification and after deletion.
-Request query: ['signer-access-code' => '<access-code>']; no body.
-Response: image/* bytes. 404 if no logo; 400 while the signer's step is pending.
-@param string $accessCode signer access code
-@return string logo image bytes
-
-### `sendCertifiedCopy()`
-
-```php
-public function sendCertifiedCopy(#[\SensitiveParameter] string $accessCode, ?string $documentId = null): array
-```
-
-POST /sign/certified-copy. Signer access code only, including a closed code after signing.
-The document must be certified. Query: ['signer-access-code' => '<access-code>'];
-optional body: ['document_id' => 'document-id'] selects another document of the envelope.
-Response: ['available' => true, 'notification_method' => 'Email', 'resends_left' => null,
-'sent_to' => 's***@example.com']. Sends only to the original signing contact, on its channel.
-Email: once per 2 minutes, 10 times per day. Whatsapp: once per request. Links last 30 minutes.
-@param string $accessCode signer access code
-@param string|null $documentId another envelope document signed by this signer
-@return array<string, mixed> delivery result; 409 when unavailable, 429 when limited
-
-## `Resources/TagResource`
-
-Tags resource — workspace-scoped labels under `/accounts/{account_id}/tags`.
-
-Tags are attached to documents (see {@see DocumentResource::appendTags()}) and
-templates to make them easier to find. Tag names are unique per workspace,
-case-insensitive; the API trims and collapses internal whitespace before storage.
-
-@see https://api.assinafy.com.br/v1/docs
-
-### `list()`
-
-```php
-public function list(?string $search = null): array
-```
-
-List the workspace's tags, ordered alphabetically by name.
-`GET /accounts/{account_id}/tags`
-
-This endpoint is not paginated; the full tag list is returned as a flat array.
-
-Request (query string): `search`, sent only when supplied and non-empty.
-
-Example query (no request body):
-```php
-['search' => 'contracts']
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    [
-        'resource' => 'tag',
-        'id' => 'tag-id',
-        'name' => 'Example',
-        'color' => null,
-        'created_at' => '2026-09-01T12:00:00Z',
-        'updated_at' => '2026-09-01T12:00:00Z',
-    ],
-]
-```
-
-@param string|null $search optional case-insensitive substring filter on the tag name
-@return array<int, array<string, mixed>>
-
-### `create()`
-
-```php
-public function create(string $name, ?string $color = null): array
-```
-
-Create a new tag in the workspace.
-`POST /accounts/{account_id}/tags`
-
-Explicit creation is only needed when you want to set a `color`:
-{@see DocumentResource::appendTags()} auto-creates unknown names on attach.
-
-Request body:
-```
-['name' => 'contracts', 'color' => '2072b9']   // color optional; '#2072b9' also accepted
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'tag',
-    'id' => 'tag-id',
-    'name' => 'contracts',
-    'color' => '2072b9',
-    'created_at' => '2026-09-01T12:00:00Z',
-    'updated_at' => '2026-09-01T12:00:00Z',
-]
-```
-
-@param string      $name  display name; trimmed, whitespace-collapsed, max 64 chars
-@param string|null $color 6-character hex color (with or without leading `#`); null for none
-@return array<string, mixed> the created tag
-
-@throws ValidationException when the name is empty, over 64 characters, or the color
-    is not 6 hex characters
-@throws \Assinafy\SDK\Exceptions\ApiException 409 when the name is already taken
-
-### `update()`
-
-```php
-public function update(string $tagId, array $data): array
-```
-
-Update a tag's name and/or color.
-`PUT /accounts/{account_id}/tags/{tag_id}`
-
-Either field may be omitted to leave it untouched. Pass `color: null` to clear
-the color. Returns 409 Conflict (an {@see \Assinafy\SDK\Exceptions\ApiException})
-if another tag already uses the new name.
-
-Renaming updates the tag everywhere it is attached — documents keep the association.
-
-Request body (at least one key required):
-```
-['name' => 'signed-contracts', 'color' => null]   // null clears the color
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'tag',
-    'id' => 'tag-id',
-    'name' => 'signed-contracts',
-    'color' => null,
-    'created_at' => '2026-09-01T12:00:00Z',
-    'updated_at' => '2026-09-01T12:00:00Z',
-]
-```
-
-@param array<string, mixed> $data subset of `{ name, color }`
-@return array<string, mixed> the updated tag
-
-@throws ValidationException when no updatable field is provided, or a value is malformed
-@throws \Assinafy\SDK\Exceptions\ApiException 409 when the new name is already taken
-
-### `delete()`
-
-```php
-public function delete(string $tagId, bool $force = false): array
-```
-
-Delete a tag.
-`DELETE /accounts/{account_id}/tags/{tag_id}`
-
-By default the API refuses with 409 Conflict if the tag is still attached to any
-document or template. Pass `$force = true` to detach it from everything first; the
-documents and templates themselves are not deleted.
-
-To remove a tag from one document while leaving it in the workspace, use
-{@see DocumentResource::detachTag()} instead.
-
-Request (query string): `force=true`, sent only when `$force` is set. No body.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'deleted' => true,
-]
-```
-
-@param bool $force detach the tag from every document and template first
-@return array<array-key, mixed>
-@throws ValidationException when `$tagId` is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 409 when the tag is in use and `$force`
-    is false
-
-## `Resources/TemplateResource`
-
-Templates resource — every endpoint under `/accounts/{account_id}/templates`.
-
-Covers the full template-management surface: create (PDF upload), list, get,
-update, delete, the per-page render download, and the `documents`/`estimate-cost`
-sub-resources used to instantiate documents from a template
-(see {@see DocumentResource::createFromTemplate()}).
-
-Signer roles and field placements are configured in the Assinafy web app after
-upload — a freshly created template carries only the default `Editor` role.
-
-@see https://api.assinafy.com.br/v1/docs
-
-### `create()`
-
-```php
-public function create(#[\SensitiveParameter] string $filePath): array
-```
-
-Create a template by uploading a PDF.
-`POST /accounts/{account_id}/templates`
-
-The file is uploaded as `multipart/form-data` (same transport as a document
-upload). The template starts in the `Uploaded` state; the API renders its
-pages asynchronously, so poll {@see get()} until `status` is `Ready` before
-downloading pages or creating documents from it.
-
-Request: `multipart/form-data` with the PDF under the field name `file`.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'template',
-    'id' => 'template-id',
-    'name' => 'agreement.pdf',
-    'document_name' => 'agreement.pdf',
-    'message' => null,
-    'status' => 'Uploaded',
-    'pages' => [],
-    'roles' => [
-        [
-            'id' => 'role-id',
-            'name' => 'TemplateEditor',
-            'assignment_type' => 'Editor',
-            'created_at' => '2026-09-01T12:00:00Z',
-            'updated_at' => '2026-09-01T12:00:00Z',
-        ],
-    ],
-    'tags' => [],
-    'created_at' => '2026-09-01T12:00:00Z',
-    'updated_at' => '2026-09-01T12:00:00Z',
-]
-```
-
-This route is not part of the published OpenAPI contract but exists on the live API.
-
-@throws \Assinafy\SDK\Exceptions\ValidationException when the file is missing,
-    not a PDF, or larger than the 25 MB API limit
-@return array<string, mixed> the created template
-
-### `list()`
-
-```php
-public function list(int $page = 1, int $perPage = 20, array $filters = []): array
-```
-
-List templates in the workspace.
-`GET /accounts/{account_id}/templates`
-
-Request (query string): `page`, `per-page`, plus any `$filters` merged over them.
-
-Example query (no request body):
-```php
-['page' => 1, 'per-page' => 20, 'search' => 'agreement']
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'status' => 200,
-    'message' => '',
-    'data' => [
-        [
-            'id' => 'template-id',
-            'name' => 'agreement.pdf',
-            'document_name' => 'agreement.pdf',
-            'message' => null,
-            'status' => 'Ready',
-            'pages' => [
-                [
-                    'id' => 'page-id',
-                    'number' => 1,
-                    'height' => 1651,
-                    'width' => 1275,
-                    'download_url' => 'https://sandbox.assinafy.com.br/v1/accounts/account-id/templates/template-id/pages/page-id/download',
-                    'fields' => [],
-                ],
-            ],
-            'roles' => [
-                [
-                    'id' => 'role-id',
-                    'name' => 'TemplateEditor',
-                    'assignment_type' => 'Editor',
-                    'created_at' => '2026-09-01T12:00:00Z',
-                    'updated_at' => '2026-09-01T12:00:00Z',
-                ],
-            ],
-            'tags' => [],
-            'created_at' => '2026-09-01T12:00:00Z',
-            'updated_at' => '2026-09-01T12:00:00Z',
-        ],
-    ],
-    'pagination' => [
-        'current_page' => 1,
-        'page_count' => 1,
-        'per_page' => 20,
-        'total_count' => 1,
-    ],
-]
-```
-
-@param array<string, scalar> $filters optional documented `search`; the live API also
-    accepts the runtime-undocumented `status` and `sort` filters
-@return array{status?: int, message?: string, data?: array<int, array<string, mixed>>,
-    pagination?: array{current_page: int, page_count: int, per_page: int, total_count: int}}
-    full envelope with pagination lifted from response headers
-@throws ValidationException when `$page` < 1 or `$perPage` is outside 1–100
-
-### `get()`
-
-```php
-public function get(string $templateId): array
-```
-
-Retrieve a template, including roles and per-page field placements.
-`GET /accounts/{account_id}/templates/{template_id}`
-
-The single-template response carries the `roles` array that
-{@see DocumentResource::createFromTemplate()} relies on to bind signers to
-role slots, plus `default_document_tags` (omitted from the list endpoint).
-
-Request: no parameters.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'template',
-    'id' => 'template-id',
-    'name' => 'agreement.pdf',
-    'document_name' => 'agreement.pdf',
-    'message' => null,
-    'status' => 'Ready',
-    'pages' => [
-        [
-            'id' => 'page-id',
-            'number' => 1,
-            'height' => 1651,
-            'width' => 1275,
-            'download_url' => 'https://sandbox.assinafy.com.br/v1/accounts/account-id/templates/template-id/pages/page-id/download',
-            'fields' => [],
-        ],
-    ],
-    'roles' => [
-        [
-            'id' => 'role-id',
-            'name' => 'TemplateEditor',
-            'assignment_type' => 'Editor',
-            'created_at' => '2026-09-01T12:00:00Z',
-            'updated_at' => '2026-09-01T12:00:00Z',
-        ],
-    ],
-    'tags' => [],
-    'created_at' => '2026-09-01T12:00:00Z',
-    'updated_at' => '2026-09-01T12:00:00Z',
-    'default_document_tags' => [],
-]
-```
-
-Take the `roles[].id` values from here for `createFromTemplate()`, and the
-`pages[].id` values for {@see self::downloadPage()}.
-
-This route is not part of the published OpenAPI contract but exists on the live API.
-
-@return array<string, mixed>
-@throws ValidationException when `$templateId` is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 404 when the template does not exist
-
-### `update()`
-
-```php
-public function update(string $templateId, #[\SensitiveParameter] array $data): array
-```
-
-Update a template's editable metadata.
-`PUT /accounts/{account_id}/templates/{template_id}`
-
-Only the document file itself is immutable; the editable fields are the
-display `name`, the default `document_name` applied to documents created from
-the template, and the default invitation `message`.
-
-Request body (at least one key required):
-```
-[
-  'name'          => 'Service agreement (2026)',  // shown in the template list
-  'document_name' => 'Acme — service agreement',  // default name for new documents
-  'message'       => 'Please sign this contract', // default invitation message
-]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'template',
-    'id' => 'template-id',
-    'name' => 'Service agreement (2026)',
-    'document_name' => 'Acme — service agreement',
-    'message' => 'Please sign this contract',
-    'status' => 'Ready',
-    'pages' => [
-        [
-            'id' => 'page-id',
-            'number' => 1,
-            'height' => 1651,
-            'width' => 1275,
-            'download_url' => 'https://sandbox.assinafy.com.br/v1/accounts/account-id/templates/template-id/pages/page-id/download',
-            'fields' => [],
-        ],
-    ],
-    'roles' => [
-        [
-            'id' => 'role-id',
-            'name' => 'TemplateEditor',
-            'assignment_type' => 'Editor',
-            'created_at' => '2026-09-01T12:00:00Z',
-            'updated_at' => '2026-09-01T12:00:00Z',
-        ],
-    ],
-    'tags' => [],
-    'created_at' => '2026-09-01T12:00:00Z',
-    'updated_at' => '2026-09-01T12:00:00Z',
-    'default_document_tags' => [],
-]
-```
-
-This route is not part of the published OpenAPI contract but exists on the live API.
-
-@param array<string, mixed> $data subset of { name, document_name, message }
-@return array<string, mixed> the updated template
-@throws ValidationException when `$data` is empty or `$templateId` is empty
-
-### `delete()`
-
-```php
-public function delete(string $templateId): array
-```
-
-Delete a template.
-`DELETE /accounts/{account_id}/templates/{template_id}`
-
-Documents already created from the template are unaffected; they keep their
-`template_id` even though the template is gone.
-
-Request: no body.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[]
-```
-
-This route is not part of the published OpenAPI contract but exists on the live API.
-
-@return array<array-key, mixed>
-@throws ValidationException when `$templateId` is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 404 when the template does not exist
-
-### `downloadPage()`
-
-```php
-public function downloadPage(string $templateId, string $pageId): string
-```
-
-Download a rendered template page as JPEG (raw binary body).
-`GET /accounts/{account_id}/templates/{template_id}/pages/{page_id}/download`
-
-The page IDs come from the `pages` array on the {@see get()} response. The `width` and
-`height` reported there are the coordinate space field placements use.
-
-Request: no parameters.
-
-Response: raw `image/jpeg` bytes — not the JSON envelope.
-
-Authentication: configured API key or workspace Bearer token (`templates:read` for OAuth).
-```php
-$jpeg = $client->templates()->downloadPage('template-id', 'page-id');
-// $jpeg is the complete JPEG byte string; no query or request body is sent.
-```
-
-This route is not part of the published OpenAPI contract but exists on the live API.
-
-@param string $templateId the ready template ID
-@param string $pageId an ID from the template's pages array
-@return string raw JPEG bytes
-@throws ValidationException when either identifier is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 404 before rendering finishes
-
-### `waitUntilReady()`
-
-```php
-public function waitUntilReady(
-        string $templateId,
-        int $maxWaitSeconds = 60,
-        int $pollIntervalSeconds = 2
-    ): array
-```
-
-Poll {@see self::get()} until the template finishes processing.
-
-Client-side helper, not an API endpoint — the mirror of
-{@see DocumentResource::waitUntilReady()} for templates. Page rendering after
-{@see self::create()} is asynchronous, and `pages` stays empty until it completes:
-```php
-$template = $client->templates()->create('/path/agreement.pdf');
-$ready    = $client->templates()->waitUntilReady($template['id']);
-```
-
-Returns as soon as `status` is `Ready` (compared case-insensitively — the API sends
-template statuses in PascalCase, unlike document statuses), throws on `Failed` or
-`processing_failed`, and otherwise sleeps and retries. The deadline is checked between
-calls; an in-flight request is bounded separately by the configured transport timeout.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'template',
-    'id' => 'template-id',
-    'name' => 'agreement.pdf',
-    'document_name' => 'agreement.pdf',
-    'message' => null,
-    'status' => 'Ready',
-    'pages' => [
-        [
-            'id' => 'page-id',
-            'number' => 1,
-            'height' => 1651,
-            'width' => 1275,
-            'download_url' => 'https://sandbox.assinafy.com.br/v1/accounts/account-id/templates/template-id/pages/page-id/download',
-            'fields' => [],
-        ],
-    ],
-    'roles' => [
-        [
-            'id' => 'role-id',
-            'name' => 'TemplateEditor',
-            'assignment_type' => 'Editor',
-            'created_at' => '2026-09-01T12:00:00Z',
-            'updated_at' => '2026-09-01T12:00:00Z',
-        ],
-    ],
-    'tags' => [],
-    'created_at' => '2026-09-01T12:00:00Z',
-    'updated_at' => '2026-09-01T12:00:00Z',
-    'default_document_tags' => [],
-]
-```
-
-@param int $maxWaitSeconds      total budget before giving up
-@param int $pollIntervalSeconds delay between polls; the last sleep is trimmed so the
-    helper never overshoots the deadline
-@return array<string, mixed> the ready template
-@throws ValidationException when either interval is not a positive integer
-@throws \RuntimeException on a failed template or on timeout
-
-## `Resources/UserResource`
-
-Authenticated user profile, cross-account statistics, notification preferences and
-two-factor authentication (TOTP authenticator plus recovery codes).
-
-@see https://api.assinafy.com.br/v1/docs
-
-### `get()`
-
-```php
-public function get(#[\SensitiveParameter] ?string $accessToken = null): array
-```
-
-Get the user represented by the configured API key or a Bearer token.
-`GET /users/self`
-
-The "who am I" call — use it to confirm a credential works and to discover which
-accounts it can reach.
-
-Request: no parameters.
-
-The live API answers with `data: { user, accounts }`:
-```
-[
-  'status'  => 200,
-  'message' => '',
-  'data'    => [
-    'user' => [
-      'id' => 'resource-id', 'name' => 'Jane Doe',
-      'email' => 'person@example.com', 'telephone' => null, 'government_id' => '',
-      'is_email_verified' => true, 'has_accepted_terms' => true,
-      'is_password_set' => true, 'created_at' => '2026-05-12T18:05:11Z',
-      'to_be_deleted_at' => null,
-    ],
-    'accounts' => [
-      ['id' => 'resource-id', 'name' => 'Acme Inc.',
-       'roles' => ['owner'], 'is_delete_allowed' => true,
-       'created_at' => '2026-05-12T18:05:11Z'],
-    ],
-  ],
-]
-```
-
-The published contract instead declares `data` to be the user object directly. This
-method returns the **user** either way — it unwraps the nested `user` key when present.
-Use {@see AccountResource::list()} for the workspace list rather than relying on the
-`accounts` key, which the documented shape does not carry.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'id' => 'auth-user-id',
-    'name' => 'John Smith',
-    'email' => 'person@example.com',
-    'telephone' => null,
-    'government_id' => null,
-    'is_email_verified' => false,
-    'has_accepted_terms' => true,
-    'is_password_set' => true,
-    'created_at' => '2023-03-03T11:51:34Z',
-    'to_be_deleted_at' => null,
-]
-```
-
-@throws ValidationException when called on a public client without an access token
-
-@return array{id?: string, name?: string, email?: string, telephone?: string|null,
-    government_id?: string|null, is_email_verified?: bool, has_accepted_terms?: bool,
-    is_password_set?: bool, created_at?: string, to_be_deleted_at?: string|null}
-
-### `stats()`
-
-```php
-public function stats(
-        string $granularity = self::GRANULARITY_MONTHLY,
-        ?string $month = null,
-        #[\SensitiveParameter] ?string $accessToken = null
-    ): array
-```
-
-Get document-funnel KPIs summed over every account the user belongs to.
-`GET /users/self/stats`
-
-The cross-account counterpart to {@see AccountResource::stats()}: identical series
-shape, but totalled over every workspace rather than scoped to one.
-
-Request (query string): `granularity=monthly|daily`, plus `month=YYYY-MM` which is
-required for `daily` and optional for `monthly`.
-
-Example query (no request body):
-```php
-['granularity' => 'monthly', 'month' => '2026-09']
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    [
-        'period' => '2026-09',
-        'documents_uploaded' => 0,
-        'documents_sent' => 0,
-        'signature_requests' => 0,
-        'signature_requests_notification_email' => 0,
-        'signature_requests_notification_whatsapp' => 0,
-        'signature_requests_notification_bypass' => 0,
-        'signature_requests_verification_email' => 0,
-        'signature_requests_verification_whatsapp' => 0,
-        'signature_requests_verification_bypass' => 0,
-        'signature_requests_verification_digital_certificate' => 0,
-        'signature_requests_viewed' => 0,
-        'signature_requests_completed' => 0,
-        'documents_certified' => 0,
-    ],
-]
-```
-
-Available in production and sandbox; access depends on the authenticated account.
-
-@throws ValidationException on an unknown granularity, or on `daily` without a
-    `YYYY-MM` month
-
-@return array<int, array{period: string, documents_uploaded: int, documents_sent: int,
-    signature_requests: int, signature_requests_notification_email: int,
-    signature_requests_notification_whatsapp: int,
-    signature_requests_notification_bypass: int,
-    signature_requests_verification_email: int,
-    signature_requests_verification_whatsapp: int,
-    signature_requests_verification_bypass: int,
-    signature_requests_verification_digital_certificate: int,
-    signature_requests_viewed: int, signature_requests_completed: int,
-    documents_certified: int}>
-
-### `notificationPreferences()`
-
-```php
-public function notificationPreferences(#[\SensitiveParameter] ?string $accessToken = null): array
-```
-
-Get all owner-facing document and contract email preferences.
-`GET /users/self/notification-preferences`
-
-These are the emails the document or contract **owner** receives — not the signature
-invitations sent to signers. Account and security email (welcome,
-password reset, invitations, account deletion) is not configurable and never appears
-here.
-
-All 13 keys are always returned; everything defaults to `true`. The codes are
-available as {@see self::NOTIFICATION_PREFERENCE_CODES}.
-
-Request: no parameters.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'DocumentCompleted' => true,
-    'SignerDeclined' => true,
-    'DocumentCancelled' => true,
-    'DocumentAboutToExpire' => true,
-    'DocumentExpired' => true,
-    'DocumentExpirationReset' => true,
-    'DocumentProcessingFailed' => true,
-    'TemplateProcessingFailed' => true,
-    'SignerWhatsappFailed' => true,
-    'ContractRenewalNotice' => true,
-    'ContractExpiring' => true,
-    'ContractExpired' => true,
-    'ContractRenewed' => true,
-]
-```
-
-Available in production and sandbox; access depends on the authenticated account.
-
-@throws ValidationException when called on a public client without an access token
-
-@return array{DocumentCompleted?: bool, SignerDeclined?: bool,
-    DocumentCancelled?: bool, DocumentAboutToExpire?: bool, DocumentExpired?: bool,
-    DocumentExpirationReset?: bool, DocumentProcessingFailed?: bool,
-    TemplateProcessingFailed?: bool, SignerWhatsappFailed?: bool,
-    ContractRenewalNotice?: bool, ContractExpiring?: bool, ContractExpired?: bool,
-    ContractRenewed?: bool}
-
-### `updateNotificationPreferences()`
-
-```php
-public function updateNotificationPreferences(
-        array $preferences,
-        #[\SensitiveParameter] ?string $accessToken = null
-    ): array
-```
-
-Merge selected owner-facing document and contract email preferences.
-`PUT /users/self/notification-preferences`
-
-A merge, not a replace: omitted keys keep their current values, so you never have to
-read-modify-write the whole map. Setting a key to `false` stops that email for this
-user in **every** account they belong to — the setting is per-user, not per-workspace.
-
-Keys and values are validated locally against
-{@see self::NOTIFICATION_PREFERENCE_CODES} before the request is sent; the API
-likewise rejects an unknown code, a non-boolean value, or an empty body with 400 and
-writes nothing.
-
-Request body (at least one key required):
-```
-['DocumentAboutToExpire' => false, 'SignerWhatsappFailed' => false]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'DocumentCompleted' => true,
-    'SignerDeclined' => true,
-    'DocumentCancelled' => true,
-    'DocumentAboutToExpire' => false,
-    'DocumentExpired' => true,
-    'DocumentExpirationReset' => true,
-    'DocumentProcessingFailed' => true,
-    'TemplateProcessingFailed' => true,
-    'SignerWhatsappFailed' => false,
-    'ContractRenewalNotice' => true,
-    'ContractExpiring' => true,
-    'ContractExpired' => true,
-    'ContractRenewed' => true,
-]
-```
-
-Available in production and sandbox; access depends on the authenticated account.
-
-@throws ValidationException when `$preferences` is empty, a code is unknown, or a
-    value is not a boolean
-@param array<array-key, mixed> $preferences
-@return array{DocumentCompleted?: bool, SignerDeclined?: bool,
-    DocumentCancelled?: bool, DocumentAboutToExpire?: bool, DocumentExpired?: bool,
-    DocumentExpirationReset?: bool, DocumentProcessingFailed?: bool,
-    TemplateProcessingFailed?: bool, SignerWhatsappFailed?: bool,
-    ContractRenewalNotice?: bool, ContractExpiring?: bool, ContractExpired?: bool,
-    ContractRenewed?: bool}
-
-### `pushPreferences()`
-
-```php
-public function pushPreferences(#[\SensitiveParameter] ?string $accessToken = null): array
-```
-
-Read personal push preferences. GET /users/self/push-preferences; no request body.
-API key/user session only; third-party OAuth receives 403. All keys default to true.
-Response: ['SignerViewed' => true, 'SignerSigned' => true, 'DocumentCompleted' => true,
-'SignerDeclined' => true, 'DocumentAboutToExpire' => true, 'DocumentExpired' => true,
-'SignerIdentityReviewRequired' => true, 'SignerWhatsappFailed' => true].
-@return array<string, bool>
-
-### `updatePushPreferences()`
-
-```php
-public function updatePushPreferences(
-        array $preferences,
-        #[\SensitiveParameter] ?string $accessToken = null
-    ): array
-```
-
-Merge personal push preferences. PUT /users/self/push-preferences.
-API key/user session only; third-party OAuth receives 403. Email preferences are unchanged.
-Request: ['SignerViewed' => false]. Response: full map from pushPreferences(), with
-SignerViewed false; omitted keys keep their values. Unknown keys/non-booleans fail with 400.
-@param array<array-key, mixed> $preferences nonempty boolean map; new server keys are forwarded
-@return array<string, bool>
-@throws ValidationException on an empty map, empty/non-string key, or non-boolean value
-
-### `mfaMethods()`
-
-```php
-public function mfaMethods(#[\SensitiveParameter] ?string $accessToken = null): array
-```
-
-List the user's enrolled two-factor methods and remaining recovery codes.
-`GET /users/self/mfa`
-
-Request: no parameters.
-
-Example response (SDK return):
-```php
-[
-    'methods' => [
-        [
-            'id' => 'a1b2c3d4e5f60718293a4b5c6d7e8f90',
-            'type' => 'Totp',
-            'label' => 'My phone',
-            'confirmed_at' => '2026-09-09T14:21:03Z',
-            'last_used_at' => '2026-09-09T18:02:44Z',
-        ],
-    ],
-    'recovery_codes_remaining' => 8,
-]
-```
-
-@return array{methods?: array<int, array<string, mixed>>, recovery_codes_remaining?: int}
-@throws ValidationException when called on a public client without an access token
-
-### `startTotpEnrollment()`
-
-```php
-public function startTotpEnrollment(
-        ?string $label = null,
-        #[\SensitiveParameter] ?string $accessToken = null
-    ): array
-```
-
-Start enrolling an authenticator app.
-`POST /users/self/mfa/totp`
-
-Creates an unconfirmed method and returns its shared secret — returned only by this call.
-Render `provisioning_uri` as a QR code, then prove one code with
-{@see self::confirmTotpEnrollment()}; two-factor login is not active until then.
-
-Request body:
-```php
-['label' => 'My phone']   // omitted when $label is null
-```
-
-Example response (SDK return):
-```php
-[
-    'id' => 'a1b2c3d4e5f60718293a4b5c6d7e8f90',
-    'secret' => 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ',
-    'provisioning_uri' => 'otpauth://totp/user%40example.com?issuer=Assinafy&secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ',
-]
-```
-
-@return array{id?: string, secret?: string, provisioning_uri?: string}
-@throws ValidationException when called on a public client without an access token
-
-### `confirmTotpEnrollment()`
-
-```php
-public function confirmTotpEnrollment(
-        string $methodId,
-        #[\SensitiveParameter] string $code,
-        #[\SensitiveParameter] ?string $password = null,
-        #[\SensitiveParameter] ?string $reauthCode = null,
-        #[\SensitiveParameter] ?string $accessToken = null
-    ): array
-```
-
-Confirm an authenticator enrollment and receive the recovery codes.
-`PUT /users/self/mfa/totp/confirm`
-
-`$code` is a live code from the device being enrolled. From now on every login needs a
-second factor ({@see AuthResource::verifyMfa()}). The recovery codes are shown only
-once. Replacing an already confirmed authenticator also needs re-authentication:
-`$password`, or `$reauthCode` (a code from the current device or a recovery code). A
-first enrollment needs neither.
-
-Request body:
-```php
-[
-    'id' => 'a1b2c3d4e5f60718293a4b5c6d7e8f90',
-    'code' => '123456',
-    'password' => 'current-password',   // only when replacing; or 'reauth_code'
-]
-```
-
-Example response (SDK return):
-```php
-['recovery_codes' => ['ABCD-EFGH-JKMN', 'PQRS-TUVW-XYZ2']]
-```
-
-@return array{recovery_codes?: list<string>}
-@throws ValidationException on an empty method ID or code
-
-### `regenerateRecoveryCodes()`
-
-```php
-public function regenerateRecoveryCodes(
-        #[\SensitiveParameter] ?string $password = null,
-        #[\SensitiveParameter] ?string $code = null,
-        #[\SensitiveParameter] ?string $accessToken = null
-    ): array
-```
-
-Issue ten new recovery codes, invalidating the previous set.
-`POST /users/self/mfa/recovery-codes`
-
-Requires `$password` or `$code` — a live authenticator code or an existing recovery code,
-which is then consumed.
-
-Request body:
-```php
-['password' => 'current-password']   // or ['code' => '123456']
-```
-
-Example response (SDK return):
-```php
-['recovery_codes' => ['ABCD-EFGH-JKMN', 'PQRS-TUVW-XYZ2']]
-```
-
-@return array{recovery_codes?: list<string>}
-@throws ValidationException when neither `$password` nor `$code` is given
-
-### `removeMfaMethod()`
-
-```php
-public function removeMfaMethod(
-        string $methodId,
-        #[\SensitiveParameter] ?string $password = null,
-        #[\SensitiveParameter] ?string $code = null,
-        #[\SensitiveParameter] ?string $accessToken = null
-    ): array
-```
-
-Remove an enrolled two-factor method.
-`DELETE /users/self/mfa/{method_id}`
-
-Requires `$password` or `$code` (a live authenticator code or a recovery code, then
-consumed), so a stolen session cannot silently disable two-factor login. Removing the
-last method also discards the recovery codes.
-
-Request body:
-```php
-['password' => 'current-password']   // or ['code' => '123456']
-```
-
-Example response (SDK return):
-```php
-['is_mfa_enabled' => false]
-```
-
-@return array{is_mfa_enabled?: bool}
-@throws ValidationException on an empty method ID, or when neither `$password` nor
-    `$code` is given
-
-## `Resources/WebhookResource`
-
-Webhooks resource — the workspace's webhook endpoints, the legacy single-subscription
-routes, the event catalog and the delivery history (dispatches).
-
-An account can register 1 endpoint, or up to 3 on paid plans. Each endpoint has its own
-URL, events, active flag and optional Standard Webhooks signing; every active endpoint
-subscribed to an event receives it independently. Manage them with
-{@see listEndpoints()}, {@see createEndpoint()}, {@see getEndpoint()},
-{@see updateEndpoint()} and {@see deleteEndpoint()}; read or rotate the signing secret with
-{@see endpointSecret()} and {@see rotateEndpointSecret()}, and check deliveries with
-{@see \Assinafy\SDK\Support\WebhookEventParser::verifySignature()}.
-
-The subscription methods ({@see register()}, {@see get()}, {@see deactivate()},
-{@see activate()}) keep working and act on the account's oldest endpoint.
-
-@see https://api.assinafy.com.br/v1/docs
-
-### `register()`
-
-```php
-public function register(
-        #[\SensitiveParameter] string $url,
-        #[\SensitiveParameter] string $email,
-        array $events = [],
-        bool $isActive = true
-    ): array
-```
-
-Register or replace the workspace webhook subscription (the oldest endpoint).
-`PUT /accounts/{account_id}/webhooks/subscriptions`
-
-This call is an upsert on the account's oldest endpoint — it creates it or replaces it
-wholesale. Use {@see self::createEndpoint()} to add further endpoints or to enable
-signing. All four body fields are mandatory, so a
-partial update is not possible; read the current values with {@see self::get()} first
-if you only mean to change one.
-
-`email` is the address the platform notifies when deliveries start failing; it is not
-a delivery target. OAuth scope: `webhooks:write`.
-
-Request body:
-```
-[
-  'url'       => 'https://example.com/hooks/assinafy',  // required
-  'email'     => 'person@example.com',                     // required
-  'events'    => ['document_ready', 'signer_signed_document'],  // required
-  'is_active' => true,                                  // required
-]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'events' => ['document_ready', 'signer_signed_document'],
-    'is_active' => true,
-    'url' => 'https://example.com/hooks/assinafy',
-    'email' => 'person@example.com',
-    'updated_at' => '2023-05-10T14:58:24Z',
-]
-```
-
-The subscription body has no signing field; enable signing on the endpoint with
-{@see self::updateEndpoint()}.
-
-@param string            $url    absolute HTTPS endpoint to POST deliveries to
-@param string            $email  address alerted when delivery fails
-@param array<int, mixed> $events event type IDs; when empty, {@see DEFAULT_EVENTS} is sent
-@param bool              $isActive whether to start delivering immediately
-@return array<string, mixed> the stored subscription
-@throws ValidationException on a non-HTTPS URL, a malformed email, or a
-    non-string event
-
-### `get()`
-
-```php
-public function get(): ?array
-```
-
-Get the current webhook subscription — the oldest endpoint (or null if none exists).
-`GET /accounts/{account_id}/webhooks/subscriptions`
-
-Request: no parameters. OAuth scope: `account:read`.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'events' => ['document_ready', 'document_prepared'],
-    'is_active' => true,
-    'url' => 'https://example.com/hooks/assinafy',
-    'email' => 'person@example.com',
-    'updated_at' => '2023-05-10T14:58:24Z',
-]
-```
-
-Returns `null` — not an empty array — when the workspace has never configured one,
-although a never-configured workspace may instead answer with an inactive subscription
-carrying an empty `url`; {@see self::activate()} rejects both shapes.
-
-@return array<string, mixed>|null the subscription, or null when none exists; a new
-    account can instead return an inactive subscription with an empty `url`
-
-### `deactivate()`
-
-```php
-public function deactivate(): array
-```
-
-Disable delivery without losing the subscription configuration.
-`PUT /accounts/{account_id}/webhooks/inactivate`
-
-The URL / email / events stay on file so the subscription can be re-enabled
-later with {@see activate()} without re-supplying them. This is the only way to stop
-deliveries — the API has no `DELETE` route for subscriptions.
-
-Request: no body. OAuth scope: `webhooks:write`.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'events' => ['document_ready', 'document_prepared'],
-    'is_active' => false,
-    'url' => 'https://example.com/hooks/assinafy',
-    'email' => 'person@example.com',
-    'updated_at' => '2023-05-10T14:58:24Z',
-]
-```
-
-@return array<string, mixed>
-
-### `activate()`
-
-```php
-public function activate(): array
-```
-
-Re-enable delivery on the existing subscription.
-
-Client-side helper, not a single endpoint. There is no dedicated "activate" route, so
-this reads the stored subscription with {@see self::get()} and re-sends its URL /
-email / events through {@see self::register()} with `is_active = true` — two requests.
-
-Request/Response: as {@see self::get()} then {@see self::register()}.
-
-Response (unwrapped `data` from the register call):
-```php
-[
-  'events'     => ['document_ready', 'signer_signed_document'],
-  'is_active'  => true,
-  'url'        => 'https://example.com/hooks/assinafy',
-  'email'      => 'person@example.com',
-  'updated_at' => '2026-08-27T18:02:44Z',
-]
-```
-
-@return array<string, mixed> the reactivated subscription
-@throws \RuntimeException when no subscription has been configured yet
-
-### `listEndpoints()`
-
-```php
-public function listEndpoints(#[\SensitiveParameter] ?string $url = null): array
-```
-
-List the account's webhook endpoints, oldest first.
-`GET /accounts/{account_id}/webhooks/endpoints`
-
-Authentication: configured API key or workspace Bearer token (OAuth scope account:read).
-Request: no body. Optional exact-URL filter: ['url' => 'https://example.com/webhooks/assinafy'].
-
-Example response (SDK return; a direct list, no pagination):
-```php
-[
-    [
-        'id' => '65f1c2a9b3e4d5f60718293a4b5c6d7e',
-        'name' => 'ERP',
-        'url' => 'https://example.com/webhooks/assinafy',
-        'email' => 'person@example.com',
-        'events' => ['document_ready', 'signer_signed_document'],
-        'is_active' => true,
-        'is_held' => false,
-        'held_since' => null,
-        'signing_enabled' => true,
-        'created_at' => '2026-10-01T12:00:00Z',
-        'updated_at' => '2026-10-01T12:00:00Z',
-    ],
-]
-```
-
-@param string|null $url return only the endpoint with this exact URL; null lists every endpoint
-@return array<int, array<string, mixed>>
-@throws ValidationException when the optional URL is invalid
-
-### `createEndpoint()`
-
-```php
-public function createEndpoint(
-        #[\SensitiveParameter] string $url,
-        #[\SensitiveParameter] string $email,
-        array $events = [],
-        ?string $name = null,
-        bool $isActive = true,
-        bool $signingEnabled = false
-    ): array
-```
-
-Register an additional webhook endpoint.
-`POST /accounts/{account_id}/webhooks/endpoints`
-
-An account holds 1 endpoint, or up to 3 on paid plans; one past the limit returns
-`403`. Each endpoint needs a distinct `url` (`400` otherwise). With `$signingEnabled`,
-the API generates a `whsec_` secret. The published create response includes `secret`;
-store it immediately for OAuth apps, which cannot call {@see self::endpointSecret()}.
-OAuth scope: `webhooks:write`.
-
-Request body:
-```php
-[
-    'url' => 'https://example.com/webhooks/assinafy',   // required
-    'email' => 'person@example.com',                      // required, failure notices
-    'events' => ['document_ready', 'signer_signed_document'],  // required
-    'name' => 'ERP',                                   // sent when not null
-    'is_active' => true,
-    'signing_enabled' => true,
-]
-```
-
-Example response (SDK return):
-```php
-[
-    'resource' => 'webhook_endpoint',
-    'id' => '65f1c2a9b3e4d5f60718293a4b5c6d7e',
-    'name' => 'ERP',
-    'url' => 'https://example.com/webhooks/assinafy',
-    'email' => 'person@example.com',
-    'events' => ['document_ready', 'signer_signed_document'],
-    'is_active' => true,
-    'is_held' => false,
-    'held_since' => null,
-    'signing_enabled' => true,
-    'created_at' => '2026-10-01T12:00:00Z',
-    'updated_at' => '2026-10-01T12:00:00Z',
-    'secret' => 'whsec_<base64-key>', // present when signing_enabled is true
-]
-```
-
-@param string            $url    absolute HTTPS URL that receives deliveries
-@param string            $email  address alerted when deliveries fail
-@param array<int, mixed> $events event type IDs; when empty, {@see DEFAULT_EVENTS} is sent
-@param string|null       $name   label telling endpoints apart
-@param bool              $isActive whether to deliver subscribed events
-@param bool              $signingEnabled whether deliveries carry an HMAC signature
-@return array<string, mixed> the created endpoint
-@throws ValidationException on a non-HTTPS URL, a malformed email or a non-string event
-@throws \Assinafy\SDK\Exceptions\ApiException 403 past the plan's endpoint limit,
-    400 on a duplicate URL
-
-### `getEndpoint()`
-
-```php
-public function getEndpoint(string $endpointId): array
-```
-
-Retrieve one webhook endpoint.
-`GET /accounts/{account_id}/webhooks/endpoints/{endpoint_id}`
-
-Request: no parameters. OAuth scope: `account:read`.
-
-Example response (SDK return):
-```php
-[
-    'resource' => 'webhook_endpoint',
-    'id' => '65f1c2a9b3e4d5f60718293a4b5c6d7e',
-    'name' => 'ERP',
-    'url' => 'https://example.com/webhooks/assinafy',
-    'email' => 'person@example.com',
-    'events' => ['document_ready', 'signer_signed_document'],
-    'is_active' => true,
-    'is_held' => false,
-    'held_since' => null,
-    'signing_enabled' => true,
-    'created_at' => '2026-10-01T12:00:00Z',
-    'updated_at' => '2026-10-01T12:00:00Z',
-]
-```
-
-@return array<string, mixed>
-@throws \Assinafy\SDK\Exceptions\ApiException 404 when the endpoint does not exist
-
-### `updateEndpoint()`
-
-```php
-public function updateEndpoint(string $endpointId, #[\SensitiveParameter] array $changes): array
-```
-
-Change selected fields of a webhook endpoint.
-`PUT /accounts/{account_id}/webhooks/endpoints/{endpoint_id}`
-
-A partial update: only the keys sent change. A changed `url` must use HTTPS and cannot
-repeat another endpoint's (`400`). Changing the URL or setting `is_active` to true lifts
-a delivery hold. Turning `signing_enabled` on generates a secret when the endpoint has
-none and keeps the existing one otherwise; turning it off discards the secret.
-OAuth scope: `webhooks:write`.
-
-Request body (any subset, at least one key):
-```php
-[
-    'url' => 'https://example.com/webhooks/assinafy',
-    'email' => 'person@example.com',
-    'events' => ['document_ready'],
-    'name' => 'ERP',
-    'is_active' => false,
-    'signing_enabled' => true,
-]
-```
-
-Example response (SDK return, the updated endpoint):
-```php
-[
-    'resource' => 'webhook_endpoint',
-    'id' => '65f1c2a9b3e4d5f60718293a4b5c6d7e',
-    'name' => 'ERP',
-    'url' => 'https://example.com/webhooks/assinafy',
-    'email' => 'person@example.com',
-    'events' => ['document_ready', 'signer_signed_document'],
-    'is_active' => true,
-    'is_held' => false,
-    'held_since' => null,
-    'signing_enabled' => true,
-    'created_at' => '2026-10-01T12:00:00Z',
-    'updated_at' => '2026-10-01T12:00:00Z',
-]
-```
-
-@param array<string, mixed> $changes subset of `url`, `email`, `events`, `name`,
-    `is_active`, `signing_enabled`
-@return array<string, mixed> the updated endpoint
-@throws ValidationException when `$changes` is empty, has an unknown key, a value of
-    the wrong type, or a non-HTTPS URL
-
-### `deleteEndpoint()`
-
-```php
-public function deleteEndpoint(string $endpointId): array
-```
-
-Delete a webhook endpoint, stopping its deliveries and freeing its slot.
-`DELETE /accounts/{account_id}/webhooks/endpoints/{endpoint_id}`
-
-Request: no body. OAuth scope: `webhooks:write`.
-
-Example response (SDK return, the unwrapped empty `data`):
-```php
-[]
-```
-
-@return array<array-key, mixed>
-@throws \Assinafy\SDK\Exceptions\ApiException 404 when the endpoint does not exist
-
-### `deleteEndpointByUrl()`
-
-```php
-public function deleteEndpointByUrl(#[\SensitiveParameter] string $url): array
-```
-
-Delete the endpoint whose registered URL matches exactly and free its slot.
-`DELETE /accounts/{accountId}/webhooks/endpoints`
-
-Authentication: API key or workspace Bearer token (OAuth scope webhooks:write).
-Query: ['url' => 'https://example.com/hooks/assinafy']; no request body.
-The endpoint must belong to the configured workspace. Query strings are part of the URL.
-```php
-$client->webhooks()->deleteEndpointByUrl('https://example.com/hooks/assinafy');
-// SDK response: [] (the unwrapped data array).
-```
-
-@param string $url the exact registered HTTP(S) URL
-@return array<array-key, mixed> the unwrapped empty data array
-@throws ValidationException when the URL is invalid
-@throws \Assinafy\SDK\Exceptions\ApiException 404 when no endpoint uses this URL
-
-### `endpointSecret()`
-
-```php
-public function endpointSecret(string $endpointId): string
-```
-
-Read the secret that signs deliveries to an endpoint.
-`GET /accounts/{account_id}/webhooks/endpoints/{endpoint_id}/secret`
-
-Pass it to {@see \Assinafy\SDK\Support\WebhookEventParser::verifySignature()}. Store
-it like any credential. Not available to OAuth applications; requires an API key or a
-user access token.
-
-Request: no parameters.
-
-Wire response `data`: `['secret' => 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw']`.
-
-Example response (SDK return, the secret itself):
-```php
-'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw'
-```
-
-@return string `whsec_` followed by the base64-encoded key
-@throws \Assinafy\SDK\Exceptions\ApiException 400 when signing is disabled, 404 when
-    the endpoint does not exist
-@throws NetworkException when a successful response carries no secret
-
-### `rotateEndpointSecret()`
-
-```php
-public function rotateEndpointSecret(string $endpointId, bool $keepPrevious = false): string
-```
-
-Replace an endpoint's signing secret and return the new one.
-`POST /accounts/{account_id}/webhooks/endpoints/{endpoint_id}/secret/rotate`
-
-By default the old secret stops working immediately: deliveries sent afterwards are signed only
-with the new one, so update the receiver's stored secret right away. OAuth applications
-require the `webhooks:write` scope.
-
-Request: no body by default; keepPrevious sends ['keep_previous' => true] for 24-hour overlap.
-Use rotateEndpointSecretWithMetadata() to receive the overlap expiry as well.
-
-Example response (SDK return, the new secret):
-```php
-'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw'
-```
-
-@return string the new `whsec_` secret
-@throws \Assinafy\SDK\Exceptions\ApiException 400 when signing is disabled, 404 when
-    the endpoint does not exist
-@throws NetworkException when a successful response carries no secret
-
-### `rotateEndpointSecretWithMetadata()`
-
-```php
-public function rotateEndpointSecretWithMetadata(string $endpointId, bool $keepPrevious = false): array
-```
-
-Rotate and return the secret with its overlap deadline.
-POST /accounts/{accountId}/webhooks/endpoints/{endpointId}/secret/rotate.
-API key/user session or OAuth webhooks:write; signing must be enabled.
-Request: ['keep_previous' => true]; omitted by default for immediate replacement.
-Response: ['secret' => 'whsec_example', 'previous_secret_expires_at' => '2026-11-12T15:00:00Z'].
-The expiry is present only with keep_previous; the replaced secret signs for 24 hours.
-A further rotation replaces the retained secret. Persist the new secret immediately.
-@return array{secret: string, previous_secret_expires_at?: string}
-@throws NetworkException when the response contains no secret
-
-### `testEndpoint()`
-
-```php
-public function testEndpoint(string $endpointId): array
-```
-
-Send one signed test delivery. POST /accounts/{accountId}/webhooks/endpoints/{endpointId}/test.
-API key/user session or OAuth webhooks:write. No body. Works on inactive/held endpoints
-without lifting the hold; limited to 10 tests per user per 10 minutes, with a 10-second timeout.
-Response: ['resource' => 'activity_dispatching_history', 'id' => 'dispatch-id',
-'event' => 'webhook_test', 'endpoint_id' => 'endpoint-id', 'kind' => 'manual',
-'delivered' => true, 'http_status' => 200, 'response_body' => 'OK', 'error' => null].
-Full dispatch fields match dispatches(). webhook_test cannot be subscribed to.
-@return array<string, mixed>
-
-### `eventTypes()`
-
-```php
-public function eventTypes(): array
-```
-
-List the available webhook event types and their descriptions.
-`GET /webhooks/event-types` (not account-scoped).
-
-The authoritative vocabulary for the `events` array of {@see self::register()}. The
-`EVENT_*` constants mirror these IDs; prefer this call over hard-coding if you render
-a picker, since the platform can add types. OAuth scope: `documents:read`.
-
-Request: no parameters.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    [
-        'id' => 'document_uploaded',
-        'description' => 'Triggered when the User has uploaded a Document',
-    ],
-    [
-        'id' => 'document_metadata_ready',
-        'description' => 'Triggered when the document is ready to be prepared. The the document has been'
-            . ' normalized to PDF and its pages are available.',
-    ],
-    [
-        'id' => 'document_prepared',
-        'description' => 'Triggered when the User as subject prepares a Document.',
-    ],
-    [
-        'id' => 'assignment_created',
-        'description' => 'Triggered when the User created an assignment for a Document. Includes a'
-            . ' snapshot of the creator profile (name, email, telephone) and origin IP/user-agent.',
-    ],
-    [
-        'id' => 'signature_requested',
-        'description' => 'Triggered when the User requested signature of a Document',
-    ],
-    [
-        'id' => 'document_ready',
-        'description' => 'Triggered when the last Signer of the assignment signs the Document, as a'
-            . ' result, the document status becomes ready.',
-    ],
-    [
-        'id' => 'signer_created',
-        'description' => 'Triggered when the User created a Signer',
-    ],
-    [
-        'id' => 'signer_email_verified',
-        'description' => 'Triggered when Signer\'s email has been verified by a verification code linked to a Document',
-    ],
-    [
-        'id' => 'signer_whatsapp_verified',
-        'description' => 'Triggered when Signer\'s WhatsApp phone number has been verified by a verification code linked to a Document',
-    ],
-    [
-        'id' => 'signer_data_confirmed',
-        'description' => 'Triggered when Signer\'s data has been confirmed',
-    ],
-    [
-        'id' => 'signer_signed_document',
-        'description' => 'Triggered when the Signer signed a Document',
-    ],
-    [
-        'id' => 'signer_viewed_document',
-        'description' => 'Triggered when the Signer viewed a Document for the first time',
-    ],
-    [
-        'id' => 'signer_rejected_document',
-        'description' => 'Triggered when the Signer rejected signing a Document',
-    ],
-    [
-        'id' => 'user_rejected_document',
-        'description' => 'Triggered when document has been cancelled.',
-    ],
-    [
-        'id' => 'document_processing_failed',
-        'description' => 'Unprocessable document, either invalid or the system couldn\'t process it',
-    ],
-]
-```
-
-@return array<int, array{id: string, description: string}>
-
-### `dispatches()`
-
-```php
-public function dispatches(array $filters = []): array
-```
-
-List the webhook delivery history (dispatches) for the workspace.
-`GET /accounts/{account_id}/webhooks`
-
-The delivery log — what was sent, where, and whether it landed. Each entry embeds the
-exact `payload` that was POSTed, so a failed delivery can be replayed or inspected
-without reproducing the original event.
-
-Request (query string): `endpoint_id`, `event`, `delivered` (`true`/`false`), `from`
-and `to` (Unix timestamps), `page`, `per-page`. OAuth scope: `documents:read`.
-
-Example query (no request body):
-```php
-[
-    'endpoint_id' => 'endpoint-id', 'event' => 'document_ready', 'delivered' => 'false',
-    'from' => 1788220800, 'to' => 1790812800, 'page' => 1, 'per-page' => 20,
-]
-```
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'status' => 200,
-    'message' => '',
-    'data' => [
-        [
-            'resource' => 'activity_dispatching_history',
-            'id' => 'webhook-dispatch-id',
-            'event' => 'document_ready',
-            'activity_id' => 456,
-            'endpoint_id' => 'endpoint-id',
-            'endpoint' => 'https://example.com/webhook',
-            'payload' => null,
-            'delivered' => true,
-            'webhook_id' => 'message-id',
-            'attempt' => 1,
-            'kind' => 'scheduled',
-            'will_retry' => false,
-            'http_status' => 200,
-            'response_body' => 'OK',
-            'error' => null,
-            'created_at' => '2026-09-01T10:30:00Z',
-            'updated_at' => '2026-09-01T10:30:00Z',
-        ],
-    ],
-    'pagination' => [
-        'current_page' => 1,
-        'page_count' => 1,
-        'per_page' => 20,
-        'total_count' => 1,
-    ],
-]
-```
-
-`http_status`, `response_body`, and `error` are the diagnostics for a failed delivery —
-they record what your endpoint actually answered. On a successful delivery `delivered`
-is true and `error` is empty.
-
-@param array<string, scalar> $filters optional `endpoint_id`, `event`, `delivered`,
-    `from`, `to`, `page`, `per-page`
-@return array{status?: int, message?: string, data?: array<int, array<string, mixed>>,
-    pagination?: array{current_page: int, page_count: int, per_page: int, total_count: int}}
-    full envelope with pagination lifted from response headers
-@throws ValidationException when `page`/`per-page` are not integers, or `per-page` is
-    outside 1–100
-
-### `retryDispatch()`
-
-```php
-public function retryDispatch(string $dispatchId): array
-```
-
-Manually retry a single webhook dispatch.
-`POST /accounts/{account_id}/webhooks/{dispatch_id}/retry`
-
-Re-sends the original payload byte-for-byte to the currently configured endpoint — use
-it after fixing an outage. `$dispatchId` is the `id` of an entry from
-{@see self::dispatches()}.
-
-A retry creates a **new** dispatch record rather than mutating the old one, so the
-history keeps both attempts.
-
-Request: no body.
-
-Example response (SDK return; optional fields depend on state):
-```php
-[
-    'resource' => 'activity_dispatching_history',
-    'id' => 'webhook-dispatch-id',
-    'event' => 'document_ready',
-    'activity_id' => 456,
-    'endpoint_id' => 'endpoint-id',
-    'endpoint' => 'https://example.com/webhook',
-    'payload' => null,
-    'delivered' => true,
-    'webhook_id' => 'message-id',
-    'attempt' => 1,
-    'kind' => 'manual',
-    'will_retry' => false,
-    'http_status' => 200,
-    'response_body' => 'OK',
-    'error' => null,
-    'created_at' => '2026-09-01T10:30:00Z',
-    'updated_at' => '2026-09-01T10:30:00Z',
-]
-```
-
-@return array<string, mixed> the new dispatch record
-@throws ValidationException when `$dispatchId` is empty
-@throws \Assinafy\SDK\Exceptions\ApiException 400 when the webhook subscription is
-    inactive or the event type is not subscribed; 404 when the dispatch does not exist
-
-## `Support/Iso8601`
-
-Validation for the ISO 8601 dates and date-times the API accepts in `expires_at`.
-
-A date alone expires at 23:59 UTC. A date-time without an offset is interpreted
-as UTC; `Z` and explicit `±HH:MM` offsets are also accepted.
-
-Shared by {@see \Assinafy\SDK\AssinafyClient::uploadAndRequestSignatures()} and
-{@see \Assinafy\SDK\Resources\AssignmentResource}, which apply the same rule but
-raise different exception types — this class returns the reason and lets each
-caller throw in its own idiom.
-
-@internal
-
-### `reasonInvalid()`
-
-```php
-public static function reasonInvalid(string $value): ?string
-```
-
-Explain why `$value` is not an acceptable expiration, or `null` when it is.
-
-@return self::REASON_*|null
-
-## `Support/MutableLogger`
-
-Shared logger proxy used by already-created resources and the default transport.
-
-@internal
-
-### `__construct()`
-
-```php
-public function __construct(private LoggerInterface $logger)
-```
-
-Store the application logger; construction does not emit a log message.
-
-### `setLogger()`
-
-```php
-public function setLogger(LoggerInterface $logger): void
-```
-
-Redirect every holder of this proxy to a new logger.
-
-### `getLogger()`
-
-```php
-public function getLogger(): LoggerInterface
-```
-
-The logger currently being proxied to.
-
-### `log()`
-
-```php
-public function log($level, $message, array $context = []): void
-```
-
-@param mixed                $level
-@param string|\Stringable   $message
-@param array<string, mixed> $context
-
-## `Support/WebhookEventParser`
-
-Verifies and parses Assinafy webhook deliveries.
-
-An endpoint created with `signing_enabled: true` signs every delivery following the
-Standard Webhooks specification: the `webhook-id`, `webhook-timestamp` and
-`webhook-signature` headers carry an HMAC-SHA256 over `{id}.{timestamp}.{raw body}`, keyed
-by the endpoint's `whsec_` secret. Check it with {@see self::verifySignature()} before
-decoding the body. Unsigned endpoints send `webhook-id` and `webhook-timestamp` only.
-
-Deduplicate by the `webhook-id` header: it is identical on every attempt of the same event
-to the same endpoint, and distinct per endpoint.
-
-@see https://api.assinafy.com.br/v1/docs
-@see https://www.standardwebhooks.com
-
-### `verifySignature()`
-
-```php
-public function verifySignature(
-        #[\SensitiveParameter] string $payload,
-        array $headers,
-        #[\SensitiveParameter] string $secret,
-        int $toleranceSeconds = self::SIGNATURE_TOLERANCE_SECONDS,
-        ?int $now = null
-    ): bool
-```
-
-Check a signed delivery's `webhook-signature` against the endpoint secret.
-
-Local verification only — makes no HTTP request. Pass the **raw** body exactly as
-received (never a re-encoded copy) and the request headers. Header names are matched
-case-insensitively, and `$_SERVER`-style keys (`HTTP_WEBHOOK_ID`) are accepted, so
-`getallheaders()`, `$_SERVER` and PSR-7 `getHeaders()` all work unchanged.
-
-Request (the delivery your endpoint receives):
-```php
-$headers = [
-    'webhook-id' => 'msg_p5jXN8AQM9LWM0D4loKWxJek',
-    'webhook-timestamp' => '1614265330',
-    'webhook-signature' => 'v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=',
-];
-$rawBody = '{"test": 2432232314}';
-$secret = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';   // WebhookResource::endpointSecret()
-```
-
-Response: `true` when any space-separated `v1,<signature>` entry matches (compared in
-constant time) and the timestamp lies within `$toleranceSeconds` of `$now`; otherwise
-`false` — including when a header is missing. Answer `false` with HTTP 401 and do not
-process the body:
-```php
-$raw = (string) file_get_contents('php://input');
-$parser = $client->webhookEvents();
-if (!$parser->verifySignature($raw, getallheaders(), $secret)) {
-    http_response_code(401);
-    return;
-}
-$event = $parser->extractEvent($raw);
-```
-
-A rotated secret takes effect immediately, so read it from your configuration on each
-request rather than caching it for the process lifetime.
-
-@param string $payload raw request body, exactly as received
-@param array<array-key, mixed> $headers request headers; values may be strings or
-    lists of strings
-@param string $secret the endpoint's `whsec_` signing secret
-@param int $toleranceSeconds accepted clock distance, in seconds
-@param int|null $now Unix time to compare against; defaults to `time()`
-@return bool whether the delivery is authentic and fresh
-@throws ValidationException when `$secret` is not a `whsec_` base64 secret
-
-### `extractEvent()`
-
-```php
-public function extractEvent(#[\SensitiveParameter] string $payload): ?array
-```
-
-Decode a raw webhook body into an event array, or null when it is not valid JSON.
-
-Local parsing only — makes no HTTP request.
-
-Request (the delivery your endpoint receives): the raw POST body.
-
-Response (the decoded envelope, using the signer_created event):
-```php
-[
-    'id' => 42,
-    'event' => 'signer_created',
-    'message' => 'Signer created',
-    'subject' => ['id' => 'user-id', 'type' => 'User', 'name' => 'Example User'],
-    'origin' => ['ip' => '203.0.113.10', 'user-agent' => 'Example/1.0'],
-    'account_id' => 'account-id',
-    'created_at' => 1788264000,
-    'object' => [
-        'id' => 'signer-id',
-        'type' => 'Signer',
-        'full_name' => 'Example Signer',
-        'email' => 'person@example.com',
-        'whatsapp_phone_number' => null,
-        'government_id' => null,
-        'has_accepted_terms' => false,
-    ],
-    'payload' => ['signer_full_name' => 'Example Signer'],
-]
-```
-
-Note there is no `data` key — the entity lives under `object` and the event-specific
-detail under `payload`. Returns `null` rather than throwing when the body is not
-valid JSON, so a malformed delivery can be answered with a 400 instead of a 500:
-```php
-$raw = file_get_contents('php://input');
-$event = is_string($raw) ? $client->webhookEvents()->extractEvent($raw) : null;
-if ($event === null) {
-    http_response_code(400);
-    return;
+  "expires_at": "2026-09-30T21:00:00Z"
 }
 ```
 
-@param string $payload raw request body, exactly as received
-@return array<string, mixed>|null the decoded envelope, or null when the body is not
-    a JSON object or array
-
-### `getEventType()`
-
-```php
-public function getEventType(?array $event): ?string
+```json
+{
+  "method": "collect",
+  "signers": [{"id": "signer-id", "step": 1}],
+  "entries": [
+    {
+      "page_id": "page-id",
+      "fields": [
+        {
+          "signer_id": "signer-id",
+          "field_id": "field-id",
+          "display_settings": {
+            "left": 69,
+            "top": 282,
+            "width": 421,
+            "height": 45.86,
+            "fontFamily": "Arial",
+            "fontSize": 18,
+            "backgroundColor": "rgb(185, 218, 255)"
+          }
+        }
+      ]
+    }
+  ]
+}
 ```
 
-The event name, e.g. `signature_requested`.
-
-Reads the envelope's `event` key. Accepts the `null` that
-{@see self::extractEvent()} returns, so the two compose without a guard, and returns
-`null` for anything that is not a string — an unrecognised body can never be mistaken
-for a known event.
-
-Local parsing only — makes no HTTP request.
-
-Request: the decoded envelope from {@see self::extractEvent()}.
-
-Response: one of the `EVENT_*` values, e.g. `'document_ready'`.
-
-@param array<string, mixed>|null $event the decoded envelope
-@return string|null the event name, or null when absent or not a string
-@see \Assinafy\SDK\Resources\WebhookResource the `EVENT_*` constants
-
-### `getEventData()`
-
-```php
-public function getEventData(?array $event): array
-```
-
-The entity the event is about — the `object` key of the envelope.
-
-Local parsing only — makes no HTTP request.
-
-Request: the decoded envelope from {@see self::extractEvent()}.
-
-Response: the complete object as received. Its shape depends on `object.type`.
-Example for signer_created:
-```php
-[
-    'id' => 'signer-id',
-    'type' => 'Signer',
-    'full_name' => 'Example Signer',
-    'email' => 'person@example.com',
-    'whatsapp_phone_number' => null,
-    'government_id' => null,
-    'has_accepted_terms' => false,
-]
-```
-
-Returns `[]` rather than null when the key is missing, so the result is always safe to
-iterate. The snapshot reflects the moment the event fired; re-fetch the entity through the API
-before acting on state that may have changed since.
-
-@param array<string, mixed>|null $event the decoded envelope
-@return array<string, mixed> the `object` entity, or `[]` when absent
-
-### `getEventPayload()`
-
-```php
-public function getEventPayload(?array $event): array
-```
-
-The event-specific parameters — the `payload` key of the envelope.
-
-Distinct from {@see self::getEventData()}: `object` is the entity the event concerns,
-`payload` is the extra detail about what happened to it.
-
-Local parsing only — makes no HTTP request.
-
-Request: the decoded envelope from {@see self::extractEvent()}.
-
-Response — for `signer_signed_document`, `object` is the Document while `payload`
-names which signer signed:
-```
-['signer_full_name' => 'Example Signer']
-```
-
-Many events carry an empty `payload` — the entity alone is the news. Returns `[]`
-rather than null when the key is missing, so the result is always safe to iterate.
-
-@param array<string, mixed>|null $event the decoded envelope
-@return array<string, mixed> the `payload` detail, or `[]` when absent
-
-### `getAccountId()`
-
-```php
-public function getAccountId(?array $event): ?string
-```
-
-The account the event belongs to — useful when one endpoint serves several workspaces.
-
-Reads the envelope's top-level `account_id`. Route on this to pick the right API
-credential before re-fetching the entity. Local parsing only — makes no HTTP request.
-
-Request: the decoded envelope from {@see self::extractEvent()}.
-
-Response: the workspace ID, or `null` when absent or not a string.
-```php
-$accountId = $client->webhookEvents()->getAccountId($event);   // 'account-id'
-```
-
-@param array<string, mixed>|null $event the decoded envelope
-@return string|null the workspace ID, or null when absent
+Property-level examples also appear throughout the schemas. They illustrate values but do not
+override field types, required lists, enumerations, or the operational requirements stated above.

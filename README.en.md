@@ -13,7 +13,7 @@ Manage contract terms, amendments, renewals and termination in the admin or WP-C
 
 Install the release ZIP through **Plugins → Add New → Upload Plugin**, then activate it.
 A source checkout needs `composer install` to generate `vendor-prefixed`; the release ZIP includes runtime dependencies.
-The plugin uses WordPress HTTP with PHP SDK 2.9.2. PHP follows active/security support windows, without a separate LTS edition.
+The plugin uses WordPress HTTP with PHP SDK 3.0.0. PHP follows active/security support windows, without a separate LTS edition.
 
 ## Connect
 
@@ -67,12 +67,11 @@ Renewal preserves the original term to prevent duplicate advancement. Terminatio
 WooCommerce and Elementor integrations use the core service. Contact Form 7, WPForms and Gravity Forms ship as separate add-ons.
 Configure host permissions, field mappings and consent before enabling them. [Host setup](docs/integrations.en.md).
 
-The SDK also exposes envelopes, embedded signing sessions, branding, certified-copy delivery, notification policies and usage.
+The SDK also exposes envelopes, embedded signing sessions, scheduled sends, document observers, branding, certified-copy delivery, notification policies and usage.
 These are SDK APIs, not additional native WordPress screens. Account entitlements and OAuth scopes still apply.
 
 - [Every SDK method, input and return value](docs/sdk-reference.md)
 - [All published REST requests, responses and shared schemas](docs/api-payloads.md)
-- [Staging-specific REST payloads](docs/api-payloads.stage.md)
 - [Official API contract](https://api.assinafy.com.br/v1/docs)
 - [WP-CLI commands](docs/user-guide.en.md#6-wp-cli)
 - [Troubleshooting](docs/user-guide.en.md#10-troubleshooting)

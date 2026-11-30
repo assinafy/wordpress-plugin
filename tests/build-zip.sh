@@ -30,6 +30,14 @@ test ! -d "$FIXTURE/dist"
 sed 's/2.0.0/1.0.0/' "$FIXTURE/assinafy.php" > "$FIXTURE/fixed.php"
 mv "$FIXTURE/fixed.php" "$FIXTURE/assinafy.php"
 rm "$FIXTURE/result.log"
+mkdir -p "$FIXTURE/vendor-prefixed/assinafy/php-sdk/src/Resources"
+touch "$FIXTURE/vendor-prefixed/assinafy/php-sdk/src/Resources/AuthResource.php"
+if bash "$FIXTURE/bin/build-zip.sh" > "$FIXTURE/result.log" 2>&1; then
+	printf 'The build accepted an obsolete SDK AuthResource.\n' >&2
+	exit 1
+fi
+grep -q 'Obsolete SDK AuthResource found' "$FIXTURE/result.log"
+rm "$FIXTURE/vendor-prefixed/assinafy/php-sdk/src/Resources/AuthResource.php" "$FIXTURE/result.log"
 bash "$FIXTURE/bin/build-zip.sh"
 test -f "$FIXTURE/dist/assinafy-1.0.0.zip"
 test -f "$FIXTURE/dist/assinafy/vendor-prefixed/autoload.php"

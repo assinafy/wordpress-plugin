@@ -55,7 +55,7 @@ final class Route {
 	private const TOKEN_BYTES = 16;
 
 	/**
-	 * The documented document, signer and contract events the receiver understands.
+	 * The documented document, signer, delivery and contract events the receiver understands.
 	 *
 	 * Template events do not affect the plugin's document projection and are excluded.
 	 * Registration also filters against
@@ -70,6 +70,10 @@ final class Route {
 		'assignment_created',
 		'signature_requested',
 		'document_ready',
+		WebhookResource::EVENT_DOCUMENT_EXPIRING,
+		WebhookResource::EVENT_DOCUMENT_EXPIRED,
+		WebhookResource::EVENT_SIGNATURE_REMINDER_SENT,
+		WebhookResource::EVENT_SIGNATURE_REQUEST_DELIVERY_FAILED,
 		'signer_created',
 		'signer_email_verified',
 		'signer_whatsapp_verified',
@@ -105,6 +109,7 @@ final class Route {
 	public const DEFAULT_EVENTS = array(
 		'document_metadata_ready',
 		'document_ready',
+		WebhookResource::EVENT_DOCUMENT_EXPIRED,
 		'signer_identity_verified',
 		'signer_identity_verification_failed',
 		'signer_identity_review_required',

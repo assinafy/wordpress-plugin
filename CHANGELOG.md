@@ -7,6 +7,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-11-30
+
+### Added
+
+- Handle document expiry, signature reminder and signature delivery-failure webhook events.
+
+### Changed
+
+- Bundle PHP SDK 3.0.0 with current document, envelope, contract, embedded-signing, scheduling and delivery APIs.
+- Remove user sign-in, password, MFA and API-key management methods from the bundled SDK.
+- Refresh the complete SDK and REST request/response references.
+
 ## [1.6.1] - 2026-11-24
 
 ### Fixed
@@ -287,6 +299,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Webhook routes authenticate with a rotatable high-entropy token compared using
   `hash_equals()`, and deliveries are de-duplicated by delivery id.
 
+[1.7.0]: https://github.com/assinafy/wordpress-plugin/releases/tag/v1.7.0
 [1.1.3]: https://github.com/assinafy/wordpress-plugin/releases/tag/v1.1.3
 [1.1.2]: https://github.com/assinafy/wordpress-plugin/releases/tag/v1.1.2
 [1.1.1]: https://github.com/assinafy/wordpress-plugin/releases/tag/v1.1.1

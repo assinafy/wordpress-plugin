@@ -478,7 +478,7 @@ Termos existentes continuam legíveis se o plano deixar de incluir o recurso.
    assinatura e artefatos assinados permanecem intactos.
 
 A [CLI abaixo](#wp-assinafy-contract-listgetupdaterelatedrenewterminate) e o recurso `contracts()`
-do SDK 2.9.2 incluído expõem list, get, update, related, renew e terminate, inclusive metadados
+do SDK 3.0.0 incluído expõem list, get, update, related, renew e terminate, inclusive metadados
 avançados e referências externas. Enviar `external_references` substitui a lista inteira.
 Corpos completos, respostas e erros estão em [métodos do SDK](sdk-reference.md) e
 [payloads REST](api-payloads.md). Os termos ficam na Assinafy; a reconciliação horária do
@@ -877,7 +877,7 @@ sem endpoints diz isso.
 | `--email=<address>` | Endereço que a Assinafy alerta quando uma entrega falha. Usa por padrão o e-mail do administrador do site. |
 
 O `register` adiciona ou atualiza o endpoint próprio deste site — localizado entre os endpoints
-da conta por correspondência de prefixo da URL, criado quando ausente — inscrevendo-o nos vinte
+da conta por correspondência de prefixo da URL, criado quando ausente — inscrevendo-o nos 21
 eventos padrão listados abaixo, incluindo contratos e identidade (mesclados com os eventos
 suportados que o endpoint já tiver) com a assinatura das entregas ativada, e define
 `assinafy_webhook_enabled` para que a rota passe a aceitar entregas. Ele nunca toca no endpoint
@@ -988,7 +988,7 @@ com a aceitação de webhooks desligada responde 200 com `reason: disabled`:
 | `disabled` | `false` | Este site não está aceitando entregas. Nada foi lido nem gravado. |
 | `duplicate` | `false` | Este id de entrega já foi processado. |
 | `account_mismatch` | `false` | O envelope cita uma conta Assinafy diferente. |
-| `unknown_event` | `false` | O evento não é um dos 28 eventos suportados. |
+| `unknown_event` | `false` | O evento não é um dos 32 eventos suportados. |
 | `not_a_document` | `false` | `object` é um Signer, User ou Account — não há o que reler. |
 | `unknown_document` | `false` | Este site não tem registro desse documento. |
 | `sync_failed` | `false` | A releitura falhou. A reconciliação pode tentar de novo nos registros espelhados abertos. |
@@ -1026,11 +1026,13 @@ ou definir `is_active: true` também remove a pausa.
   anterior aos metadados, `assignment_created` pode chegar primeiro. Reler torna o handler
   independente de ordem de graça.
 
-### Os 28 tipos de evento
+### Os 32 tipos de evento
 
 ```
 document_uploaded          document_metadata_ready    document_prepared
 assignment_created         signature_requested        document_ready
+document_expiring          document_expired
+signature_reminder_sent    signature_request_delivery_failed
 signer_created             signer_email_verified      signer_whatsapp_verified
 signer_data_confirmed      signer_signed_document     signer_viewed_document
 signer_rejected_document   user_rejected_document     document_processing_failed
@@ -1043,11 +1045,11 @@ document_contract_renewed         document_contract_terminated
 document_contract_amended         document_contract_amendment_updated
 ```
 
-A lista de permitidos do plugin contém esses 28 eventos. As constantes de eventos de template
+A lista de permitidos do plugin contém esses 32 eventos. As constantes de eventos de template
 do SDK, incluindo `template_created`, `template_processed` e `template_processing_failed`, não
 estão nessa lista e são filtradas das requisições de registro.
 
-O plugin se inscreve em vinte por padrão: `document_metadata_ready`, `document_ready`,
+O plugin se inscreve em 21 por padrão: `document_metadata_ready`, `document_ready`, `document_expired`,
 `signer_signed_document`, `signer_viewed_document`, `signer_rejected_document`,
 `user_rejected_document` e `document_processing_failed`. A reconciliação pode recuperar o estado
 mais recente do documento, mas não um histórico completo de eventos intermediários.
@@ -1116,8 +1118,8 @@ armazenada na conta Assinafy.
 
 | Membro | Retorna |
 |---|---|
-| `Route::EVENTS` | Os 28 eventos de documentos, signatários e contratos entendidos pelo receptor. |
-| `Route::DEFAULT_EVENTS` | Os vinte eventos padrão; o registro envia o subconjunto disponível no ambiente selecionado. |
+| `Route::EVENTS` | Os 32 eventos de documentos, signatários, entrega e contratos entendidos pelo receptor. |
+| `Route::DEFAULT_EVENTS` | Os 21 eventos padrão; o registro envia o subconjunto disponível no ambiente selecionado. |
 | `Route::token()` | O token do endpoint armazenado, `''` antes de existir um. |
 | `Route::url()` | O endpoint completo deste site, `''` quando não há token. |
 | `Route::rotate_token()` | Um novo token, já armazenado. |
@@ -1219,7 +1221,7 @@ validação local, configuração e helpers de transporte.
 Os exemplos HTTP mostram `X-Api-Key` para conexões legadas e Sandbox. Produção com OAuth usa
 `Authorization: Bearer {ACCESS_TOKEN}` nos mesmos endpoints.
 
-### `contracts()` — SDK 2.9.2
+### `contracts()` — SDK 3.0.0
 
 Use o cliente conectado de `Assinafy\WP\ClientFactory` para obter `$client->contracts()`.
 A página CLM nativa e a CLI usam esse mesmo recurso, direcionado à conta configurada.
@@ -1234,7 +1236,7 @@ A página CLM nativa e a CLI usam esse mesmo recurso, direcionado à conta confi
 | `terminate(string $documentId, array $data = [])` | Contrato encerrado; `reason` opcional. |
 
 Os seis métodos retornam arrays. Inclua o último `updated_at` nas escritas para detectar conflitos.
-A [referência completa](sdk-reference.md#resourcescontractresource) documenta payloads de
+A [referência completa](sdk-reference.md#contracts-contractresource) documenta payloads de
 requisição/resposta, campos avançados, paginação e exceções; o
 [fluxo CLM](#gestão-de-contratos-clm) cobre as telas nativas.
 
@@ -1471,7 +1473,7 @@ A resposta da inscrição não traz segredo de assinatura.
 
 O SDK envia os quatro campos do corpo HTTP. URL e e-mail são argumentos obrigatórios; o SDK fornece
 padrões para os eventos e para o estado ativo. Sua lista padrão de eventos contém quatro eventos,
-enquanto o plugin seleciona entre os vinte de `Route::DEFAULT_EVENTS` ao registrar seu próprio endpoint.
+enquanto o plugin seleciona entre os 21 de `Route::DEFAULT_EVENTS` ao registrar seu próprio endpoint.
 
 ```http
 PUT /v1/accounts/{ACCOUNT_ID}/webhooks/subscriptions

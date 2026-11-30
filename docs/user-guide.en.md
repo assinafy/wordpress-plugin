@@ -464,7 +464,7 @@ Existing terms remain readable if the plan stops including that feature.
    signed artifacts remain intact.
 
 The [CLI below](#wp-assinafy-contract-listgetupdaterelatedrenewterminate) and the bundled SDK
-2.9.2 `contracts()` resource expose list, get, update, related, renew and terminate, including
+3.0.0 `contracts()` resource expose list, get, update, related, renew and terminate, including
 advanced metadata and external references. Sending `external_references` replaces its entire
 list. Full bodies, response shapes and errors are in [SDK methods](sdk-reference.md) and
 [REST payloads](api-payloads.md). Contract terms are maintained in Assinafy; the hourly
@@ -857,7 +857,7 @@ no endpoints says so.
 | `--email=<address>` | Address Assinafy alerts when a delivery fails. Defaults to the site admin email. |
 
 `register` adds or updates this site's own endpoint — located among the account's endpoints by
-URL prefix match, created when absent — subscribing it to the twenty default events listed
+URL prefix match, created when absent — subscribing it to the 21 default events listed
 below, including contract and identity events (merged with supported events already on the
 endpoint) with delivery signing enabled, and sets `assinafy_webhook_enabled` so the route starts
 accepting deliveries. It never touches another integration's endpoint; when the plan's endpoint
@@ -966,7 +966,7 @@ with webhook acceptance switched off answers 200 with `reason: disabled`:
 | `disabled` | `false` | This site is not accepting deliveries. Nothing was read or written. |
 | `duplicate` | `false` | This delivery id was already processed. |
 | `account_mismatch` | `false` | The envelope names a different Assinafy account. |
-| `unknown_event` | `false` | The event is not one of the 28 supported events. |
+| `unknown_event` | `false` | The event is not one of the 32 supported events. |
 | `not_a_document` | `false` | `object` is a Signer, User or Account — nothing to re-fetch. |
 | `unknown_document` | `false` | This site has no record of that document. |
 | `sync_failed` | `false` | The re-fetch failed. Reconciliation can retry open mirrored records. |
@@ -1003,11 +1003,13 @@ missed events oldest first. Changing the URL or setting `is_active: true` also l
   under the virtual pre-metadata flow `assignment_created` can arrive first. Re-fetching makes
   the handler order-independent for free.
 
-### The 28 event types
+### The 32 event types
 
 ```
 document_uploaded          document_metadata_ready    document_prepared
 assignment_created         signature_requested        document_ready
+document_expiring          document_expired
+signature_reminder_sent    signature_request_delivery_failed
 signer_created             signer_email_verified      signer_whatsapp_verified
 signer_data_confirmed      signer_signed_document     signer_viewed_document
 signer_rejected_document   user_rejected_document     document_processing_failed
@@ -1020,11 +1022,11 @@ document_contract_renewed         document_contract_terminated
 document_contract_amended         document_contract_amendment_updated
 ```
 
-The plugin allow-list contains these 28 events. SDK template-event constants, including
+The plugin allow-list contains these 32 events. SDK template-event constants, including
 `template_created`, `template_processed` and `template_processing_failed`, are not included
 in that allow-list and are filtered out of registration requests.
 
-The plugin subscribes to twenty by default: `document_metadata_ready`, `document_ready`,
+The plugin subscribes to 21 by default: `document_metadata_ready`, `document_ready`, `document_expired`,
 `signer_signed_document`, `signer_viewed_document`, `signer_rejected_document`,
 `user_rejected_document`, `document_processing_failed`, the five `signer_identity_*` events
 and the eight `document_contract_*` events.
@@ -1090,8 +1092,8 @@ currently stored on the Assinafy account.
 
 | Member | Returns |
 |---|---|
-| `Route::EVENTS` | The 28 document, signer and contract events understood by the receiver. |
-| `Route::DEFAULT_EVENTS` | The twenty default events; registration sends the subset available on the selected environment. |
+| `Route::EVENTS` | The 32 document, signer, delivery and contract events understood by the receiver. |
+| `Route::DEFAULT_EVENTS` | The 21 default events; registration sends the subset available on the selected environment. |
 | `Route::token()` | The stored endpoint token, `''` before one exists. |
 | `Route::url()` | This site's full endpoint, `''` when there is no token. |
 | `Route::rotate_token()` | A new token, already stored. |
@@ -1187,7 +1189,7 @@ local validation, configuration and transport helpers.
 The HTTP examples show `X-Api-Key` for legacy and Sandbox connections. Production OAuth uses
 `Authorization: Bearer {ACCESS_TOKEN}` on the same endpoints.
 
-### `contracts()` — SDK 2.9.2
+### `contracts()` — SDK 3.0.0
 
 Use the existing connected `Assinafy\WP\ClientFactory` client to obtain `$client->contracts()`.
 The native CLM page and CLI use this same resource; it targets the configured workspace.
@@ -1202,7 +1204,7 @@ The native CLM page and CLI use this same resource; it targets the configured wo
 | `terminate(string $documentId, array $data = [])` | Terminated contract; optional `reason`. |
 
 All six methods return arrays. Include the last `updated_at` in writes to detect conflicts.
-The [complete method reference](sdk-reference.md#resourcescontractresource) documents
+The [complete method reference](sdk-reference.md#contracts-contractresource) documents
 request/response payloads, advanced fields, pagination and exceptions; the
 [CLM flow](#contract-lifecycle-management-clm) covers the native screens.
 
@@ -1435,7 +1437,7 @@ The subscription response carries no signing secret.
 
 The SDK sends all four HTTP body fields. URL and email are required arguments; the SDK
 provides defaults for events and active state. Its default event list contains four events,
-while the plugin selects from the twenty in `Route::DEFAULT_EVENTS` when registering its own endpoint.
+while the plugin selects from the 21 in `Route::DEFAULT_EVENTS` when registering its own endpoint.
 
 ```http
 PUT /v1/accounts/{ACCOUNT_ID}/webhooks/subscriptions
