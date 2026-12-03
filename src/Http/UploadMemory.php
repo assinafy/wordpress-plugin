@@ -29,7 +29,7 @@ final class UploadMemory {
 		}
 
 		throw new NetworkException(
-			__( 'This PDF cannot be uploaded safely within the current PHP memory limit. Increase the site memory limit or use a smaller PDF.', 'assinafy' ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Consumers escape this plain-text exception at display boundaries.
+			__( 'This PDF cannot be uploaded safely within the current PHP memory limit. Increase the site memory limit or use a smaller PDF.', 'assinafy' ), // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Consumers escape this plain-text exception at display boundaries.
 			0,
 			null,
 			array( 'request_sent' => false )
