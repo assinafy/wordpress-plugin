@@ -213,6 +213,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm run start
+      - run: npx wp-env run cli wp plugin activate assinafy
       - run: npm run test:e2e
       - if: always()
         run: npm run stop
