@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Assinafy\WP\Tests\Unit;
 
 use Assinafy\SDK\Exceptions\ApiException;
+use Assinafy\SDK\Exceptions\NetworkException;
 use Assinafy\WP\Http\RateLimit;
 use Assinafy\WP\Http\WpHttpClient;
 use Assinafy\WP\Tests\Unit\Support\FakeHttp;
@@ -110,12 +111,18 @@ final class WpHttpClientBodyTest extends TransportTestCase {
 	/**
 	 * A path that exists and holds a small PDF-shaped file.
 	 */
-	private function fixture_pdf(): string {
+	private function fixture_pdf( int $size = 0 ): string {
 		$path = (string) tempnam( sys_get_temp_dir(), 'assinafy' );
 		$pdf  = $path . '.pdf';
 
 		rename( $path, $pdf );
 		file_put_contents( $pdf, "%PDF-1.7\n\x00\x01binary body\n%%EOF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		if ( $size > 0 ) {
+			$handle = fopen( $pdf, 'c+b' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+			$this->assertIsResource( $handle );
+			$this->assertTrue( ftruncate( $handle, $size ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_ftruncate
+			fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+		}
 
 		return $pdf;
 	}
@@ -223,6 +230,48 @@ final class WpHttpClientBodyTest extends TransportTestCase {
 		$this->expectExceptionMessage( "File not found: {$missing}" );
 
 		$this->client()->uploadFile( 'accounts/0e3a1c4b9f2d47a8b6c05e19/documents', $missing );
+	}
+
+	/**
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_upload_refuses_before_a_maximum_size_pdf_exhausts_a_64m_request(): void {
+		ini_set( 'memory_limit', '64M' ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- Isolated regression verifies bounded failure under the stated limit.
+		$this->assertSame( 64 * 1024 * 1024, wp_convert_hr_to_bytes( (string) ini_get( 'memory_limit' ) ) );
+
+		$pdf = $this->fixture_pdf( 25 * 1024 * 1024 );
+
+		try {
+			$this->client()->uploadFile( 'accounts/0e3a1c4b9f2d47a8b6c05e19/documents', $pdf );
+			$this->fail( 'Expected the upload to be refused before allocation.' );
+		} catch ( NetworkException $e ) {
+			$this->assertStringContainsString( 'PHP memory limit', $e->getMessage() );
+			$this->assertFalse( $e->getContext()['request_sent'] );
+		} finally {
+			unlink( $pdf );
+		}
+
+		$this->assertSame( array(), FakeHttp::$requests );
+	}
+
+	/**
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_upload_allows_a_maximum_size_pdf_when_the_request_has_enough_memory(): void {
+		ini_set( 'memory_limit', '128M' ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- Isolated regression verifies the adequate-memory control.
+		$this->assertSame( 128 * 1024 * 1024, wp_convert_hr_to_bytes( (string) ini_get( 'memory_limit' ) ) );
+
+		$pdf = $this->fixture_pdf( 25 * 1024 * 1024 );
+		$this->queue_ok();
+
+		try {
+			$this->client()->uploadFile( 'accounts/0e3a1c4b9f2d47a8b6c05e19/documents', $pdf );
+			$this->assertGreaterThan( 25 * 1024 * 1024, strlen( FakeHttp::last()['args']['body'] ) );
+		} finally {
+			unlink( $pdf );
+		}
 	}
 
 	/**

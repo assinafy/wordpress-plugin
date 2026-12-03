@@ -2,21 +2,22 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Assinafy 1.7.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/assinafy\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T22:02:50+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-03T12:43:55+00:00\n"
+"Project-Id-Version: Assinafy 1.7.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/assinafy\n"
 "X-Domain: assinafy\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
 #. Author of the plugin
-#: assinafy.php
+#: assinafy.php:3
+#: assinafy.php:11
 #: src/Integrations/ElementorAction.php:59
 #: src/Settings.php:271
 #: src/Settings.php:272
@@ -26,12 +27,13 @@ msgstr ""
 
 #. Plugin URI of the plugin
 #. Author URI of the plugin
-#: assinafy.php
+#: assinafy.php:4
+#: assinafy.php:12
 msgid "https://www.assinafy.com.br/"
 msgstr ""
 
 #. Description of the plugin
-#: assinafy.php
+#: assinafy.php:5
 msgid "Send WordPress documents for electronic signature with Assinafy and track them to completion."
 msgstr ""
 
@@ -45,43 +47,55 @@ msgstr ""
 msgid "Assinafy could not load its dependencies. Reinstall the plugin from a complete package."
 msgstr ""
 
-#: src/Admin/ContractActions.php:37
+#: src/Admin/ContractActions.php:39
 #: src/Admin/ContractScreen.php:65
 msgid "You are not allowed to manage contracts."
 msgstr ""
 
-#: src/Admin/ContractActions.php:45
+#: src/Admin/ContractActions.php:47
 #: src/Admin/ContractScreen.php:70
 #: src/Admin/DocumentActions.php:283
 #: src/Admin/SettingsAjax.php:71
 msgid "Connect the plugin to Assinafy first."
 msgstr ""
 
-#: src/Admin/ContractActions.php:48
+#: src/Admin/ContractActions.php:50
 msgid "The connected workspace changed. Reload the contract before saving."
 msgstr ""
 
-#: src/Admin/ContractActions.php:57
+#: src/Admin/ContractActions.php:62
 msgid "Contract saved."
 msgstr ""
 
-#: src/Admin/ContractActions.php:69
+#: src/Admin/ContractActions.php:74
 msgid "Invalid contract fields."
 msgstr ""
 
-#: src/Admin/ContractActions.php:77
+#: src/Admin/ContractActions.php:82
 msgid "Choose a valid contract action."
 msgstr ""
 
-#: src/Admin/ContractActions.php:80
+#: src/Admin/ContractActions.php:85
 msgid "The termination reason must contain at most 500 characters."
 msgstr ""
 
-#: src/Admin/ContractActions.php:98
+#: src/Admin/ContractActions.php:90
+msgid "Reload the contract to read its current revision before saving."
+msgstr ""
+
+#: src/Admin/ContractActions.php:94
+msgid "Reload the document before creating contract terms or a relationship."
+msgstr ""
+
+#: src/Admin/ContractActions.php:110
+msgid "Contract terms now exist for this document. Reload them before saving."
+msgstr ""
+
+#: src/Admin/ContractActions.php:122
 msgid "Choose a valid contract relationship."
 msgstr ""
 
-#: src/Admin/ContractActions.php:117
+#: src/Admin/ContractActions.php:141
 msgid "Reload the contract to read its current term before renewing."
 msgstr ""
 
@@ -859,24 +873,24 @@ msgstr ""
 msgid "Set unique WordPress security keys and salts, or ASSINAFY_ENCRYPTION_KEY, in wp-config.php before storing Assinafy credentials."
 msgstr ""
 
-#: src/Documents/CostEstimate.php:95
+#: src/Documents/CostEstimate.php:94
 #: src/Documents/StatusSync.php:179
 msgid "Assinafy is not configured."
 msgstr ""
 
-#: src/Documents/CostEstimate.php:171
+#: src/Documents/CostEstimate.php:163
 msgid "The Assinafy account has a payment outstanding. Settle it to send documents again."
 msgstr ""
 
-#: src/Documents/CostEstimate.php:172
+#: src/Documents/CostEstimate.php:164
 msgid "The Assinafy account has no document allowance left on its plan."
 msgstr ""
 
-#: src/Documents/CostEstimate.php:173
+#: src/Documents/CostEstimate.php:165
 msgid "The Assinafy account does not have enough credits for the selected notification method."
 msgstr ""
 
-#: src/Documents/CostEstimate.php:176
+#: src/Documents/CostEstimate.php:168
 msgid "The Assinafy account cannot cover this signature request."
 msgstr ""
 
@@ -1006,6 +1020,14 @@ msgstr ""
 msgid "Not found"
 msgstr ""
 
+#: src/Documents/IdentitySigner.php:28
+msgid "Assinafy returned a different signer. Reload the signer before sending."
+msgstr ""
+
+#: src/Documents/IdentitySigner.php:32
+msgid "Digital certificate signers need a CPF or CNPJ, and biometric signers need a CPF configured in Assinafy."
+msgstr ""
+
 #: src/Documents/ProjectionLock.php:33
 #: src/Documents/ProjectionLock.php:108
 msgid "The local document projection could not be saved."
@@ -1039,31 +1061,31 @@ msgstr ""
 msgid "Assinafy returned no valid signer id."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:224
+#: src/Documents/SendAttempt.php:225
 msgid "Signers must resolve to unique Assinafy contacts."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:241
+#: src/Documents/SendAttempt.php:242
 msgid "The previous upload outcome is unknown. Check the Assinafy account before starting a new send with a new idempotency key."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:263
+#: src/Documents/SendAttempt.php:264
 msgid "This record already mirrors a document. Start a new send without post_id to keep its signature history."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:277
+#: src/Documents/SendAttempt.php:278
 msgid "The local document record could not be created. Nothing was uploaded."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:283
+#: src/Documents/SendAttempt.php:284
 msgid "The integration source could not be saved. Nothing was uploaded."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:289
+#: src/Documents/SendAttempt.php:290
 msgid "The send reservation could not be saved. Nothing was uploaded."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:303
+#: src/Documents/SendAttempt.php:304
 msgid "Upload returned no valid document id. Check the Assinafy account before retrying."
 msgstr ""
 
@@ -1152,9 +1174,13 @@ msgid "Assinafy returned an invalid or mismatched document."
 msgstr ""
 
 #. translators: %s: Assinafy API host, such as api.assinafy.com.br.
-#: src/Http/RequestFactory.php:142
+#: src/Http/RequestFactory.php:144
 #, php-format
 msgid "Without the PHP cURL extension, WordPress cannot send Assinafy requests securely through the HTTP proxy configured for this site. Enable cURL, or add %s to WP_PROXY_BYPASS_HOSTS."
+msgstr ""
+
+#: src/Http/UploadMemory.php:32
+msgid "This PDF cannot be uploaded safely within the current PHP memory limit. Increase the site memory limit or use a smaller PDF."
 msgstr ""
 
 #: src/Integrations/Elementor.php:65

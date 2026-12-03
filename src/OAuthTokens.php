@@ -164,10 +164,15 @@ final class OAuthTokens {
 		$config     = Configuration::forPublic();
 		$client     = new AssinafyClient( $config, new WpHttpClient( $config ) );
 		$accounts   = $client->accounts()->list( $access );
-		$account_id = $accounts['data'][0]['id'] ?? null;
-		if ( ! is_string( $account_id ) || '' === $account_id ) {
-			throw new \RuntimeException( 'Assinafy did not return an authorized workspace' );
+		$authorized = $accounts['data'] ?? null;
+		if ( ! is_array( $authorized ) || 1 !== count( $authorized ) || ! is_array( $authorized[0] ?? null ) ) {
+			throw new \RuntimeException( 'Assinafy did not return exactly one authorized workspace' );
 		}
+		$account_id = $authorized[0]['id'] ?? null;
+		if ( ! is_string( $account_id ) || '' === trim( $account_id ) ) {
+			throw new \RuntimeException( 'Assinafy returned an invalid authorized workspace' );
+		}
+		$account_id = trim( $account_id );
 
 		$this->credentials->set_oauth_connection(
 			array(

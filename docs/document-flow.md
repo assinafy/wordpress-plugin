@@ -27,6 +27,11 @@ arquivo existe → a extensão é `.pdf` → ele é legível → o `fopen` funci
 tamanho ≤ 25 MB → os primeiros 1024 bytes batem com `/%PDF-\d\.\d/` → os últimos 1024 bytes contêm
 `%%EOF`.
 
+Antes de carregar o PDF, o transporte do WordPress também compara o limite efetivo de memória do
+PHP com o tamanho do arquivo, o uso atual da requisição e a margem necessária para montar o corpo
+multipart. Se o corpo não puder ser montado com segurança, o envio retorna um erro recuperável em
+vez de esgotar a memória da requisição.
+
 A validação local reduz a chance de consumir a franquia de upload com conteúdo malformado. Ela
 verifica o nome do arquivo e as assinaturas de cabeçalho/rodapé do PDF; o serviço remoto ainda toma
 a própria decisão e pode rejeitar um arquivo localmente válido. Uma falha de API sem ID de
@@ -201,8 +206,8 @@ cada um mapeia para uma mensagem específica ao administrador.
 Um método restrito pelo plano pode retornar 403 antes de uma atribuição consumir a franquia.
 A estimativa usa este documento recém-enviado, sem atribuição, nunca um documento antigo já atribuído.
 Saldo insuficiente ou recusa do plano preserva o upload e seu recibo local para recuperação.
-Se a própria estimativa estiver indisponível, `assinafy_estimate_unavailable` não bloqueia o envio;
-o endpoint de atribuição continua validando preço, saldo e permissões do plano.
+Se a própria estimativa estiver indisponível, `assinafy_estimate_unavailable` interrompe antes da
+atribuição. O upload e seu recibo local continuam disponíveis para retomar o mesmo envio.
 
 ### Passo 4 — Criar o assignment
 

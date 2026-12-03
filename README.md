@@ -13,7 +13,7 @@ Gerencie termos contratuais, aditivos, renovações e encerramento pelo admin ou
 
 Instale o ZIP da versão em **Plugins → Adicionar novo → Enviar plugin** e ative-o.
 Um checkout do código-fonte precisa de `composer install` para gerar `vendor-prefixed`; o ZIP já inclui as dependências de execução.
-O plugin usa o HTTP nativo do WordPress com o PHP SDK 3.0.0. PHP tem períodos de suporte ativo e de segurança, sem uma edição LTS separada.
+O plugin usa o HTTP nativo do WordPress com o PHP SDK 3.0.1. PHP tem períodos de suporte ativo e de segurança, sem uma edição LTS separada.
 
 ## Conectar
 
@@ -31,7 +31,7 @@ Mantenha credenciais no servidor. Campos de segredo em branco preservam o valor 
 1. Escolha um PDF legível em **Assinafy → Enviar para assinatura**, informe nomes/e-mails e, opcionalmente, mensagem e prazo. Hooks, CLI e adaptadores habilitados usam o mesmo serviço.
 2. Valide PDF, contatos, combinação de verificação/notificação, ordem contínua das etapas e prazo antes das requisições.
 3. Reserve um recibo local da solicitação. Localize os signatários existentes ou crie os contatos ausentes, envie o PDF e persista seu ID remoto.
-4. Estime o custo da atribuição. Saldo insuficiente preserva o upload e retorna um registro recuperável; tente novamente após abastecer o workspace.
+4. Estime o custo da atribuição. Falha na estimativa ou saldo insuficiente preserva o upload e retorna um registro recuperável; tente novamente quando a estimativa estiver disponível ou após abastecer o workspace.
 5. Crie a atribuição virtual com métodos de verificação, canais de notificação e etapas explícitos. A API envia os convites.
 6. Os signatários concluem o fluxo hospedado da Assinafy. E-mail/WhatsApp usam códigos; certificados ficam com seus titulares; biometria coleta consentimento, fotos do documento e prova de vida na Assinafy.
 7. Webhooks autenticados e reconciliação horária consultam o estado oficial. A revisão de identidade pode adiar a certificação mesmo depois da assinatura.
@@ -79,7 +79,7 @@ Esses recursos são APIs do SDK, não telas nativas adicionais do WordPress. Per
 
 ## Desenvolvimento
 
-Use PHP 8.2–8.5 e uma versão Node.js LTS com suporte, no mínimo 22.13.0.
+Use PHP 8.2–8.5 e uma versão Node.js LTS com suporte, no mínimo 24.18.0.
 
 ```sh
 composer install

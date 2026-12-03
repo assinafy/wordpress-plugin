@@ -40,7 +40,7 @@ final class ContractCliTest extends AssinafyTestCase {
 	public function test_document_operations_use_the_native_transport(): void {
 		$operations = array(
 			'get'       => array( 'GET', '', null ),
-			'update'    => array( 'PUT', '', '{"counterparty_name":"Example Company","metadata":{},"external_references":[]}' ),
+			'update'    => array( 'PUT', '', '{"counterparty_name":"Example Company","metadata":{},"external_references":[],"updated_at":"2026-10-28T12:00:00Z"}' ),
 			'related'   => array( 'GET', '/related', null ),
 			'renew'     => array( 'POST', '/renew', '{"term":1,"updated_at":"2026-10-28T12:00:00Z"}' ),
 			'terminate' => array( 'POST', '/terminate', '{"reason":"Completed","updated_at":"2026-10-28T12:00:00Z"}' ),
@@ -74,6 +74,64 @@ final class ContractCliTest extends AssinafyTestCase {
 		}
 		$this->assertCount( 5, $this->requests );
 		$this->assertCount( 1, WP_CLI::messages( 'confirm' ) );
+	}
+
+	/** A revisionless update creates terms only while an authoritative read returns 404. */
+	public function test_revisionless_update_requires_a_missing_contract(): void {
+		$this->fake_response_sequence(
+			'/contract',
+			array(
+				array(
+					404,
+					array(
+						'status'  => 404,
+						'message' => 'Not found.',
+						'data'    => null,
+					),
+				),
+				array(
+					200,
+					array(
+						'status' => 200,
+						'data'   => array( 'document_id' => self::DOCUMENT_ID ),
+					),
+				),
+			)
+		);
+
+		$this->command->contract(
+			array( 'update', self::DOCUMENT_ID ),
+			array( 'data' => '{"counterparty_name":"Example Company"}' )
+		);
+
+		$this->assertCount( 2, $this->requests );
+		$this->assertSame( 'GET', $this->requests[0]['args']['method'] );
+		$this->assertSame( 'PUT', $this->requests[1]['args']['method'] );
+	}
+
+	/** Revisionless CLI updates cannot overwrite terms that already exist. */
+	public function test_revisionless_update_refuses_an_existing_contract(): void {
+		$this->fake_response(
+			'/contract',
+			200,
+			array(
+				'status' => 200,
+				'data'   => array( 'document_id' => self::DOCUMENT_ID ),
+			)
+		);
+
+		try {
+			$this->command->contract(
+				array( 'update', self::DOCUMENT_ID ),
+				array( 'data' => '{"counterparty_name":"Example Company"}' )
+			);
+			$this->fail( 'A revisionless update overwrote existing terms.' );
+		} catch ( ExitException $error ) {
+			$this->assertStringContainsString( 'updated_at', $error->getMessage() );
+		}
+
+		$this->assertCount( 1, $this->requests );
+		$this->assertSame( 'GET', $this->requests[0]['args']['method'] );
 	}
 
 	/** List output retains pagination headers, with encoded scalar filters. */
@@ -133,28 +191,36 @@ final class ContractCliTest extends AssinafyTestCase {
 	/** @return array<string, array{array<int, string>, array<string, mixed>}> */
 	public static function invalid_inputs(): array {
 		return array(
-			'unknown action'      => array( array( 'delete', self::DOCUMENT_ID ), array() ),
-			'missing id'          => array( array( 'get' ), array() ),
-			'extra id for list'   => array( array( 'list', self::DOCUMENT_ID ), array() ),
-			'empty update'        => array( array( 'update', self::DOCUMENT_ID ), array( 'data' => '{}' ) ),
-			'list update'         => array( array( 'update', self::DOCUMENT_ID ), array( 'data' => '[{"value":1}]' ) ),
-			'scalar update'       => array( array( 'update', self::DOCUMENT_ID ), array( 'data' => '"value"' ) ),
-			'bad JSON'            => array( array( 'update', self::DOCUMENT_ID ), array( 'data' => '{' ) ),
-			'numeric field'       => array( array( 'update', self::DOCUMENT_ID ), array( 'data' => '{"0":1}' ) ),
-			'empty renewal'       => array( array( 'renew', self::DOCUMENT_ID ), array() ),
-			'null renewal guards' => array( array( 'renew', self::DOCUMENT_ID ), array( 'data' => '{"term":null,"end_date":null}' ) ),
-			'array filter'        => array( array( 'list' ), array( 'filters' => '{"status":["active"]}' ) ),
-			'null filter'         => array( array( 'list' ), array( 'filters' => '{"status":null}' ) ),
-			'invalid page'        => array( array( 'list' ), array( 'page' => '2x' ) ),
-			'zero page'           => array( array( 'list' ), array( 'page' => '0' ) ),
-			'oversized page'      => array( array( 'list' ), array( 'per-page' => '101' ) ),
+			'unknown action'               => array( array( 'delete', self::DOCUMENT_ID ), array() ),
+			'missing id'                   => array( array( 'get' ), array() ),
+			'extra id for list'            => array( array( 'list', self::DOCUMENT_ID ), array() ),
+			'empty update'                 => array( array( 'update', self::DOCUMENT_ID ), array( 'data' => '{}' ) ),
+			'list update'                  => array( array( 'update', self::DOCUMENT_ID ), array( 'data' => '[{"value":1}]' ) ),
+			'scalar update'                => array( array( 'update', self::DOCUMENT_ID ), array( 'data' => '"value"' ) ),
+			'bad JSON'                     => array( array( 'update', self::DOCUMENT_ID ), array( 'data' => '{' ) ),
+			'numeric field'                => array( array( 'update', self::DOCUMENT_ID ), array( 'data' => '{"0":1}' ) ),
+			'empty renewal'                => array( array( 'renew', self::DOCUMENT_ID ), array() ),
+			'null renewal guards'          => array( array( 'renew', self::DOCUMENT_ID ), array( 'data' => '{"term":null,"end_date":null}' ) ),
+			'missing renewal revision'     => array( array( 'renew', self::DOCUMENT_ID ), array( 'data' => '{"term":1}' ) ),
+			'missing termination revision' => array(
+				array( 'terminate', self::DOCUMENT_ID ),
+				array(
+					'data' => '{"reason":"Completed"}',
+					'yes'  => true,
+				),
+			),
+			'array filter'                 => array( array( 'list' ), array( 'filters' => '{"status":["active"]}' ) ),
+			'null filter'                  => array( array( 'list' ), array( 'filters' => '{"status":null}' ) ),
+			'invalid page'                 => array( array( 'list' ), array( 'page' => '2x' ) ),
+			'zero page'                    => array( array( 'list' ), array( 'page' => '0' ) ),
+			'oversized page'               => array( array( 'list' ), array( 'per-page' => '101' ) ),
 		);
 	}
 
 	/** A declined termination spends no network request and changes no contract. */
 	public function test_termination_requires_confirmation(): void {
 		try {
-			$this->command->contract( array( 'terminate', self::DOCUMENT_ID ), array() );
+			$this->command->contract( array( 'terminate', self::DOCUMENT_ID ), array( 'data' => '{"updated_at":"2026-10-28T12:00:00Z"}' ) );
 			$this->fail( 'Termination continued without confirmation.' );
 		} catch ( ExitException $e ) {
 			$this->assertStringContainsString( 'Terminate this contract', $e->getMessage() );

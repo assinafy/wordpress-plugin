@@ -464,7 +464,7 @@ Existing terms remain readable if the plan stops including that feature.
    signed artifacts remain intact.
 
 The [CLI below](#wp-assinafy-contract-listgetupdaterelatedrenewterminate) and the bundled SDK
-3.0.0 `contracts()` resource expose list, get, update, related, renew and terminate, including
+3.0.1 `contracts()` resource exposes list, get, update, related, renew and terminate, including
 advanced metadata and external references. Sending `external_references` replaces its entire
 list. Full bodies, response shapes and errors are in [SDK methods](sdk-reference.md) and
 [REST payloads](api-payloads.md). Contract terms are maintained in Assinafy; the hourly
@@ -878,7 +878,7 @@ unwrapped contract or amendment. Read scopes and plan requirements match the nat
 
 | Option | Notes |
 |---|---|
-| `--data=<json>` | JSON object for `update`, `renew` or `terminate`. `update` needs at least one field. Include the last `updated_at` to reject concurrent changes with `409`. |
+| `--data=<json>` | JSON object for `update`, `renew` or `terminate`. `update` needs at least one field. Existing terms, links, renewals and terminations require the last `updated_at`; only new terms or a first link may omit it after an authoritative 404. |
 | `--filters=<json>` | JSON object of scalar list filters: `status`, `counterparty`, `search`, `end_date_from`, `end_date_to`, `ending_within_days`, `external_system`, `external_id`, `sort`, `expand`. |
 | `--page=<number>` | Positive list page; default 1. |
 | `--per-page=<number>` | List page size 1–100; default 25. |
@@ -1189,7 +1189,7 @@ local validation, configuration and transport helpers.
 The HTTP examples show `X-Api-Key` for legacy and Sandbox connections. Production OAuth uses
 `Authorization: Bearer {ACCESS_TOKEN}` on the same endpoints.
 
-### `contracts()` — SDK 3.0.0
+### `contracts()` — SDK 3.0.1
 
 Use the existing connected `Assinafy\WP\ClientFactory` client to obtain `$client->contracts()`.
 The native CLM page and CLI use this same resource; it targets the configured workspace.

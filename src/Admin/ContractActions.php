@@ -13,6 +13,8 @@ defined( 'ABSPATH' ) || exit;
 
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Notice::render() and ContractScreen::render() escape these plain-text errors at display time.
 
+use Assinafy\SDK\Exceptions\ApiException;
+use Assinafy\SDK\Resources\ContractResource;
 use Assinafy\WP\Capabilities;
 use Assinafy\WP\ClientFactory;
 
@@ -47,11 +49,14 @@ final class ContractActions {
 				|| $client->getConfig()->getBaseUrl() !== ContractForm::text( wp_unslash( $_POST['environment'] ?? '' ) ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- ContractForm::text() validates and sanitizes.
 				throw new \RuntimeException( __( 'The connected workspace changed. Reload the contract before saving.', 'assinafy' ) );
 			}
-			$resource = $client->contracts();
-			$saved    = match ( $operation ) {
-				'update', 'link', 'unlink' => $resource->update( $document_id, $data ),
-				'renew' => $resource->renew( $document_id, $data ),
-				'terminate' => $resource->terminate( $document_id, $data ),
+			$contracts = $client->contracts();
+			if ( in_array( $operation, array( 'create', 'link' ), true ) ) {
+				$this->require_absent_contract( $contracts, $document_id );
+			}
+			$saved = match ( $operation ) {
+				'create', 'update', 'link', 'unlink' => $contracts->update( $document_id, $data ),
+				'renew' => $contracts->renew( $document_id, $data ),
+				'terminate' => $contracts->terminate( $document_id, $data ),
 			};
 			ContractForm::assert_contract( $saved, $document_id );
 			Notice::set( self::FLASH, 'success', __( 'Contract saved.', 'assinafy' ) );
@@ -69,7 +74,7 @@ final class ContractActions {
 			throw new \InvalidArgumentException( __( 'Invalid contract fields.', 'assinafy' ) );
 		}
 		$data = match ( $operation ) {
-			'update' => ContractForm::parse( $input ),
+			'create', 'update' => ContractForm::parse( $input ),
 			'link' => $this->link( $input ),
 			'unlink' => array( 'parent_document_id' => null ),
 			'renew' => $this->renewal( $input ),
@@ -80,10 +85,29 @@ final class ContractActions {
 			throw new \InvalidArgumentException( __( 'The termination reason must contain at most 500 characters.', 'assinafy' ) );
 		}
 		$updated_at = ContractForm::text( $input['updated_at'] ?? '' );
-		if ( '' !== $updated_at ) {
+		if ( in_array( $operation, array( 'update', 'unlink', 'renew', 'terminate' ), true ) ) {
+			if ( '' === $updated_at ) {
+				throw new \InvalidArgumentException( __( 'Reload the contract to read its current revision before saving.', 'assinafy' ) );
+			}
 			$data['updated_at'] = $updated_at;
+		} elseif ( '' !== $updated_at ) {
+			throw new \InvalidArgumentException( __( 'Reload the document before creating contract terms or a relationship.', 'assinafy' ) );
 		}
 		return $data;
+	}
+
+	/** A creation form is valid only while an authoritative read still returns 404. */
+	private function require_absent_contract( ContractResource $contracts, string $document_id ): void {
+		try {
+			$contracts->get( $document_id );
+		} catch ( ApiException $error ) {
+			if ( 404 === $error->getStatusCode() ) {
+				return;
+			}
+			throw $error;
+		}
+
+		throw new \RuntimeException( __( 'Contract terms now exist for this document. Reload them before saving.', 'assinafy' ) );
 	}
 
 	/**

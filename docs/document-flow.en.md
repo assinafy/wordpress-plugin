@@ -25,6 +25,10 @@ uses `DocumentResource::assertUploadable()`, which checks: the file exists → t
 extension is `.pdf` → it is readable → `fopen` succeeds → size > 0 → size ≤ 25 MB → the first
 1024 bytes match `/%PDF-\d\.\d/` → the trailing 1024 bytes contain `%%EOF`.
 
+Before loading the PDF, the WordPress transport also checks the effective PHP memory limit
+against the file size, current request usage and multipart assembly headroom. It returns a
+recoverable send error instead of exhausting the request when that body cannot be built safely.
+
 Local validation reduces the chance of consuming an upload allowance on malformed content.
 It checks the filename and PDF header/trailer signatures; the remote service still makes
 its own decision and can reject a locally valid file. An API failure without a document ID
@@ -195,8 +199,8 @@ specific administrator-facing message.
 A plan-gated method can return 403 before an assignment consumes the allowance.
 The estimate uses this newly uploaded, unassigned document, never an older assigned document.
 Insufficient balance or a plan refusal preserves the upload and its local receipt for recovery.
-If the estimate itself is unavailable, `assinafy_estimate_unavailable` does not block sending;
-the assignment endpoint still enforces the current price, balance and entitlement.
+If the estimate itself is unavailable, `assinafy_estimate_unavailable` stops before assignment
+creation. The upload and its local receipt remain available for the same send to retry.
 
 ### Step 4 — Create the assignment
 

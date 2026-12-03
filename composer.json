@@ -5,7 +5,7 @@
     "license": "GPL-2.0-or-later",
     "require": {
         "php": "^8.2",
-        "assinafy/php-sdk": "^3.0.0"
+        "assinafy/php-sdk": "^3.0.1"
     },
     "replace": {
         "guzzlehttp/guzzle": "^7.0",

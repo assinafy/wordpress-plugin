@@ -38,6 +38,13 @@ if bash "$FIXTURE/bin/build-zip.sh" > "$FIXTURE/result.log" 2>&1; then
 fi
 grep -q 'Obsolete SDK AuthResource found' "$FIXTURE/result.log"
 rm "$FIXTURE/vendor-prefixed/assinafy/php-sdk/src/Resources/AuthResource.php" "$FIXTURE/result.log"
+printf '%s\n' '<?php final class UserResource { public function mfaMethods(): array { return array(); } }' > "$FIXTURE/vendor-prefixed/assinafy/php-sdk/src/Resources/UserResource.php"
+if bash "$FIXTURE/bin/build-zip.sh" > "$FIXTURE/result.log" 2>&1; then
+	printf 'The build accepted an obsolete SDK credential-management method.\n' >&2
+	exit 1
+fi
+grep -q 'Obsolete SDK user-authentication or API-key management method found' "$FIXTURE/result.log"
+rm "$FIXTURE/vendor-prefixed/assinafy/php-sdk/src/Resources/UserResource.php" "$FIXTURE/result.log"
 bash "$FIXTURE/bin/build-zip.sh"
 test -f "$FIXTURE/dist/assinafy-1.0.0.zip"
 test -f "$FIXTURE/dist/assinafy/vendor-prefixed/autoload.php"

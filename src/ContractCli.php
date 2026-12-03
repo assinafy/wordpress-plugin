@@ -11,6 +11,7 @@ namespace Assinafy\WP;
 
 defined( 'ABSPATH' ) || exit;
 
+use Assinafy\SDK\Exceptions\ApiException;
 use Assinafy\SDK\Resources\ContractResource;
 use WP_CLI;
 
@@ -45,7 +46,7 @@ final class ContractCli {
 	 * : Remote document ID. Required except for list.
 	 *
 	 * [--data=<json>]
-	 * : JSON object for update, renew or terminate. Include updated_at to detect conflicts.
+	 * : JSON object for update, renew or terminate. Existing terms require updated_at.
 	 *
 	 * [--filters=<json>]
 	 * : JSON object of scalar list filters, such as status, counterparty or external_id.
@@ -63,10 +64,10 @@ final class ContractCli {
 	 *
 	 *     wp assinafy contract list --filters='{"status":"active","ending_within_days":45}'
 	 *     wp assinafy contract get DOCUMENT_ID
-	 *     wp assinafy contract update DOCUMENT_ID --data='{"counterparty_name":"Example Company","end_date":"2027-12-31"}'
+	 *     wp assinafy contract update DOCUMENT_ID --data='{"counterparty_name":"Example Company","end_date":"2027-12-31","updated_at":"2026-10-28T12:00:00Z"}'
 	 *     wp assinafy contract related DOCUMENT_ID
-	 *     wp assinafy contract renew DOCUMENT_ID --data='{"term":1}'
-	 *     wp assinafy contract terminate DOCUMENT_ID --data='{"reason":"Completed"}' --yes
+	 *     wp assinafy contract renew DOCUMENT_ID --data='{"term":1,"updated_at":"2026-10-28T12:00:00Z"}'
+	 *     wp assinafy contract terminate DOCUMENT_ID --data='{"reason":"Completed","updated_at":"2026-10-28T12:00:00Z"}' --yes
 	 *
 	 * @param array<int, string> $args Positional arguments.
 	 * @param array<string, mixed> $assoc_args Command options.
@@ -189,12 +190,28 @@ final class ContractCli {
 	 * @param array<string, mixed> $data Contract or amendment fields.
 	 */
 	private static function validate_data( string $action, array $data ): void {
+		if ( array_key_exists( 'updated_at', $data ) && ! self::has_revision( $data ) ) {
+			throw new \InvalidArgumentException( 'updated_at must be a non-empty revision returned by the contract API.' );
+		}
 		if ( 'update' === $action && array() === $data ) {
 			throw new \InvalidArgumentException( 'Updating a contract requires at least one field in --data.' );
 		}
 		if ( 'renew' === $action && ! isset( $data['term'] ) && ! isset( $data['end_date'] ) ) {
 			throw new \InvalidArgumentException( 'Renewing a contract requires its current term or a new end_date in --data.' );
 		}
+		if ( ! self::revision_allowed( $action, $data ) ) {
+			throw new \InvalidArgumentException( 'Existing contract mutations require the current updated_at in --data.' );
+		}
+	}
+
+	/** @param array<string, mixed> $data Contract mutation fields. */
+	private static function revision_allowed( string $action, array $data ): bool {
+		return ! in_array( $action, array( 'renew', 'terminate' ), true ) || self::has_revision( $data );
+	}
+
+	/** @param array<string, mixed> $data Contract mutation fields. */
+	private static function has_revision( array $data ): bool {
+		return is_string( $data['updated_at'] ?? null ) && '' !== trim( $data['updated_at'] );
 	}
 
 	/**
@@ -207,11 +224,34 @@ final class ContractCli {
 	private static function document_action( ContractResource $contracts, string $action, string $document_id, array $data ): array {
 		return match ( $action ) {
 			'get' => $contracts->get( $document_id ),
-			'update' => $contracts->update( $document_id, $data ),
+			'update' => self::update( $contracts, $document_id, $data ),
 			'related' => $contracts->related( $document_id ),
 			'renew' => $contracts->renew( $document_id, $data ),
 			'terminate' => $contracts->terminate( $document_id, $data ),
 			default => throw new \InvalidArgumentException( 'Unknown contract operation.' ),
 		};
+	}
+
+	/**
+	 * Existing terms need a revision; only an authoritative 404 permits revisionless creation.
+	 *
+	 * @param array<string, mixed> $data Contract mutation fields.
+	 * @return array<string, mixed>
+	 */
+	private static function update( ContractResource $contracts, string $document_id, array $data ): array {
+		if ( self::has_revision( $data ) ) {
+			return $contracts->update( $document_id, $data );
+		}
+
+		try {
+			$contracts->get( $document_id );
+		} catch ( ApiException $error ) {
+			if ( 404 === $error->getStatusCode() ) {
+				return $contracts->update( $document_id, $data );
+			}
+			throw $error;
+		}
+
+		throw new \InvalidArgumentException( 'Existing contract mutations require the current updated_at in --data.' );
 	}
 }

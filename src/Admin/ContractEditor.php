@@ -28,7 +28,7 @@ final class ContractEditor {
 
 	/** @param array<string, mixed> $contract Current authoritative terms. */
 	private function edit( AssinafyClient $client, string $document_id, array $contract ): void {
-		$this->begin_form( $client, $document_id, 'update', $contract );
+		$this->begin_form( $client, $document_id, array() === $contract ? 'create' : 'update', $contract );
 		echo '<h2>' . esc_html__( 'Contract terms', 'assinafy' ) . '</h2><table class="form-table"><tbody>';
 		foreach ( ContractForm::fields() as $key => $field ) {
 			if ( array() !== $contract && ! array_key_exists( $key, $contract ) ) {

@@ -6,6 +6,40 @@ or a download token, never the workspace API key or OAuth Bearer credential. The
 workspace credentials if an authenticated client is used. Keep access codes, download tokens and
 links out of logs. A download token is different from a signer access code.
 
+## Read and render a signer's document
+
+These methods send `signer-access-code` in the query string and no workspace API key or OAuth
+Bearer credential. They send no request body and require the signer's step to have started.
+
+`signerDocuments()->get(string $documentId, string $accessCode): array` sends
+`GET /v1/documents/{documentId}`. It returns the unwrapped document with only the assignment data
+visible to that signer. Invalid credentials return 401, an unavailable document returns 404, and a
+closed signer session returns 410.
+
+```php
+$document = $public->signerDocuments()->get('document-id', $accessCode);
+// ['id' => 'document-id', 'name' => 'agreement.pdf', 'pages' => [...],
+//  'assignment' => ['id' => 'assignment-id', 'items' => [...]]]
+```
+
+The binary methods return the complete response body as a string:
+
+| SDK method | Request | Success body |
+|---|---|---|
+| `downloadOriginal($documentId, $accessCode)` | `GET /v1/documents/{documentId}/download/original` | `application/pdf` |
+| `downloadThumbnail($documentId, $accessCode)` | `GET /v1/documents/{documentId}/thumbnail` | First-page image |
+| `downloadPage($documentId, $pageId, $accessCode)` | `GET /v1/documents/{documentId}/pages/{pageId}/download` | Page image |
+
+Signer authentication exposes only the original document and original page renders. Thumbnail and
+page rendering can return 503 with `Retry-After` while processing; the SDK does not retry. The
+published error set is 400, 401, 403, 404, 410 and 500, plus 304 and 503 for image renders.
+
+```php
+$pdfBytes = $public->signerDocuments()->downloadOriginal('document-id', $accessCode);
+$thumbnailBytes = $public->signerDocuments()->downloadThumbnail('document-id', $accessCode);
+$pageBytes = $public->signerDocuments()->downloadPage('document-id', 'page-id', $accessCode);
+```
+
 ## Branding
 
 `signerSession()->theme(string $accessCode): array` sends `GET /v1/sign/theme` with query

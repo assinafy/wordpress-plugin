@@ -114,6 +114,42 @@ final class OAuthTokensTest extends TestCase {
 		$this->assertSame( 'oauth', get_option( Credentials::OPTION_AUTH_MODE ) );
 	}
 
+	/** @return array<string, array{string}> */
+	public static function invalid_workspace_lists(): array {
+		return array(
+			'none'       => array( '[]' ),
+			'multiple'   => array( '[{"id":"workspace-1"},{"id":"workspace-2"}]' ),
+			'malformed'  => array( '[{"id":""}]' ),
+			'whitespace' => array( '[{"id":"   "}]' ),
+		);
+	}
+
+	/** OAuth connection storage requires exactly one valid authorized workspace. */
+	/** @dataProvider invalid_workspace_lists */
+	public function test_initial_code_exchange_rejects_an_invalid_workspace_list( string $data ): void {
+		$credentials = new Credentials();
+		FakeHttp::queue( 200, '{"status":200,"message":"","data":' . $data . '}' );
+
+		try {
+			( new OAuthTokens( $credentials ) )->save_tokens(
+				array(
+					'access_token'  => 'synthetic-access',
+					'refresh_token' => 'synthetic-refresh',
+					'expires_in'    => 3600,
+					'token_type'    => 'Bearer',
+					'scope'         => 'account:read documents:read documents:write webhooks:write',
+				)
+			);
+			$this->fail( 'An ambiguous OAuth workspace must not be stored.' );
+		} catch ( \RuntimeException $error ) {
+			$this->assertStringContainsString( 'authorized workspace', $error->getMessage() );
+		}
+
+		$this->assertNull( $credentials->oauth_connection() );
+		$this->assertNotSame( 'oauth', get_option( Credentials::OPTION_AUTH_MODE ) );
+		$this->assertCount( 1, FakeHttp::$requests );
+	}
+
 	/** Refresh replaces both tokens in one encrypted option and never sends the old token as a key. */
 	public function test_refresh_rotates_the_refresh_token_once(): void {
 		$credentials = new Credentials();

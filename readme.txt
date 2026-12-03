@@ -4,7 +4,7 @@ Tags: electronic-signature, signature, pdf, contracts, woocommerce
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.7.0
+Stable tag: 1.7.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -159,6 +159,16 @@ Service terms: [Terms of Use](https://www.assinafy.com.br/termos-de-uso) and [Pr
 
 == Changelog ==
 
+= 1.7.1 =
+* Includes PHP SDK 3.0.1 with signer-authenticated document, render and field-validation requests isolated from workspace credentials.
+* Refuses uploads safely when the current PHP request lacks enough memory to assemble the PDF body.
+* Stops before assignment creation when cost estimation is unavailable, preserving the uploaded document for retry.
+* Rejects ambiguous OAuth workspace discovery and stale contract mutations without a current revision.
+* Refuses certificate and biometric sends before upload when the signer explicitly has no CPF/CNPJ.
+* Prevents removed SDK login, password, MFA and API-key management operations from returning in release packages.
+* Updates the complete REST and webhook request/response reference from the current API contract.
+* Documents signer-authenticated document metadata and file delivery methods.
+
 = 1.7.0 =
 * Includes PHP SDK 3.0.0 with current document, envelope, contract, embedded-signing, scheduling and delivery APIs.
 * Removes user sign-in, password, MFA and API-key management methods from the bundled SDK.
@@ -247,6 +257,9 @@ Service terms: [Terms of Use](https://www.assinafy.com.br/termos-de-uso) and [Pr
 * First release.
 
 == Upgrade Notice ==
+
+= 1.7.1 =
+Security-hardens OAuth, contract mutations, identity signers and cost estimation. Requires PHP 8.2 or newer.
 
 = 1.7.0 =
 Updates the bundled SDK and webhook event catalog. Requires PHP 8.2 or newer.

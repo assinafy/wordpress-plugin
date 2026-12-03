@@ -81,22 +81,6 @@ final class ContractScreenTest extends AssinafyTestCase {
 			),
 			array( 'terminate', array( 'reason' => 'End of service' ), 'POST', '/contract/terminate', array( 'reason' => 'End of service' ) ),
 			array( 'unlink', array(), 'PUT', '/contract', array( 'parent_document_id' => null ) ),
-			array(
-				'link',
-				array(
-					'parent_document_id' => 'abc123',
-					'relation_type'      => 'renewal',
-					'end_date'           => '2028-01-01',
-					'value'              => '',
-				),
-				'PUT',
-				'/contract',
-				array(
-					'parent_document_id' => 'abc123',
-					'relation_type'      => 'renewal',
-					'end_date'           => '2028-01-01',
-				),
-			),
 		);
 		foreach ( $cases as [ $operation, $terms, $method, $suffix, $body ] ) {
 			$this->prepare( $operation, $terms + array( 'updated_at' => self::UPDATED ) );
@@ -107,7 +91,95 @@ final class ContractScreenTest extends AssinafyTestCase {
 			$this->assertSame( $body + array( 'updated_at' => self::UPDATED ), json_decode( $request['args']['body'], true ) );
 			$this->assertSame( 'success', get_transient( 'assinafy_contract_notice_' . get_current_user_id() )['type'] );
 		}
-		$this->assertCount( 5, $this->requests );
+		$this->assertCount( 4, $this->requests );
+	}
+
+	/** Existing contract mutations refuse a missing optimistic-lock revision. */
+	public function test_existing_mutations_require_the_read_revision(): void {
+		foreach ( array(
+			array( 'update', array( 'value' => '125.50' ) ),
+			array( 'renew', array( 'term' => '2' ) ),
+			array( 'terminate', array( 'reason' => '' ) ),
+			array( 'unlink', array() ),
+		) as [ $operation, $terms ] ) {
+			$this->prepare( $operation, $terms );
+			$this->submit();
+			$notice = get_transient( 'assinafy_contract_notice_' . get_current_user_id() );
+			$this->assertSame( 'error', $notice['type'] );
+			$this->assertStringContainsString( 'current revision', $notice['message'] );
+		}
+		$this->assertSame( array(), $this->requests );
+	}
+
+	/** New terms and first links are written only after an authoritative 404. */
+	public function test_creation_rechecks_that_the_document_has_no_contract(): void {
+		foreach ( array(
+			array( 'create', array( 'counterparty_name' => 'Example Company' ) ),
+			array(
+				'link',
+				array(
+					'parent_document_id' => 'abc123',
+					'relation_type'      => 'renewal',
+					'end_date'           => '2028-01-01',
+				),
+			),
+		) as [ $operation, $terms ] ) {
+			$this->fake_response_sequence(
+				'/contract',
+				array(
+					array(
+						404,
+						array(
+							'status'  => 404,
+							'message' => 'Not found.',
+							'data'    => null,
+						),
+					),
+					array(
+						200,
+						array(
+							'status' => 200,
+							'data'   => array(
+								'document_id' => self::DOCUMENT,
+								'resource'    => 'document_contract',
+								'status'      => 'active',
+								'updated_at'  => self::UPDATED,
+							),
+						),
+					),
+				)
+			);
+			$this->prepare( $operation, $terms );
+			$this->submit();
+			$this->assertSame( 'success', get_transient( 'assinafy_contract_notice_' . get_current_user_id() )['type'] );
+		}
+		$this->assertCount( 4, $this->requests );
+		$this->assertSame( 'GET', $this->requests[0]['args']['method'] );
+		$this->assertSame( 'PUT', $this->requests[1]['args']['method'] );
+		$this->assertSame( 'GET', $this->requests[2]['args']['method'] );
+		$this->assertSame( 'PUT', $this->requests[3]['args']['method'] );
+	}
+
+	/** A stale creation form cannot overwrite terms that appeared after it was rendered. */
+	public function test_creation_stops_when_contract_terms_now_exist(): void {
+		$this->fake_response(
+			'/contract',
+			200,
+			array(
+				'status' => 200,
+				'data'   => array(
+					'document_id' => self::DOCUMENT,
+					'resource'    => 'document_contract',
+					'status'      => 'active',
+					'updated_at'  => self::UPDATED,
+				),
+			)
+		);
+		$this->prepare( 'create', array( 'counterparty_name' => 'Example Company' ) );
+		$this->submit();
+		$this->assertCount( 1, $this->requests );
+		$this->assertSame( 'GET', $this->requests[0]['args']['method'] );
+		$this->assertSame( 'error', get_transient( 'assinafy_contract_notice_' . get_current_user_id() )['type'] );
 	}
 
 	/** Invalid native values never reach the API. */
@@ -134,7 +206,13 @@ final class ContractScreenTest extends AssinafyTestCase {
 
 	/** Old tabs must not write to a newly connected workspace. */
 	public function test_a_changed_workspace_stops_the_write(): void {
-		$this->prepare( 'update', array( 'counterparty_name' => 'Example Company' ) );
+		$this->prepare(
+			'update',
+			array(
+				'counterparty_name' => 'Example Company',
+				'updated_at'        => self::UPDATED,
+			)
+		);
 		$_POST['account'] = 'another-workspace';
 		$this->submit();
 		$this->assertSame( array(), $this->requests );
@@ -230,6 +308,27 @@ final class ContractScreenTest extends AssinafyTestCase {
 		$this->assertStringNotContainsString( 'name="terms[auto_renew]"', $html );
 	}
 
+	/** A 404 renders explicit creation forms without pretending they carry a revision. */
+	public function test_missing_contract_renders_creation_operations(): void {
+		$_GET['document'] = self::DOCUMENT;
+		$this->fake_response(
+			'/contract',
+			404,
+			array(
+				'status'  => 404,
+				'message' => 'Not found.',
+				'data'    => null,
+			)
+		);
+		ob_start();
+		$this->screen()->render();
+		$html = ob_get_clean();
+		$this->assertStringContainsString( 'name="operation" value="create"', $html );
+		$this->assertStringContainsString( 'name="operation" value="link"', $html );
+		$this->assertStringNotContainsString( 'name="operation" value="update"', $html );
+		$this->assertSame( 2, substr_count( $html, 'name="terms[updated_at]" value=""' ) );
+	}
+
 	/** @param array<string, mixed> $terms Submitted terms. */
 	private function prepare( string $operation, array $terms ): void {
 		$_POST                = array(
@@ -284,7 +383,13 @@ final class ContractScreenTest extends AssinafyTestCase {
 				'data'   => array(),
 			)
 		);
-		$this->prepare( 'update', array( 'value' => '1' ) );
+		$this->prepare(
+			'update',
+			array(
+				'value'      => '1',
+				'updated_at' => self::UPDATED,
+			)
+		);
 		$this->submit();
 		$this->assertSame( 'error', get_transient( 'assinafy_contract_notice_' . get_current_user_id() )['type'] );
 		$this->assertCount( 1, $this->requests );

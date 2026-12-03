@@ -13,7 +13,7 @@ Manage contract terms, amendments, renewals and termination in the admin or WP-C
 
 Install the release ZIP through **Plugins → Add New → Upload Plugin**, then activate it.
 A source checkout needs `composer install` to generate `vendor-prefixed`; the release ZIP includes runtime dependencies.
-The plugin uses WordPress HTTP with PHP SDK 3.0.0. PHP follows active/security support windows, without a separate LTS edition.
+The plugin uses WordPress HTTP with PHP SDK 3.0.1. PHP follows active/security support windows, without a separate LTS edition.
 
 ## Connect
 
@@ -31,7 +31,7 @@ Keep credentials server-side. Blank secret fields preserve stored credentials. [
 1. Choose a readable PDF in **Assinafy → Send for signature**, provide signer names/emails and an optional message/deadline. Hooks, CLI and enabled host adapters use the same send service.
 2. Validate the PDF, contacts, verification/channel pairing, contiguous signing order and expiry before network traffic.
 3. Reserve a local request receipt. Resolve existing signers or create missing contacts, then upload the PDF and persist its remote ID.
-4. Estimate assignment cost. Insufficient balance preserves the uploaded document and returns a recoverable local record; retry after funding the workspace.
+4. Estimate assignment cost. A failed estimate or insufficient balance preserves the uploaded document and returns a recoverable local record; retry when pricing is available or after funding the workspace.
 5. Create a virtual assignment with explicit verification methods, notification channels and signing steps. The API sends invitations.
 6. Signers complete the hosted Assinafy flow. Email/WhatsApp use codes; certificates stay with their owners; biometric verification captures consent, document images and liveness on Assinafy.
 7. Authenticated webhooks and hourly reconciliation fetch authoritative document state. Identity review can delay certification even after signing.
@@ -79,7 +79,7 @@ These are SDK APIs, not additional native WordPress screens. Account entitlement
 
 ## Development
 
-Use PHP 8.2–8.5 and a supported Node.js LTS release, at least 22.13.0.
+Use PHP 8.2–8.5 and a supported Node.js LTS release, at least 24.18.0.
 
 ```sh
 composer install

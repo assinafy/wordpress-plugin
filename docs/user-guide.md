@@ -478,7 +478,7 @@ Termos existentes continuam legíveis se o plano deixar de incluir o recurso.
    assinatura e artefatos assinados permanecem intactos.
 
 A [CLI abaixo](#wp-assinafy-contract-listgetupdaterelatedrenewterminate) e o recurso `contracts()`
-do SDK 3.0.0 incluído expõem list, get, update, related, renew e terminate, inclusive metadados
+do SDK 3.0.1 incluído expõem list, get, update, related, renew e terminate, inclusive metadados
 avançados e referências externas. Enviar `external_references` substitui a lista inteira.
 Corpos completos, respostas e erros estão em [métodos do SDK](sdk-reference.md) e
 [payloads REST](api-payloads.md). Os termos ficam na Assinafy; a reconciliação horária do
@@ -898,7 +898,7 @@ o contrato ou aditivo desembrulhado. Escopos e requisitos do plano são os mesmo
 
 | Opção | Observações |
 |---|---|
-| `--data=<json>` | Objeto JSON para `update`, `renew` ou `terminate`. `update` exige ao menos um campo. Inclua o último `updated_at` para recusar alterações concorrentes com `409`. |
+| `--data=<json>` | Objeto JSON para `update`, `renew` ou `terminate`. `update` exige ao menos um campo. Termos, vínculos, renovações e encerramentos existentes exigem o último `updated_at`; somente termos novos ou o primeiro vínculo podem omiti-lo após um 404 autoritativo. |
 | `--filters=<json>` | Objeto JSON de filtros escalares: `status`, `counterparty`, `search`, `end_date_from`, `end_date_to`, `ending_within_days`, `external_system`, `external_id`, `sort`, `expand`. |
 | `--page=<number>` | Página positiva da lista; padrão 1. |
 | `--per-page=<number>` | Tamanho da página, de 1 a 100; padrão 25. |
@@ -1221,7 +1221,7 @@ validação local, configuração e helpers de transporte.
 Os exemplos HTTP mostram `X-Api-Key` para conexões legadas e Sandbox. Produção com OAuth usa
 `Authorization: Bearer {ACCESS_TOKEN}` nos mesmos endpoints.
 
-### `contracts()` — SDK 3.0.0
+### `contracts()` — SDK 3.0.1
 
 Use o cliente conectado de `Assinafy\WP\ClientFactory` para obter `$client->contracts()`.
 A página CLM nativa e a CLI usam esse mesmo recurso, direcionado à conta configurada.

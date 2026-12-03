@@ -14,6 +14,8 @@ Get account
 
 Retrieve a workspace account the user belongs to.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -79,6 +81,8 @@ Retrieve a workspace account the user belongs to.
 Update account
 
 Update a workspace account's profile.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -165,6 +169,8 @@ Delete a workspace account.
 
 By default the request fails with `400` when the workspace has an active paid subscription — the `restrictions` array in the response lists each blocker by code so you can address them individually before retrying. Pass `force: true` to cancel any active paid subscription automatically and proceed with immediate deletion.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -248,6 +254,8 @@ Get account theme
 
 Retrieve account theme information (branding name, colors, and logo URL).
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftheme) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftheme%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftheme%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -302,6 +310,8 @@ Retrieve account theme information (branding name, colors, and logo URL).
 Get account usage
 
 The workspace's plan and what is left of it, for a plan and credit meter. Nothing about prices or payments: those stay in **Get current subscription**. Not available to third-party OAuth applications (`403`), whatever their scopes: this is billing data. Assinafy's own apps can read it with the `account:read` scope.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fusage) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fusage%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fusage%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -364,6 +374,8 @@ Download account logo
 
 Download the account logo image binary.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Flogo) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Flogo%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Flogo%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -409,6 +421,8 @@ Download the account logo image binary.
 Upload account logo
 
 Upload or replace the account logo image.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Flogo) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Flogo%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Flogo%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -474,6 +488,8 @@ Delete account logo
 
 Remove the account logo image.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Flogo) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Flogo%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Flogo%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -517,6 +533,8 @@ List my accounts
 List the workspace accounts the authenticated user belongs to.
 
 Called with an OAuth application token, this returns exactly one workspace: the one the user chose when they authorized the application. Use its `id` as the `{accountId}` segment of every other endpoint — a token is bound to a single workspace, and any request naming a different one is refused. This endpoint needs no particular scope.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -570,6 +588,8 @@ Called with an OAuth application token, this returns exactly one workspace: the 
 Create account
 
 Create a workspace owned by the authenticated user. Additional workspaces require ownership of a workspace with an active paid subscription or an active user contract.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -655,6 +675,8 @@ Create a workspace owned by the authenticated user. Additional workspaces requir
 List document activities
 
 List the activities recorded for a document, newest first (`sort=id` for oldest first). Paged: 20 per page by default; the `X-Pagination-Total-Count`, `X-Pagination-Page-Count`, `X-Pagination-Current-Page` and `X-Pagination-Per-Page` headers describe the full list, and a page past the end returns an empty `data`. Each entry carries an event-specific `payload` snapshot (keys vary per event) and the request `origin` (`ip`, `user-agent`).
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Factivities) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Factivities%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Factivities%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -759,6 +781,8 @@ List the activities recorded for a document, newest first (`sort=id` for oldest 
 List assignments
 
 List the workspace's assignments, oldest first. With an OAuth token the workspace is the token's; otherwise pass `accountId`. Each assignment carries its `document_id`.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fassignments) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fassignments%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fassignments%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -905,6 +929,8 @@ A document takes one assignment: a retry after a lost response answers `400` and
 For **virtual**, the document may be in `uploaded`, `metadata_processing` or `metadata_ready`; it is promoted to `pending_signature` automatically once metadata processing completes. For **collect**, the document must be in `metadata_ready` (fields reference specific pages).
 
 `step` controls signing order: signers sharing a step sign in parallel, and the next step is notified only after the previous step completes. If supplied, every signer must supply it and values must be contiguous starting at 1.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -1125,7 +1151,7 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
       "$ref": "#/components/responses/Unauthorized"
     },
     "403": {
-      "description": "The free workspace exceeds three signers (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or a role.",
+      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or a role.",
       "content": {
         "application/json": {
           "schema": {
@@ -1242,6 +1268,8 @@ Identity document verification, per plan:
 | Other plans and enterprise contracts | 0.25 credits |
 
 `Email` and `Whatsapp` verification are not priced separately — their only line in the `breakdown` is their notification. A `Whatsapp`-verified signer therefore shows up as a WhatsApp notification, because that channel is mandatory for that verification method. A `DigitalCertificate` signer adds the digital-certificate signature cost **on top of** its notification cost; it appears in the `breakdown` under the `SignatureDigitalCertificate` code. An `IdDocumentFaceMatchBasic` signer likewise adds your plan's verification price on top of its notification, under the `VerificationIdDocumentFaceMatchBasic` code.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2Festimate-cost) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252Festimate-cost%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252Festimate-cost%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -1374,7 +1402,7 @@ Identity document verification, per plan:
       "$ref": "#/components/responses/Unauthorized"
     },
     "403": {
-      "description": "The free workspace exceeds three signers (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or a role.",
+      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or a role.",
       "content": {
         "application/json": {
           "schema": {
@@ -1458,6 +1486,8 @@ Identity document verification, per plan:
 Resend signature request
 
 Resend the signature-request notification to a signer of the assignment who has not signed yet, while the document is pending signature. Paid notification methods are charged for each message that goes out.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Fsigners%2F%7BsignerId%7D%2Fresend) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Fresend%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Fresend%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -1603,6 +1633,8 @@ Estimate resend cost
 
 Estimate the cost of resending the signature request to a signer. The response has its own shape (`total`, not `total_credits`), because a reminder uses no document. It does not check whether the reminder would be accepted now: the reminder itself refuses a document past its deadline, or a signer reminded too recently or too often (`400`).
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Fsigners%2F%7BsignerId%7D%2Festimate-resend-cost) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Festimate-resend-cost%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Festimate-resend-cost%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -1675,6 +1707,8 @@ Estimate the cost of resending the signature request to a signer. The response h
 Reset assignment expiration
 
 Set a new expiration date for an assignment, or remove its expiration by sending `expires_at: null`. Not allowed once the document is closed.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Freset-expiration) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Freset-expiration%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Freset-expiration%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -1771,6 +1805,8 @@ Signer identity review
 The signer's identity-document verification as the account's reviewer sees it. When the provider sends a verification to review, the account decides it with **Decide signer identity review**. The signer can still view and sign meanwhile; the review holds the document's certification instead (status `pending_identity_review` once every signer has signed).
 Evidence is a summary kept by Assinafy (no images or biometrics). `evidence_available` is false when the provider keeps none or it could not be fetched yet. While the review is open, `images` lists the evidence images the reviewer can open with **Signer identity review image**. A verification the provider approved directly, without a review, shows no evidence here (`evidence_available` is false); its evidence is on the `signer_identity_verified` activity. For a document of an envelope, the signer's one check of the whole envelope, read from any of its documents they are on. Reachable with the `documents:read` OAuth scope; the images and the decision are not available to third-party OAuth applications (`403`): the review is made by a person, in Assinafy or its apps.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Fsigners%2F%7BsignerId%7D%2Fidentity-verification) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Fidentity-verification%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Fidentity-verification%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -1849,6 +1885,8 @@ Evidence is a summary kept by Assinafy (no images or biometrics). `evidence_avai
 Signer identity review image
 
 One evidence image of a signer identity verification that is `InReview`, for the account's reviewer: the document photos (or the digital document PDF) and the face photo. Fetched from the verification provider on each request and never stored by Assinafy. Available only while the review is open; once it is decided, every image returns 404. `name` must be one of the review's `images`. Not available to third-party OAuth applications (`403`), whatever their scopes: the images are for the person reviewing. Assinafy's own apps can open them with the `documents:read` scope, for the user signed in to them.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Fsigners%2F%7BsignerId%7D%2Fidentity-verification%2Fimages%2F%7Bname%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Fidentity-verification%252Fimages%252F%257Bname%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Fidentity-verification%252Fimages%252F%257Bname%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -1943,6 +1981,8 @@ One evidence image of a signer identity verification that is `InReview`, for the
 Decide signer identity review
 
 Approves or rejects a signer whose identity verification is `InReview`, while the document is `pending_signature` or `pending_identity_review`. Approved: once every signer has signed and no other signer is under review, the document is certificated; the certificate states the approval by review and every difference found. Rejected: the document is cancelled (`rejected_by_user`, with the reviewer as the user) and every signer and copy receiver gets the cancellation notice; the note is never shown to them. The signer gets no message about the decision itself. For a document of an envelope, it decides the signer's one check of the whole envelope, from any of its documents they are on, and is recorded on each of them: approving releases each once signed, and rejecting cancels the whole envelope as its cancel does, each person told once. The decision is also reported to the verification provider. Not available to third-party OAuth applications (`403`), whatever their scopes: the certificate names the person who reviewed. Assinafy's own apps can decide it with the `documents:write` scope, and the reviewer is the user signed in to them.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Fsigners%2F%7BsignerId%7D%2Fidentity-verification%2Freview) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Fidentity-verification%252Freview%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Fidentity-verification%252Freview%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -2108,6 +2148,8 @@ Get signer capacities
 
 The capacity each signer of the document's assignment signs in, as the sender gave it with `sign_as` on **Create assignment**: `Sign` for a signer given none. In the order **Get document** lists the assignment's signers; an empty list for a document not sent yet. Reachable with the `documents:read` OAuth scope.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fsigner-capacities) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fsigner-capacities%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fsigner-capacities%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -2226,6 +2268,8 @@ Login
 
 Authenticate with email and password and receive a JWT access token. Returns `403` with code `UserInactive` when the password is right but the user has been deactivated.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Flogin) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Flogin%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Flogin%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "requestBody": {
@@ -2299,6 +2343,8 @@ Request password reset
 
 Send the user an email with instructions to reset their password. Used when the password was forgotten or never set. An address with no account gets the same `200` and no email, so the answer never tells whether an address has an account. An `email` that is not text answers `400`.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fauthentication%2Frequest-password-reset) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fauthentication%252Frequest-password-reset%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fauthentication%252Frequest-password-reset%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "requestBody": {
@@ -2368,6 +2414,8 @@ Send the user an email with instructions to reset their password. Used when the 
 Reset password
 
 Reset the user's password using the token received by email. A wrong, expired or non-text token, and an address with no account, answer `400`. The new password needs at least 6 characters. A reset ends every session of the user (login tokens issued before it answer `401`) and revokes every connected OAuth app; the user's API key keeps working.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fauthentication%2Freset-password) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fauthentication%252Freset-password%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fauthentication%252Freset-password%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -2449,6 +2497,8 @@ Reset the user's password using the token received by email. A wrong, expired or
 Change password
 
 Change the authenticated user's password. The body's `email` must be their own address (any letter case); any other address is refused (`403`), whether or not it has an account, and an `email` that is not text answers `400`.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fauthentication%2Fchange-password) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fauthentication%252Fchange-password%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fauthentication%252Fchange-password%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -2542,83 +2592,13 @@ Change the authenticated user's password. The body's `email` must be their own a
 }
 ```
 
-## `POST /v1/authentication/mfa/verify`
-
-Complete a two-factor login
-
-Exchanges the `mfa_token` returned by login for an access token. `code` is either the 6-digit code from the authenticator app or one of the recovery codes issued at enrollment. The challenge is single-use and expires 5 minutes after login.
-
-```json
-{
-  "requestBody": {
-    "required": true,
-    "content": {
-      "application/json": {
-        "schema": {
-          "required": [
-            "mfa_token",
-            "code"
-          ],
-          "properties": {
-            "mfa_token": {
-              "description": "The token returned by the login response.",
-              "type": "string"
-            },
-            "code": {
-              "description": "A 6-digit authenticator code, or a recovery code such as ABCD-EFGH-JKMN.",
-              "type": "string",
-              "example": "123456"
-            }
-          },
-          "type": "object"
-        }
-      }
-    }
-  },
-  "responses": {
-    "200": {
-      "description": "Access token, user and accounts",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Envelope"
-              },
-              {
-                "properties": {
-                  "data": {
-                    "$ref": "#/components/schemas/AuthSession"
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          }
-        }
-      }
-    },
-    "400": {
-      "$ref": "#/components/responses/ValidationError",
-      "description": "Invalid or already-used code"
-    },
-    "401": {
-      "description": "The challenge expired, was already used, or too many codes were tried"
-    },
-    "500": {
-      "$ref": "#/components/responses/ServerError"
-    }
-  },
-  "security": []
-}
-```
-
 ## `GET /v1/accounts/{accountId}/contracts`
 
 List contracts
 
 List the contract terms tracked on the workspace's documents, most recently updated first. Every filter is optional and only narrows the list. To catch up after a webhook that never arrived, page this list until the contracts are older than your last sync: every change to the terms, by a user or by the hourly run, moves `updated_at`. Each document's history of contract events is at `GET /v1/documents/{documentId}/activities`.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fcontracts) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fcontracts%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fcontracts%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -2794,6 +2774,8 @@ Get a document's contract terms
 
 The contract terms tracked on a document, with `amendments`: the documents that amend, renew or terminate it. For a document that is itself an amendment, its link and delta (`DocumentContractAmendment`) instead. Readable even after the workspace's plan stops including contract tracking.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Fcontract) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fcontract%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fcontract%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -2872,6 +2854,8 @@ The contract terms tracked on a document, with `amendments`: the documents that 
 Set a document's contract terms
 
 Creates the document's contract terms, or changes only the attributes sent (see the request body for what `null` does). `external_references`, when sent, replaces the whole list. Records a `document_contract_updated` event when the terms change; a retry that changes nothing records none. The body must be a JSON object with at least one attribute. With `parent_document_id`, the document is instead linked as an amendment, renewal or termination of that contract (or of any document in its family, resolved to the root) and the other attributes are the terms it changes; a later `PUT` on a pending amendment merges into that delta (a `null` drops a key) and `parent_document_id: null` unlinks it; every change to the link records `document_contract_amendment_updated` on this document. The delta applies to the parent once the document is certificated (at once, if it already is), in signing order (the order the documents' certifications were recorded in, fixed for each once it is; a certificated document with none recorded waits, and is placed by its certification time an hour on): instruments signed earlier apply first, one that cannot holds the later ones back, and an instrument signed before one already applied is blocked instead of applied over it. Applying records `document_contract_amended`; an applied amendment is read-only. A cancelled, declined or expired document takes no new terms and no new link; terms or a link already on one stay and can still change. Send the `updated_at` you read with the write to have it refused (`409`) if the contract or link changed meanwhile. Contract tracking comes with every standard plan, the free plan too; `403` when the workspace's current subscription lacks it.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Fcontract) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fcontract%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fcontract%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -3017,6 +3001,8 @@ List the contracts related to a document
 
 The family the document belongs to, seen from its root: the contract terms with every amendment, renewal and termination document linked to them (`amendments`). Works from the contract document and from any of its amendments alike.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Fcontract%2Frelated) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fcontract%252Frelated%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fcontract%252Frelated%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -3100,6 +3086,8 @@ The family the document belongs to, seen from its root: the contract terms with 
 Renew a contract
 
 Starts the contract's next term: `end_date` moves by `renewal_term_months` (12 when unset), or to the `end_date` sent, which must be after the current one. A `value` sent replaces the current one. Reopens an expired contract; a terminated one returns `400`. Steps `term`, so the lifecycle alerts run again for the new term. Records a `document_contract_renewed` event. Contract tracking comes with every standard plan, the free plan too; `403` when the workspace's current subscription lacks it. The body names the `term` the renewal starts from (the contract's current one) or the `end_date` it renews to, so a renewal answered with a `5xx` error, or whose answer was lost, is safe to send again: the repeat is refused with `400`, as the contract is then in its next term and that date is no longer after the current one (or with `409`, when it sends the `updated_at` it read).
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Fcontract%2Frenew) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fcontract%252Frenew%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fcontract%252Frenew%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -3230,6 +3218,8 @@ Terminate a contract
 
 Closes the contract: its status becomes `terminated` and the lifecycle job stops alerting on it. Records a `document_contract_terminated` event carrying the `reason`. Contract tracking comes with every standard plan, the free plan too; `403` when the workspace's current subscription lacks it.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Fcontract%2Fterminate) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fcontract%252Fterminate%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fcontract%252Fterminate%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -3342,6 +3332,8 @@ Closes the contract: its status becomes `terminated` and the lifecycle job stops
 List documents
 
 List documents of the workspace, most recently updated first. Every row includes its `assignment` and `pages`; an `expand` parameter is ignored. For a lighter list without them, use `GET /v1/accounts/{accountId}/documents/search`.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -3517,6 +3509,8 @@ Upload and create document
 
 Create a document from an uploaded file: PDF, or a Word or OpenDocument text file (`.doc`, `.docx`, `.odt`), which is converted to PDF. Maximum file size 25MB; maximum 2000 pages.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -3594,6 +3588,8 @@ Create a document from an uploaded file: PDF, or a Word or OpenDocument text fil
 Search documents (lightweight)
 
 Search documents of the workspace, returning a compact representation (no expanded assignment/pages).
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2Fsearch) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252Fsearch%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252Fsearch%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -3758,6 +3754,8 @@ The supported document statuses and whether a document in each status can be del
 | `rejected_by_user` | yes | The signature process was cancelled by a user. |
 | `failed` | yes | The document processing has failed. |
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2Fstatuses) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252Fstatuses%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252Fstatuses%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "responses": {
@@ -3810,6 +3808,8 @@ The supported document statuses and whether a document in each status can be del
 Get document
 
 Get a document by its ID. `decline_reason` is only present when the access token belongs to the document's creator. With a signer access code (`signer-access-code`), only documents the signer has been sent are found, and `assignment` holds only the signer's own items, without `signers`, `signing_urls`, `copy_receivers` or `summary`.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -3902,6 +3902,8 @@ Rename document
 
 Update a document's name. Only allowed before any assignment is created (i.e. while the document is in `uploaded` or `metadata_ready` status and has no signers yet); once the signature process has started or the document is certificated, the name is locked. The name is normalized: diacritics are removed and unsupported characters are replaced with dashes.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=patch&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpatch%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpatch%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -3982,6 +3984,8 @@ Update a document's name. Only allowed before any assignment is created (i.e. wh
 Delete document
 
 Delete a document by its ID. Only documents in a deletable status can be removed (see GET /v1/documents/statuses). A document out for signature (`pending_signature`) or held for an identity review (`pending_identity_review`) is cancelled first, as `PUT /v1/documents/{documentId}/cancel` cancels it: its signers and owner are told, and the cancellation is recorded. To cancel it and keep it, use that route instead. A document of an envelope, or one taken out of it, can't be deleted while any of the envelope's documents is open: cancel the envelope (`PUT /v1/accounts/{accountId}/envelopes/{envelopeId}/cancel`) first.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -4105,6 +4109,8 @@ Cancel document
 
 Cancel a document out for signature (`pending_signature`) or held for an identity review (`pending_identity_review`), and keep it: it moves to `rejected_by_user`, its signers and owner are told, the cancellation is recorded, and the document, its files and its history stay. `DELETE /v1/documents/{documentId}` runs this same cancel before it deletes. A document every signer has already signed can't be cancelled by this route: its certification is underway, or it already closed. A document of an envelope can't be cancelled on its own while any of the envelope's documents is open: cancel the envelope (`PUT /v1/accounts/{accountId}/envelopes/{envelopeId}/cancel`), or take the document out of it (`DELETE /v1/accounts/{accountId}/envelopes/{envelopeId}/documents/{documentId}`), which cancels it and keeps it.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fcancel) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fcancel%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fcancel%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -4226,6 +4232,8 @@ Download document artifact
 
 Download a document artifact. With a signer access code only `original` is available (`403` otherwise): signers get the certified copy by e-mail or WhatsApp. Artifact types: original, certificated, certificate-page, pades, bundle. The pades artifact (signers' ICP-Brasil signatures + platform certification box) is only present on documents that had digital-certificate signers; `bundle` is a zip of the original, certificated and certificate-page artifacts, plus the pades artifact on documents that have one.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fdownload%2F%7BartifactName%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fdownload%252F%257BartifactName%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fdownload%252F%257BartifactName%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -4327,6 +4335,8 @@ Verify a signed document
 
 Verify a document by its signature hash (found on a signed document) and return its certification details. Always returns `200`: when the hash is not found or the document is not signed, `is_valid` is `false`, the other fields are `null`, and `message` explains why. Public endpoint.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentSignatureHash%7D%2Fverify) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentSignatureHash%257D%252Fverify%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentSignatureHash%257D%252Fverify%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -4377,6 +4387,8 @@ Verify a document by its signature hash (found on a signed document) and return 
 List document tags
 
 List the tags attached to a document.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Ftags) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Ftags%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Ftags%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -4444,6 +4456,8 @@ List the tags attached to a document.
 Attach document tags
 
 Attach one or more tags to a document.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Ftags) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Ftags%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Ftags%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -4531,6 +4545,8 @@ Replace document tags
 
 Replace the full set of tags attached to a document.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Ftags) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Ftags%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Ftags%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -4617,6 +4633,8 @@ Detach document tag
 
 Detach a single tag from a document.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Ftags%2F%7BtagId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Ftags%252F%257BtagId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Ftags%252F%257BtagId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -4695,6 +4713,8 @@ Detach a single tag from a document.
 List a document's watchers
 
 The contacts set with **Set a document's watchers**, in the order they were set. A deleted contact is left out.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fwatchers) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fwatchers%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fwatchers%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -4775,6 +4795,8 @@ The contacts set with **Set a document's watchers**, in the order they were set.
 Set a document's watchers
 
 Replaces the document's watchers: up to 10 contacts of the workspace, each with an e-mail address, who follow the document without signing it. Each is e-mailed once the document ends: declined (naming who declined), expired or signed by all. The e-mail names the document and its sender, and nothing else of it: no link, no file. It is queued, so it goes out shortly after. Naming a contact here is what lets them receive it; the workspace's notification settings don't apply to them. A signer named as a watcher gets this e-mail besides their own. They can be set before the document is sent and changed until it ends; an empty list removes them all.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fwatchers) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fwatchers%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fwatchers%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -4901,6 +4923,8 @@ List embed origins
 
 List the origins allowed to embed the workspace's signing pages, oldest first. Returns `403` with code `PlanRestricted` when the workspace's plan does not include embedded signing. Not available to OAuth applications.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fembed-origins) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fembed-origins%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fembed-origins%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -4961,6 +4985,8 @@ List the origins allowed to embed the workspace's signing pages, oldest first. R
 Add embed origin
 
 Allow one more origin to embed the workspace's signing pages. An origin is an exact `scheme://host[:port]`: `https` (or `http` for `localhost` and `127.0.0.1` only), with no path, query, fragment, credentials or wildcard. The host is lowercased and a trailing `/` and the default port are dropped. Returns `400` when the origin is invalid, already registered, or the workspace already has 10 origins. Returns `403` with code `PlanRestricted` when the workspace's plan does not include embedded signing. Not available to OAuth applications.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fembed-origins) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fembed-origins%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fembed-origins%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -5042,6 +5068,8 @@ Allow one more origin to embed the workspace's signing pages. An origin is an ex
 Update embed origin
 
 Replace one allowed origin with another, keeping its `id`. The same rules as **Add embed origin** apply. Returns `400` when the new origin is invalid or another entry already has it. Returns `403` with code `PlanRestricted` when the workspace's plan does not include embedded signing. Not available to OAuth applications.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fembed-origins%2F%7BoriginId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fembed-origins%252F%257BoriginId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fembed-origins%252F%257BoriginId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -5136,6 +5164,8 @@ Remove embed origin
 
 Stop allowing an origin to embed the workspace's signing pages. Removing the last origin disables embedding: new sessions return `409` with code `embed_origins_missing`. Returns `403` with code `PlanRestricted` when the workspace's plan does not include embedded signing. Not available to OAuth applications.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fembed-origins%2F%7BoriginId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fembed-origins%252F%257BoriginId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fembed-origins%252F%257BoriginId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -5207,6 +5237,8 @@ Stop allowing an origin to embed the workspace's signing pages. Removing the las
 Create an embed session
 
 Mint a single-use embed URL for a signer created with `embedded: true`. Load the URL in an iframe on one of the workspace's embed origins within 5 minutes; opening it spends the token, so mint a fresh one each time the signer opens the page. The signer's access code is never returned. Refused with `400` (`embed_not_enabled_for_signer`) for a signer that is not embedded, `409` when the signer already finished (`already_signed`), the document is still being uploaded or processed (`document_not_ready`: retry in a moment), the document can no longer be signed or the signer's step has not started (`document_unavailable`), or the workspace has no embed origin (`embed_origins_missing`), `403` with code `PlanRestricted` when the plan does not include embedded signing, and `429` after 30 sessions for one signer in an hour.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Fsigners%2F%7BsignerId%7D%2Fembed-sessions) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Fembed-sessions%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Fembed-sessions%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -5296,6 +5328,8 @@ Exchange an embed session
 
 Called by Assinafy's embed page, not by integrations. Public: the token is the credential. Trades a session token for the signer's access code, once; the token is spent even when the call is refused with `409`. An unknown, expired or already used token returns `410` with code `embed_session_invalid`. Returns `409` when the signer or document can no longer sign.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fembed%2Fsessions%2F%7Btoken%7D%2Fexchange) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fembed%252Fsessions%252F%257Btoken%257D%252Fexchange%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fembed%252Fsessions%252F%257Btoken%257D%252Fexchange%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -5369,6 +5403,8 @@ Called by Assinafy's embed page, not by integrations. Public: the token is the c
 List envelopes
 
 The workspace's envelopes, the most recent first: each with its documents in order, their statuses and signers, and the counts by status.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -5487,7 +5523,9 @@ The workspace's envelopes, the most recent first: each with its documents in ord
 
 Create envelope
 
-Send several documents to the same signers at once. Each document gets its own assignment and keeps its own status, certificate and downloads; one invitation goes to each signer, through the methods sent for them, for all the documents they are on, from the first of them. A send that fails is recorded on that signer's request (`notification_history`) and doesn't undo the envelope: `200` means the envelope was created, not that every invitation was delivered. The envelope is charged as one document, whatever its documents, each signer's notifications and identity check once for the whole envelope, and each digital-certificate signature on every document it is made on. Every document must be uploaded and processed (`metadata_ready`) with no assignment, and every listed signer must be on at least one document. Each document is signed on its virtual page or, with `collect`, on the fields placed on its pages, as on an assignment; a digital-certificate signer signs only virtual documents, alone on each. Needs the Envelopes feature on the workspace's plan (`403` with code `PlanRestricted` otherwise). Free workspaces can use up to three distinct signers across the envelope (`403 FreePlanSignerLimit`). A refused request creates and charges nothing; `errors` names every field at fault.
+Send several documents to the same signers at once. Each document gets its own assignment and keeps its own status, certificate and downloads; one invitation goes to each signer, through the methods sent for them, for all the documents they are on, from the first of them. A send that fails is recorded on that signer's request (`notification_history`) and doesn't undo the envelope: `200` means the envelope was created, not that every invitation was delivered. The envelope is charged as one document, whatever its documents, each signer's notifications and identity check once for the whole envelope, and each digital-certificate signature on every document it is made on. Every document must be uploaded and processed (`metadata_ready`) with no assignment, and every listed signer must be on at least one document. Each document is signed on its virtual page or, with `collect`, on the fields placed on its pages, as on an assignment; a digital-certificate signer signs only virtual documents, alone on each. Needs the Envelopes feature on the workspace's plan (`403` with code `PlanRestricted` otherwise). Free workspaces can use up to three distinct signers across the envelope by default (`403 FreePlanSignerLimit` when the workspace exceeds its limit). A refused request creates and charges nothing; `errors` names every field at fault.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -5541,7 +5579,7 @@ Send several documents to the same signers at once. Each document gets its own a
       }
     },
     "400": {
-      "description": "Refused as sent; nothing was created or charged. Each field at fault is an entry of `errors` (a list refused as a whole is not read item by item), an item of a list named by its index (`documents[1].signer_ids`): `name`; `message` (not text); `signers` and `documents` (missing, empty, not a list, or more than 20 signers or 20 documents; `documents` also when its documents hold more than 2,000 fields between them, a virtual document's being one per signer, or more than 100 copy receivers); `signers[i].id` (missing, listed twice, not a signer of the workspace, or on no document); `signers[i].verification_method` (not a code); `signers[i].notification_methods` (not a list of codes); `signers[i].step` (sent at all); `documents[i].id` (missing, listed twice, or a document that can't take the assignment: not found, not `metadata_ready`, or already assigned); `documents[i].method` (other than `virtual` or `collect`); `documents[i].entries` (missing for `collect`, or not a list of pages with fields naming their `signer_id`); `documents[i].expires_at` (not text, a number or null); `documents[i].signer_ids` (missing, not a list of ids, a signer not listed once in `signers`, for `collect` not exactly the signers on its fields, or a digital-certificate signer on a `collect` document or with another signer). A page or field the assignment doesn't find on a `collect` document, a method code the platform doesn't know, a verification and notification that don't pair, a signer without the e-mail or WhatsApp number their method needs, an `embedded` other than `true`, `false`, `1` or `0` (`null` reads as left out, as on an assignment) or set for a signer verified other than by Bypass, Email or WhatsApp, a balance too low for the envelope, an `expires_at` or `copy_receiver_ids` the assignment refuses, and a document another request assigned or put back into processing meanwhile answer `400` with `message` only, as on an assignment.",
+      "description": "Refused as sent; nothing was created or charged. Each field at fault is an entry of `errors` (a list refused as a whole is not read item by item), an item of a list named by its index (`documents[1].signer_ids`): `name`; `message` (not text); `signers` and `documents` (missing, empty, not a list, or more than 20 signers or 20 documents; `documents` also when its documents hold more than 2,000 fields between them, a virtual document's being one per signer, or more than 100 copy receivers); `signers[i].id` (missing, listed twice, not a signer of the workspace, or on no document); `signers[i].verification_method` (not a code); `signers[i].notification_methods` (not a list of codes); `signers[i].step` (sent at all); `documents[i].id` (missing, listed twice, or a document that can't take the assignment: not found, not `metadata_ready`, or already assigned); `documents[i].method` (other than `virtual` or `collect`); `documents[i].entries` (missing for `collect`, or not a list of pages with fields naming their `signer_id`); `documents[i].expires_at` (not text, a number or null); `documents[i].signer_ids` (missing, not a list of ids, a signer not listed once in `signers`, for `collect` not exactly the signers on its fields, or a digital-certificate signer on a `collect` document or with another signer). A page or field the assignment doesn't find on a `collect` document, a method code the platform doesn't know, a verification and notification that don't pair, a signer without the e-mail or WhatsApp number their method needs, an `embedded` other than `true`, `false`, `1` or `0` (`null` reads as left out, as on an assignment) or set for a signer verified other than by Email or WhatsApp, a balance too low for the envelope, an `expires_at` or `copy_receiver_ids` the assignment refuses, and a document another request assigned or put back into processing meanwhile answer `400` with `message` only, as on an assignment.",
       "content": {
         "application/json": {
           "schema": {
@@ -5635,6 +5673,8 @@ Send several documents to the same signers at once. Each document gets its own a
 Estimate envelope cost
 
 What creating the envelope would cost, creating and charging nothing. Takes the creation body and checks it as creation does (`max_total_credits` aside); answers as an assignment's estimate: the envelope counts as one document (`documents` is 1, an extra one when the plan's allowance doesn't cover it), each signer's notifications and identity check count once for the whole envelope, and each digital-certificate signature on every document it is made on, as creation charges them.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2Festimate-cost) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252Festimate-cost%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252Festimate-cost%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -5733,6 +5773,8 @@ Get envelope
 
 One envelope of the workspace: its documents in order, each with its status and signers, and the counts by status.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2F%7BenvelopeId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -5796,6 +5838,8 @@ One envelope of the workspace: its documents in order, each with its status and 
 Update envelope
 
 Rename the envelope, change its message or put its documents in a new order; send only what changes. Nothing is sent to anyone: the reads and every notice sent from then on (a reminder, a cancel, a document added) use the new name, message and order. The message is also each document's assignment `message`. Works on a closed envelope too. A refused request changes nothing; `errors` names every field at fault.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=patch&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2F%7BenvelopeId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpatch%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpatch%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -5925,6 +5969,8 @@ Delete envelope
 
 Delete an envelope once every document of it is closed: certificated, declined, cancelled, expired or failed. Before that it answers `409` with code `EnvelopeOpen`: cancel it first. The envelope is gone: it is no longer listed and reads `404`, and a create retried with its `Idempotency-Key` no longer answers it. Its documents stay as ordinary documents, with their certificates, downloads and webhooks; `GET /v1/documents/{documentId}?expand=envelope_id` reads null for them.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2F%7BenvelopeId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -6021,6 +6067,8 @@ List envelope activities
 
 The envelope's trail: the activities of every document it has had, one taken out included (not one deleted, whose own list answers 404), newest first (`sort=id` for oldest first), each naming its document (`document_id`, `document_name`). Each entry is otherwise a document activity, as `GET /v1/documents/{documentId}/activities` answers it. Paged: 20 per page by default; the `X-Pagination-Total-Count`, `X-Pagination-Page-Count`, `X-Pagination-Current-Page` and `X-Pagination-Per-Page` headers describe the full list, and a page past the end returns an empty `data`.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2F%7BenvelopeId%7D%2Factivities) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Factivities%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Factivities%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -6102,6 +6150,8 @@ Download envelope artifacts
 
 One zip, named after the envelope, of the chosen artifact of every document of it, in order. Each file is named after its document's position (`1 - contract.pdf`); `bundle` gives each document a folder of its bundle's files (`1 - contract/`). `certificated`, `certificate-page`, `pades` and `bundle` include only the documents certified so far, and `pades` only those that have one; `404` when no document has the artifact. The artifacts are those of `GET /v1/documents/{documentId}/download/{artifactName}`.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2F%7BenvelopeId%7D%2Fdownload%2F%7BartifactName%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fdownload%252F%257BartifactName%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fdownload%252F%257BartifactName%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -6169,6 +6219,8 @@ One zip, named after the envelope, of the chosen artifact of every document of i
 Cancel envelope
 
 Cancels every document of the envelope that can still be cancelled, the way deleting a pending document cancels it: the owner, its signers and its copy receivers are told. A document already closed, one every signer has signed (its certification queued), or one being certificated, is left as it is. A notice that fails doesn't stop the other documents. Safe to repeat: a second call cancels nothing and answers each document's status.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2F%7BenvelopeId%7D%2Fcancel) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fcancel%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fcancel%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -6257,6 +6309,8 @@ Cancels every document of the envelope that can still be cancelled, the way dele
 Remind envelope signer
 
 Reminds a signer of the whole envelope at once: one message, the envelope's invitation sent again from their first link, listing the documents they still have to sign and, by e-mail, those they already signed. Paid notification methods are charged once for it, for each message that goes out. Each document they still have to sign records a `signature_requested` event, as the invitation does.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2F%7BenvelopeId%7D%2Fsigners%2F%7BsignerId%7D%2Fresend) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fsigners%252F%257BsignerId%257D%252Fresend%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fsigners%252F%257BsignerId%257D%252Fresend%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -6411,6 +6465,8 @@ Estimate envelope reminder cost
 
 What reminding a signer of the whole envelope would cost, sending and charging nothing. The reminder is one message per notification method for all of the envelope's documents, so it costs what one document's reminder costs, whatever the number of documents, at the workspace's reminder prices: nothing by e-mail and the WhatsApp resend price by WhatsApp, unless its plan prices them otherwise. Answers as a document's reminder estimate. It does not check whether a reminder would be accepted now: the reminder itself refuses a closed envelope (`409`), and a signer with nothing left to sign or one reminded too recently or too often (`400`).
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2F%7BenvelopeId%7D%2Fsigners%2F%7BsignerId%7D%2Festimate-resend-cost) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fsigners%252F%257BsignerId%257D%252Festimate-resend-cost%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fsigners%252F%257BsignerId%257D%252Festimate-resend-cost%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -6498,6 +6554,8 @@ What reminding a signer of the whole envelope would cost, sending and charging n
 Add document to envelope
 
 Add a document to an open envelope for some of its signers. The document is checked as on creation: a `metadata_ready` document of the workspace with no assignment, signed on its virtual page or, with `collect`, on the fields placed in `entries`, with its own `expires_at` and `copy_receiver_ids`. An envelope holds up to 20 documents, and 60 over its life, ones taken out included: past that, adding answers `400` and sends nothing. It charges only its digital-certificate signatures, the envelope having paid for its document and its signers' notifications and identity checks when it was sent, and goes last in the envelope's order; a signer whose identity check the envelope approved is verified on it too. Each chosen signer is sent the envelope's invitation again, through the methods and with the link of their first invitation, now listing the new document, even once the document that invitation was sent from is taken out; the other signers hear nothing. The signers are the envelope's own: no one new joins once it was sent. Needs the Envelopes feature on the workspace's plan, as creating does. A refused request creates and charges nothing; `errors` names every field at fault.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2F%7BenvelopeId%7D%2Fdocuments) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fdocuments%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fdocuments%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -6655,6 +6713,8 @@ Take document out of envelope
 
 Take an open document out of the envelope: it is cancelled as cancelling the envelope cancels it, its owner, signers and copy receivers told in a notice naming the envelope, and it is no longer listed; the other documents carry on. Out of the envelope, `GET /v1/documents/{documentId}?expand=envelope_id` reads null for it; a signer whose invitation link was sent from it keeps reaching the envelope's other documents with that link, so it can't be deleted on its own (`409` with code `EnvelopeOpen`) until every document of the envelope is closed. A document that is not in the envelope, or was taken out already, answers `404`.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2F%7BenvelopeId%7D%2Fdocuments%2F%7BdocumentId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fdocuments%252F%257BdocumentId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fdocuments%252F%257BdocumentId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -6756,6 +6816,8 @@ When `include_standard` is enabled, records of type `signature`, `initial` and `
 
 To find the fields a sender can place on a document or template, list with `include_standard=true`: the result is every active field definition, signature fields included, and each one's `id` is the `field_id` to place.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -6829,6 +6891,8 @@ To find the fields a sender can place on a document or template, list with `incl
 Create field
 
 Create a field definition in the workspace.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -6921,6 +6985,8 @@ Get field
 
 Retrieve a single field definition.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields%2F%7BfieldId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%252F%257BfieldId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%252F%257BfieldId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -6987,6 +7053,8 @@ Retrieve a single field definition.
 Update field
 
 Update a field definition.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields%2F%7BfieldId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%252F%257BfieldId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%252F%257BfieldId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -7080,6 +7148,8 @@ Delete field
 
 Delete a field definition.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields%2F%7BfieldId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%252F%257BfieldId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%252F%257BfieldId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -7148,6 +7218,8 @@ Delete a field definition.
 Validate field value
 
 Validate an input value against a field definition. Typically called with a signer access code during the signing flow.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields%2F%7BfieldId%7D%2Fvalidate) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%252F%257BfieldId%257D%252Fvalidate%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%252F%257BfieldId%257D%252Fvalidate%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -7274,6 +7346,8 @@ Validate an input value against a field definition. Typically called with a sign
 Validate multiple field values
 
 Validate multiple input values at once. The request body is a JSON array of `{field_id, value}` objects.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields%2Fvalidate-multiple) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%252Fvalidate-multiple%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%252Fvalidate-multiple%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -7404,6 +7478,8 @@ List field types
 
 List the types a workspace can create field definitions with (`POST /v1/accounts/{accountId}/fields`). The built-in `signature`, `initial` and `signatureDate` types are not listed: they can't be created, and their definitions come from `GET /v1/accounts/{accountId}/fields?include_standard=true`. `cpf` expects 11 digits; `cnpj` accepts 14-char values (letters A-Z allowed in positions 1–12 per the CNPJ Alfanumérico rule; check digits 13–14 stay numeric). Punctuation is ignored during validation.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Ffield-types) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Ffield-types%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Ffield-types%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "responses": {
@@ -7451,452 +7527,13 @@ List the types a workspace can create field definitions with (`POST /v1/accounts
 }
 ```
 
-## `GET /v1/users/self/mfa`
-
-List two-factor methods
-
-The authenticated user's enrolled two-factor methods and how many recovery codes remain unused.
-
-```json
-{
-  "responses": {
-    "200": {
-      "description": "Enrolled methods",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Envelope"
-              },
-              {
-                "properties": {
-                  "data": {
-                    "properties": {
-                      "methods": {
-                        "type": "array",
-                        "items": {
-                          "properties": {
-                            "id": {
-                              "type": "string",
-                              "example": "a1b2c3d4e5f60718293a4b5c6d7e8f90"
-                            },
-                            "type": {
-                              "type": "string",
-                              "example": "Totp"
-                            },
-                            "label": {
-                              "type": "string",
-                              "example": "My phone"
-                            },
-                            "confirmed_at": {
-                              "type": "string",
-                              "format": "date-time",
-                              "example": "2026-09-09T14:21:03Z"
-                            },
-                            "last_used_at": {
-                              "type": "string",
-                              "format": "date-time",
-                              "example": "2026-09-09T18:02:44Z"
-                            }
-                          },
-                          "type": "object"
-                        }
-                      },
-                      "recovery_codes_remaining": {
-                        "type": "integer",
-                        "example": 8
-                      }
-                    },
-                    "type": "object"
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          }
-        }
-      }
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
-    "500": {
-      "$ref": "#/components/responses/ServerError"
-    }
-  },
-  "security": [
-    {
-      "bearerAuth": []
-    },
-    {
-      "apiKeyAuth": []
-    }
-  ]
-}
-```
-
-## `POST /v1/users/self/mfa/totp`
-
-Start authenticator enrollment
-
-Creates an unconfirmed authenticator method and returns the shared secret. The secret is returned only by this call and cannot be retrieved again. Two-factor authentication is not active until the enrollment is confirmed.
-
-```json
-{
-  "requestBody": {
-    "content": {
-      "application/json": {
-        "schema": {
-          "properties": {
-            "label": {
-              "type": "string",
-              "example": "My phone"
-            }
-          },
-          "type": "object"
-        }
-      }
-    }
-  },
-  "responses": {
-    "200": {
-      "description": "Enrollment started",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Envelope"
-              },
-              {
-                "properties": {
-                  "data": {
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "example": "a1b2c3d4e5f60718293a4b5c6d7e8f90"
-                      },
-                      "secret": {
-                        "type": "string",
-                        "example": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
-                      },
-                      "provisioning_uri": {
-                        "type": "string",
-                        "example": "otpauth://totp/user%40example.com?issuer=Assinafy&secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
-                      }
-                    },
-                    "type": "object"
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          }
-        }
-      }
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
-    "500": {
-      "$ref": "#/components/responses/ServerError"
-    }
-  },
-  "security": [
-    {
-      "bearerAuth": []
-    },
-    {
-      "apiKeyAuth": []
-    }
-  ]
-}
-```
-
-## `PUT /v1/users/self/mfa/totp/confirm`
-
-Confirm authenticator enrollment
-
-Activates the method by proving one live code from the NEW device (`code`). Returns the recovery codes, which are shown only once and cannot be retrieved again. From this point every login requires a second factor. If the user already has a confirmed method of the same type, confirming REPLACES it — the old one is soft-deleted and recovery codes are reissued — so this call additionally requires re-authentication via `password` or `reauth_code` (a live code from the CURRENT device, or one of the existing recovery codes), exactly like disabling a method. First-time enrollment needs neither.
-
-```json
-{
-  "requestBody": {
-    "required": true,
-    "content": {
-      "application/json": {
-        "schema": {
-          "required": [
-            "id",
-            "code"
-          ],
-          "properties": {
-            "id": {
-              "type": "string",
-              "example": "a1b2c3d4e5f60718293a4b5c6d7e8f90"
-            },
-            "code": {
-              "description": "Live code from the NEW device being confirmed.",
-              "type": "string",
-              "example": "123456"
-            },
-            "password": {
-              "description": "Re-authentication proof, required only when replacing an existing confirmed method.",
-              "type": "string",
-              "format": "password"
-            },
-            "reauth_code": {
-              "description": "Re-authentication proof alternative to password: a live code from the CURRENT device, or a recovery code. Required only when replacing an existing confirmed method.",
-              "type": "string"
-            }
-          },
-          "type": "object"
-        }
-      }
-    }
-  },
-  "responses": {
-    "200": {
-      "description": "Two-factor enabled",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Envelope"
-              },
-              {
-                "properties": {
-                  "data": {
-                    "properties": {
-                      "recovery_codes": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "example": "ABCD-EFGH-JKMN"
-                        }
-                      }
-                    },
-                    "type": "object"
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          }
-        }
-      }
-    },
-    "400": {
-      "$ref": "#/components/responses/ValidationError",
-      "description": "Invalid enrollment code, or — when replacing an existing method — missing or invalid re-authentication."
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
-    "404": {
-      "$ref": "#/components/responses/NotFound"
-    },
-    "500": {
-      "$ref": "#/components/responses/ServerError"
-    }
-  },
-  "security": [
-    {
-      "bearerAuth": []
-    },
-    {
-      "apiKeyAuth": []
-    }
-  ]
-}
-```
-
-## `POST /v1/users/self/mfa/recovery-codes`
-
-Regenerate recovery codes
-
-Issues a fresh set of ten recovery codes and invalidates the previous set. Requires the current password, a live authenticator code, or one of the existing recovery codes (which is then consumed).
-
-```json
-{
-  "requestBody": {
-    "required": true,
-    "content": {
-      "application/json": {
-        "schema": {
-          "properties": {
-            "password": {
-              "type": "string",
-              "format": "password"
-            },
-            "code": {
-              "description": "A live 6-digit authenticator code, or one of the existing recovery codes.",
-              "type": "string",
-              "example": "123456"
-            }
-          },
-          "type": "object"
-        }
-      }
-    }
-  },
-  "responses": {
-    "200": {
-      "description": "New recovery codes",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Envelope"
-              },
-              {
-                "properties": {
-                  "data": {
-                    "properties": {
-                      "recovery_codes": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "example": "ABCD-EFGH-JKMN"
-                        }
-                      }
-                    },
-                    "type": "object"
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          }
-        }
-      }
-    },
-    "400": {
-      "$ref": "#/components/responses/ValidationError"
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
-    "500": {
-      "$ref": "#/components/responses/ServerError"
-    }
-  },
-  "security": [
-    {
-      "bearerAuth": []
-    },
-    {
-      "apiKeyAuth": []
-    }
-  ]
-}
-```
-
-## `DELETE /v1/users/self/mfa/{customId}`
-
-Remove a two-factor method
-
-Removes an enrolled method. Requires the current password, a live authenticator code, or one of the existing recovery codes (which is then consumed), so that a stolen session cannot silently disable two-factor authentication. Removing the last method also discards the recovery codes.
-
-```json
-{
-  "parameters": [
-    {
-      "name": "customId",
-      "in": "path",
-      "required": true,
-      "schema": {
-        "type": "string"
-      }
-    }
-  ],
-  "requestBody": {
-    "required": true,
-    "content": {
-      "application/json": {
-        "schema": {
-          "properties": {
-            "password": {
-              "type": "string",
-              "format": "password"
-            },
-            "code": {
-              "description": "A live 6-digit authenticator code, or one of the existing recovery codes.",
-              "type": "string",
-              "example": "123456"
-            }
-          },
-          "type": "object"
-        }
-      }
-    }
-  },
-  "responses": {
-    "200": {
-      "description": "Method removed",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Envelope"
-              },
-              {
-                "properties": {
-                  "data": {
-                    "properties": {
-                      "is_mfa_enabled": {
-                        "type": "boolean",
-                        "example": false
-                      }
-                    },
-                    "type": "object"
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          }
-        }
-      }
-    },
-    "400": {
-      "$ref": "#/components/responses/ValidationError"
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
-    "404": {
-      "$ref": "#/components/responses/NotFound"
-    },
-    "500": {
-      "$ref": "#/components/responses/ServerError"
-    }
-  },
-  "security": [
-    {
-      "bearerAuth": []
-    },
-    {
-      "apiKeyAuth": []
-    }
-  ]
-}
-```
-
 ## `GET /v1/documents/{documentId}/notification-history`
 
 Get notification history with delivery times
 
 Each signer of the document's assignment, in the order **Get document** lists them, with its `notification_history` as **Get document** gives it, each entry adding `delivered_at` and `opened_at`, `null` until then: an e-mail's first delivery and its first open or click; a WhatsApp message's delivery and read as WhatsApp last reported them. `opened_at` is a hint, not proof: a mail app or a link scanner can open a message before anyone reads it, and blocked images or WhatsApp read receipts turned off hide an open. An empty list for a document not sent yet. Reachable with the `documents:read` OAuth scope.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fnotification-history) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fnotification-history%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fnotification-history%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -8023,6 +7660,8 @@ Get the workspace notification policy
 
 Which document alerts this workspace sends, set by its owners. Every member can read it; `editable` says whether the requesting user can change it. Not available to third-party OAuth applications (`403`), whatever their scopes. Assinafy's own apps can reach it.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fnotification-policy) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fnotification-policy%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fnotification-policy%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -8077,6 +7716,8 @@ Which document alerts this workspace sends, set by its owners. Every member can 
 Update the workspace notification policy
 
 Owners only (`403` for other members). Merges the supplied fields: send only `events` keys you want to change, and/or `owners_receive_all`. An event set to `false` reaches nobody in this workspace, on any channel, whatever each member's own preferences; the identity review e-mail is the exception and is always sent, because the signer cannot continue without it. An unknown field or code, a non-boolean value or an empty body is rejected with `400` and nothing is written. Returns the full policy.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fnotification-policy) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fnotification-policy%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fnotification-policy%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -8155,6 +7796,8 @@ Get my notification preferences
 
 Which owner-facing document notifications the authenticated user receives by e-mail. All thirteen keys are always returned; everything defaults to `true`. Account and security e-mail (welcome, password reset, invitations, account deletion) is not configurable and never appears here. Not available to third-party OAuth applications (`403`), whatever their scopes: these are the user's personal settings. Assinafy's own apps can reach it.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fusers%2Fself%2Fnotification-preferences) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fusers%252Fself%252Fnotification-preferences%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fusers%252Fself%252Fnotification-preferences%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "responses": {
@@ -8204,6 +7847,8 @@ Which owner-facing document notifications the authenticated user receives by e-m
 Update my notification preferences
 
 Merges the supplied map into the authenticated user's preferences. Send only the keys you want to change — omitted keys keep their current value. Setting a key to `false` stops that e-mail for this user in every account they belong to. Returns the full map. An unknown code, a non-boolean value, or an empty body is rejected with 400 and nothing is written. Not available to third-party OAuth applications (`403`), whatever their scopes: these are the user's personal settings. Assinafy's own apps can reach it.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fusers%2Fself%2Fnotification-preferences) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fusers%252Fself%252Fnotification-preferences%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fusers%252Fself%252Fnotification-preferences%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -8284,6 +7929,8 @@ Implements the RFC 6749 §5.1/§5.2 token-endpoint body contract in
      *         the user's own token instead of holding unattended API access.
 
 Replaying a refresh token already rotated ends the whole authorization. For Assinafy's own apps it ends that device's session.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Foauth%2Ftoken) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Foauth%252Ftoken%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Foauth%252Ftoken%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -8413,6 +8060,8 @@ Revoke a token
 
 Revokes an access or refresh token. A refresh token ends the whole authorization; for Assinafy's own apps, it ends that device's session, and the authorization stays. Every token outcome always returns 200 — including a token that does not exist, is already revoked, or is malformed — so the endpoint can never be used to probe whether a token exists. The one exception is failed client authentication, which returns 401.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Foauth%2Frevoke) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Foauth%252Frevoke%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Foauth%252Frevoke%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "requestBody": {
@@ -8467,6 +8116,8 @@ Revokes an access or refresh token. A refresh token ends the whole authorization
 OpenID Connect userinfo
 
 Claims about the user who authorized this token. Requires the openid scope; name requires profile and email requires email. Per OIDC Core §5.3.2, the response is a flat JSON object of claims — never this API's usual `{status, data, message}` envelope.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Foauth%2Fuserinfo) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Foauth%252Fuserinfo%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Foauth%252Fuserinfo%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -8533,6 +8184,8 @@ Claims about the user who authorized this token. Requires the openid scope; name
 Download document thumbnail
 
 Download the thumbnail image of a document's first page.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fthumbnail) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fthumbnail%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fthumbnail%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -8603,6 +8256,8 @@ Download the thumbnail image of a document's first page.
 Download document page
 
 Download the rendered image of a specific document page.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fpages%2F%7BpageId%7D%2Fdownload) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fpages%252F%257BpageId%257D%252Fdownload%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fpages%252F%257BpageId%257D%252Fdownload%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -8683,6 +8338,8 @@ View public document
 
 Retrieve a publicly shared document by ID. Public endpoint.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fpublic%2Fdocuments%2F%7BdocumentId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fpublic%252Fdocuments%252F%257BdocumentId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fpublic%252Fdocuments%252F%257BdocumentId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -8736,6 +8393,8 @@ Retrieve a publicly shared document by ID. Public endpoint.
 Send access token for public document
 
 Sends the signer this document's signature request again, by e-mail, with its existing link, and its verification code when the signer's verification method uses one: nothing is renewed. A `200` means the request was accepted, not that the e-mail was delivered. The document must be pending signature and within its deadline, and `recipient` must be the e-mail address of a signer of the document who has not signed yet and whose turn has come. A signer gets it through this route at most once every two minutes, whoever asks; an envelope's documents share the signer's one interval. A send that failed may still have gone out, so it counts, unless it was refused before sending. Public endpoint.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fpublic%2Fdocuments%2F%7BdocumentId%7D%2Fsend-token) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fpublic%252Fdocuments%252F%257BdocumentId%257D%252Fsend-token%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fpublic%252Fdocuments%252F%257BdocumentId%257D%252Fsend-token%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -8936,6 +8595,8 @@ Get my push notification preferences
 
 Which document alerts the authenticated user receives as push notifications on their phones, separate from the e-mail preferences. Every key is always returned; everything defaults to `true`. New keys may be added. Not available to third-party OAuth applications (`403`), whatever their scopes: these are the user's personal settings. Assinafy's own apps can reach it.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fusers%2Fself%2Fpush-preferences) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fusers%252Fself%252Fpush-preferences%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fusers%252Fself%252Fpush-preferences%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "responses": {
@@ -8985,6 +8646,8 @@ Which document alerts the authenticated user receives as push notifications on t
 Update my push notification preferences
 
 Merges the supplied map into the authenticated user's push preferences. Send only the keys you want to change — omitted keys keep their current value. Setting a key to `false` stops that push for this user in every account they belong to; e-mail is not affected. Returns the full map. An unknown code, a non-boolean value, or an empty body is rejected with 400 and nothing is written. Not available to third-party OAuth applications (`403`), whatever their scopes: these are the user's personal settings. Assinafy's own apps can reach it.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fusers%2Fself%2Fpush-preferences) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fusers%252Fself%252Fpush-preferences%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fusers%252Fself%252Fpush-preferences%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -9047,7 +8710,9 @@ Merges the supplied map into the authenticated user's push preferences. Send onl
 
 Schedule an assignment
 
-Keeps a **Create assignment** request and makes it at `send_at`, as the member who scheduled it, through the same checks and charges as **Create assignment** then. Nothing is sent or charged now, and nothing changes for the document: it can still be sent at once, and the scheduled send then fails when it goes. A document takes one pending scheduled send at a time, counting one being sent. The request is checked now as **Estimate assignment cost** checks it (the method, each signer's methods, the plan's features), and each signer named must be a contact of the workspace; the balance is checked when it is sent. A job checks every five minutes and makes the sends that are due. On a free plan whose daily signer email limit has no room for its invitations then, it is not failed: it stays `pending` with `next_attempt_at` set to when the room is there, the workspace's other due sends waiting behind it in `send_at` order, for up to 7 days after `send_at`, after which it fails. Any other send that can't be made then becomes `failed` with the reason, nothing is charged, and the member who scheduled it is e-mailed; if that member has left the workspace, it is not made as anyone else: it fails and the workspace's active owners are e-mailed. **List scheduled sends**, **Cancel a scheduled send** and **Send a scheduled send now** follow it. Free workspaces can schedule assignments for up to three signers (`403 FreePlanSignerLimit`).
+Keeps a **Create assignment** request and makes it at `send_at`, as the member who scheduled it, through the same checks and charges as **Create assignment** then. Nothing is sent or charged now, and nothing changes for the document: it can still be sent at once, and the scheduled send then fails when it goes. A document takes one pending scheduled send at a time, counting one being sent. The request is checked now as **Estimate assignment cost** checks it (the method, each signer's methods, the plan's features), and each signer named must be a contact of the workspace; the balance is checked when it is sent. A job checks every five minutes and makes the sends that are due. On a free plan whose daily signer email limit has no room for its invitations then, it is not failed: it stays `pending` with `next_attempt_at` set to when the room is there, the workspace's other due sends waiting behind it in `send_at` order, for up to 7 days after `send_at`, after which it fails. Any other send that can't be made then becomes `failed` with the reason, nothing is charged, and the member who scheduled it is e-mailed; if that member has left the workspace, it is not made as anyone else: it fails and the workspace's active owners are e-mailed. **List scheduled sends**, **Cancel a scheduled send** and **Send a scheduled send now** follow it. Free workspaces can schedule assignments for up to three signers by default (`403 FreePlanSignerLimit` when the workspace exceeds its limit).
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fscheduled-sends) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fscheduled-sends%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fscheduled-sends%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -9164,7 +8829,7 @@ Keeps a **Create assignment** request and makes it at `send_at`, as the member w
       "$ref": "#/components/responses/Unauthorized"
     },
     "403": {
-      "description": "The free workspace exceeds three signers (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or a role.",
+      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or a role.",
       "content": {
         "application/json": {
           "schema": {
@@ -9237,6 +8902,8 @@ Keeps a **Create assignment** request and makes it at `send_at`, as the member w
 List scheduled sends
 
 The workspace's scheduled sends, assignments and envelopes, newest first, whatever their status. Paged: 20 per page by default; the `X-Pagination-Total-Count`, `X-Pagination-Page-Count`, `X-Pagination-Current-Page` and `X-Pagination-Per-Page` headers describe the full list. An OAuth app needs `documents:write` here, not only `documents:read`: a failed send's `failure_reason` can say the workspace's balance ran out or a member left, which an app learns only from a request it can make.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fscheduled-sends) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fscheduled-sends%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fscheduled-sends%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -9342,7 +9009,9 @@ The workspace's scheduled sends, assignments and envelopes, newest first, whatev
 
 Schedule an envelope
 
-Keeps a **Create envelope** request and makes it at `send_at`, as the member who scheduled it, through the same checks and charges as **Create envelope** then. Nothing is created, sent or charged now, and nothing changes for its documents: each can still be sent at once, and the scheduled send then fails when it goes. A document takes one pending scheduled send at a time, counting one being sent. The request is checked now as **Estimate envelope cost** checks it (`403 PlanRestricted` without the Envelopes feature, `403 FreePlanSignerLimit` above three signers on free plans, `400` with `errors` on the same fields); the balance is checked when it is sent. A job checks every five minutes and makes the sends that are due; failures go as for **Schedule an assignment**: `failed` with the reason, nothing charged, the member who scheduled it e-mailed, or the workspace's active owners if that member has left. An `Idempotency-Key` is not read here: each call keeps one send. An assignment is scheduled on its document (**Schedule an assignment**).
+Keeps a **Create envelope** request and makes it at `send_at`, as the member who scheduled it, through the same checks and charges as **Create envelope** then. Nothing is created, sent or charged now, and nothing changes for its documents: each can still be sent at once, and the scheduled send then fails when it goes. A document takes one pending scheduled send at a time, counting one being sent. The request is checked now as **Estimate envelope cost** checks it (`403 PlanRestricted` without the Envelopes feature, `403 FreePlanSignerLimit` above the free workspace’s signer limit, `400` with `errors` on the same fields); the balance is checked when it is sent. A job checks every five minutes and makes the sends that are due; failures go as for **Schedule an assignment**: `failed` with the reason, nothing charged, the member who scheduled it e-mailed, or the workspace's active owners if that member has left. An `Idempotency-Key` is not read here: each call keeps one send. An assignment is scheduled on its document (**Schedule an assignment**).
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fscheduled-sends) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fscheduled-sends%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fscheduled-sends%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -9459,6 +9128,8 @@ Cancel a scheduled send
 
 Cancels a `pending` scheduled send; nothing is sent or charged. A send already being sent, sent, failed or cancelled answers `409`.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fscheduled-sends%2F%7BscheduledSendId%7D%2Fcancel) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fscheduled-sends%252F%257BscheduledSendId%257D%252Fcancel%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fscheduled-sends%252F%257BscheduledSendId%257D%252Fcancel%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -9562,6 +9233,8 @@ Send a scheduled send now
 
 Makes a `pending` scheduled send's request now rather than at `send_at`: as **Create assignment** or **Create envelope** would make it then, as the member who scheduled it, with the same checks and charges. A refusal answers as that route would answer the member who scheduled it: no documents or credits left, a signer removed, the document already sent, the plan without Envelopes, a `max_total_credits` below the cost now (`409` `CreditCeilingExceeded`), the free plan's daily signer email limit with no room now (`429` `FreePlanEmailLimit`, with `Retry-After`), that member gone from the workspace (`400`) or the workspace's deletion pending (`403`); the send then stays `pending`, to go at `send_at` unless cancelled, and no one is e-mailed. A send already being sent, sent, failed or cancelled answers `409`.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fscheduled-sends%2F%7BscheduledSendId%7D%2Fsend) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fscheduled-sends%252F%257BscheduledSendId%257D%252Fsend%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fscheduled-sends%252F%257BscheduledSendId%257D%252Fsend%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -9624,7 +9297,7 @@ Makes a `pending` scheduled send's request now rather than at `send_at`: as **Cr
       "$ref": "#/components/responses/Unauthorized"
     },
     "403": {
-      "description": "The workspace's plan lacks a feature the request uses (`PlanRestricted`), the free workspace exceeds three signers (`FreePlanSignerLimit`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership, a role, or the workspace's deletion pending. The send stays `pending`.",
+      "description": "The workspace's plan lacks a feature the request uses (`PlanRestricted`), the free workspace exceeds its signer limit (`FreePlanSignerLimit`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership, a role, or the workspace's deletion pending. The send stays `pending`.",
       "content": {
         "application/json": {
           "schema": {
@@ -9773,6 +9446,8 @@ List signers
 
 List the signers of a workspace.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fsigners) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fsigners%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fsigners%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -9844,6 +9519,8 @@ List the signers of a workspace.
 Create signer
 
 Create a signer in the workspace. An undeliverable e-mail returns `400` with code `InvalidEmail`.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fsigners) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fsigners%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fsigners%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -9937,6 +9614,8 @@ Get signer
 
 Retrieve a signer's information.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fsigners%2F%7BsignerId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fsigners%252F%257BsignerId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fsigners%252F%257BsignerId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -10007,6 +9686,8 @@ Update a signer's information. Only the fields sent change; send just the ones y
 **Clearing a field:** `null` or `"` clears `email`, `whatsapp_phone_number` and `government_id` (`whatsapp_phone_number` is stored as `null` either way; the other two keep the value sent). `full_name` cannot be cleared.
 
 **Verification integrity:** `email` / `whatsapp_phone_number` cannot be changed while the signer has verified that channel on an in-flight (not yet certificated) document — the response is `400` naming the offending document(s). Already-certificated documents do not block updates, except a document of an envelope while another of the signer's documents of it is in flight. Changing a channel that has *unverified* in-flight requests, or unverified requests on a document of an envelope while another of the signer's documents of it is in flight, rotates their access/verification codes (invalidating previously sent links/OTPs); use the resend endpoint to redeliver. `full_name` can always be updated.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fsigners%2F%7BsignerId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fsigners%252F%257BsignerId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fsigners%252F%257BsignerId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -10115,6 +9796,8 @@ Delete signer
 
 Delete a signer.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fsigners%2F%7BsignerId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fsigners%252F%257BsignerId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fsigners%252F%257BsignerId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -10183,6 +9866,8 @@ Delete a signer.
 Get current signer
 
 Return the signer identified by the signer access code, including the `has_signature`/`has_initial`/`is_signature_reusable` flags and the `verification_method` of this signature request. Available before verification, so the signing page can pick the right first step.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2Fself) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252Fself%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252Fself%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -10266,6 +9951,8 @@ Workspace brand for the signing page
 
 The brand of the workspace that sent the document: its name, its colors (`primary_color` is the button background, `secondary_color` the button text, 6-digit hex without `#`) and the address of its logo, or `null` when it has none. The logo address carries no access code: append `signer-access-code` to it, as to every signer call. Available before verification and after the document is deleted, so every screen of the signing page can carry the brand. Uses the signer access code.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsign%2Ftheme) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsign%252Ftheme%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsign%252Ftheme%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "responses": {
@@ -10317,6 +10004,8 @@ The brand of the workspace that sent the document: its name, its colors (`primar
 Workspace logo for the signing page
 
 The logo image of the workspace that sent the document. Available before verification and after the document is deleted. Uses the signer access code.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsign%2Flogo) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsign%252Flogo%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsign%252Flogo%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -10389,6 +10078,8 @@ Current state of the signer's identity document verification. Backfills a pendin
 **One live session per signer:** `can_start` is true before a provider session exists, and again once that session is Expired -- the capture link lapsed before anything was submitted, so the signer may open a new one. Once a session is Pending, In Review, Approved, Declined or Abandoned it is false. A signer who reaches Declined or Abandoned cannot restart here; the account must start a whole new process (new document, new assignment). With the code of a document of an envelope, this is the signer's one check for the whole envelope, whichever of their codes of it asks.
 
 **In review:** the signer continues -- views, confirms their data and signs -- while the account reviews the result. The document is certificated only after the account approves every signer under review; if it rejects one, the document is cancelled and every signer receives the cancellation notice.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2Fidentity-verification) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252Fidentity-verification%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252Fidentity-verification%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -10484,6 +10175,8 @@ Start identity document verification
 Records the signer's biometric-processing consent and opens a provider session. Returns the hosted verification URL to redirect to. Uses the signer access code.
 
 **One live session per signer:** this succeeds when no session exists yet, or when the last one Expired (the capture link lapsed before anything was submitted); the expired session is replaced by a new one. Otherwise -- Pending, In Review, Approved, Declined or Abandoned -- it returns `400`. A resend never destroys or replaces a live provider session, and the account is billed once per signer at assignment creation, never again on a restart. Recovering from a Declined or Abandoned verification means the account must start a whole new process (new document, new assignment). With the code of a document of an envelope, it starts the signer's one check for the whole envelope: one session, whichever of their codes of it is used, billed once with the envelope.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fsigners%2Fidentity-verification) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fsigners%252Fidentity-verification%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fsigners%252Fidentity-verification%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -10602,6 +10295,8 @@ Get signer's document
 
 Return the document and the signer's assignment items, scoped to the signer access code. The response adds `current_signer`: this signer, with their `verification_method`, `notification_methods` and `completed` (whether they have already signed). Once the signer is done (signed, or the document was declined, cancelled, expired or failed; for a document of an envelope, with every document of the envelope they are on) for more than 30 minutes, or the workspace was deleted, the code is closed: this returns only `id`, `name`, `status`, `current_signer` and `certified_copy`, with `is_signer_access_closed: true` (and `envelope`, when asked for), and the signer's other endpoints answer `410`. `certified_copy` says whether the signer can ask for the certified copy again (`POST /v1/sign/certified-copy`): `available`, the `notification_method` it goes on and, for WhatsApp, `resends_left`. Unlike `GET /v1/sign`, this answers before a certificate or identity-check signer confirms their data, so their link learns its envelope here.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2F%7BsignerId%7D%2Fdocument) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252F%257BsignerId%257D%252Fdocument%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252F%257BsignerId%257D%252Fdocument%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -10686,6 +10381,8 @@ View document to sign
 Retrieve the document a signer has been invited to sign, using the signer access code. Marks the document as viewed. The assignment carries only this signer's items, and leaves out the other signers, their signing links (`signing_urls`), the copy receivers and the signing `summary`. The response adds `current_signer`: this signer, with their `verification_method`, `notification_methods` and `completed` (whether they have already signed). Returns 409 `DocumentNotReady` while the document is still being prepared (retry with backoff), and 409 `DocumentClosed` once it was declined, cancelled, expired or failed, until the code closes (don't retry). Once the signer is done (signed, or the document was declined, cancelled, expired or failed; for a document of an envelope, with every document of the envelope they are on) for more than 30 minutes, or the workspace was deleted, the code is closed: this returns only `id`, `name`, `status`, `current_signer` and `certified_copy`, with `is_signer_access_closed: true` (and `envelope`, when asked for), and the signer's other endpoints answer `410`. `certified_copy` says whether the signer can ask for the certified copy again (`POST /v1/sign/certified-copy`): `available`, the `notification_method` it goes on and, for WhatsApp, `resends_left`.
 
 **Signers whose verification method is `DigitalCertificate`** must have confirmed their data *and* accepted the terms before this returns the document; otherwise it is `400`. Both are satisfied in one call to `PUT /v1/documents/{documentId}/signers/confirm-data` with `has_accepted_terms: true`, so send that before this endpoint — the `has_accepted_terms` query parameter here is too late to open the gate. `PUT /v1/signers/accept-terms` also works and is never gated.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsign) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsign%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsign%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -10872,6 +10569,8 @@ Retrieve the document a signer has been invited to sign, using the signer access
 Sign assignment items
 
 Sign a document with input fields (collect method): submit the signer's item values, completing their items. An item left out is filled when it can be: a read-only field (the signature date) takes its own value and an optional one stays empty; one the signer must give is refused. Signing again after the signer has signed changes nothing and returns `200` with the current assignment, even once that signature closed the document. For **virtual** assignments the signer must first confirm their data via `PUT /v1/documents/{documentId}/signers/confirm-data`, otherwise this returns `400` (Signer data must be confirmed before signing). On a `collect` assignment the signer must have both a `signature` and an `initial` image stored (`POST /v1/signature`), even when the document has no `initial` field; otherwise this returns `400`. Signers whose verification method is `DigitalCertificate` cannot use this endpoint — their signature must be produced through `POST /v1/signers/certificate/start` + `/complete`, and this returns `400`. The request body is a JSON array of item entries; on a `virtual` assignment it is ignored, so send an empty array. Uses the signer access code. With the code of a document of an envelope, it acts on the signer's request on the document the route names, if that document is in the same envelope, carrying the code's e-mail or WhatsApp verification there.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -11082,6 +10781,8 @@ Reject (decline) assignment
 
 The signer declines to sign the document, giving a reason. Uses the signer access code. With the code of a document of an envelope, it acts on the signer's request on the document the route names, if that document is in the same envelope, carrying the code's e-mail or WhatsApp verification there.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Freject) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Freject%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Freject%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -11224,6 +10925,8 @@ The signer declines to sign the document, giving a reason. Uses the signer acces
 Sign multiple documents
 
 Sign several documents in one request, for a signer with multiple pending documents. Each document must be prepared for the **virtual** signature method. A listed document the signer already signed is left as it is. Uses the signer access code.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fsigners%2Fdocuments%2Fsign-multiple) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fsigners%252Fdocuments%252Fsign-multiple%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fsigners%252Fdocuments%252Fsign-multiple%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -11371,6 +11074,8 @@ Decline multiple documents
 
 Decline several documents in one request. Uses the signer access code.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fsigners%2Fdocuments%2Fdecline-multiple) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fsigners%252Fdocuments%252Fdecline-multiple%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fsigners%252Fdocuments%252Fdecline-multiple%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "requestBody": {
@@ -11512,6 +11217,8 @@ Verify signer code (OTP)
 
 Submit the verification code (OTP) sent to the signer to unlock the signing flow. Uses the signer access code. 5 wrong codes within 15 minutes of the first one lock the request until those 15 minutes end: every attempt, the right code included, returns `429`. A right code clears the count. With the code of a document of an envelope, the code of the signer's envelope invitation is accepted too, and wrong codes on any of their documents of the envelope count together.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fverify) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fverify%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fverify%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "requestBody": {
@@ -11638,6 +11345,8 @@ Submit the verification code (OTP) sent to the signer to unlock the signing flow
 Confirm signer data
 
 The signer confirms or updates their data before signing. Only `email`, `whatsapp_phone_number` and `has_accepted_terms` are read; other keys are ignored. Uses the signer access code. With the code of a document of an envelope, it acts on the signer's request on the document the route names, if that document is in the same envelope, carrying the code's e-mail or WhatsApp verification there. The code's own document, taken out of its envelope, takes the confirmation too while a document of the envelope still awaits signatures: it signs nothing (that document stays cancelled) and opens the reads a certificate or identity-check signer's method gates, so the signer reaches the documents left.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fsigners%2Fconfirm-data) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fsigners%252Fconfirm-data%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fsigners%252Fconfirm-data%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -11778,6 +11487,8 @@ Accept terms (signer)
 
 Record that the signer accepted the terms of use. Uses the signer access code.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fsigners%2Faccept-terms) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fsigners%252Faccept-terms%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fsigners%252Faccept-terms%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "responses": {
@@ -11888,6 +11599,8 @@ Record that the signer accepted the terms of use. Uses the signer access code.
 Upload signature image
 
 Upload the signer's signature (or initials) image as the raw request body, a PNG or JPEG file. Uses the signer access code. The image is stored on the signer, one per `type`, and serves all of their documents: an upload replaces the previous image of its type, and a document is stamped with the image stored when it is certificated, so documents signed earlier and not yet certificated get the new one too. An image larger than 1000 px on a side is scaled down to fit; transparency is kept.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fsignature) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fsignature%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fsignature%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -12004,6 +11717,8 @@ Download signature image
 
 Download the signer's stored signature/initials image. Uses the signer access code.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsignature%2F%7BsignatureType%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsignature%252F%257BsignatureType%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsignature%252F%257BsignatureType%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -12059,6 +11774,8 @@ Download the signer's stored signature/initials image. Uses the signer access co
 List signer's documents
 
 List the documents a signer is party to. Accepts either the signer access code or the account's own credentials (API key or bearer token) — with account credentials, the signer must belong to that account's workspace. With the signer access code, `signerId` must be the code's own signer (otherwise `403`), only documents whose signing step has been reached are listed (for the code of a document of an envelope, only that envelope's documents), and each assignment leaves out `signing_urls`, has only the signer's own `items`, and gives every other signer and copy receiver, in `signers`, `copy_receivers` and `summary.signers`, with `email`, `whatsapp_phone_number` and `government_id` null, `notification_history` empty, and `identity_verification_status` null where present.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2F%7BsignerId%7D%2Fdocuments) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252F%257BsignerId%257D%252Fdocuments%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252F%257BsignerId%257D%252Fdocuments%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -12235,6 +11952,8 @@ Search signer's documents
 
 Search the documents a signer is party to (compact representation). Accepts either the signer access code or the account's own credentials (API key or bearer token) — with account credentials, the signer must belong to that account's workspace. With the signer access code, `signerId` must be the code's own signer (otherwise `403`), only documents whose signing step has been reached are listed (for the code of a document of an envelope, only that envelope's documents), and each assignment leaves out `signing_urls`.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2F%7BsignerId%7D%2Fdocuments%2Fsearch) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252F%257BsignerId%257D%252Fdocuments%252Fsearch%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252F%257BsignerId%257D%252Fdocuments%252Fsearch%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -12407,6 +12126,8 @@ Download the document to sign
 
 The original of a document the signer still has to sign, with their access code (`signer-access-code`). Only `original` is available (`403` otherwise): the certified copy is sent to the signer by e-mail or WhatsApp. A request without an access code, such as a link from an older completion e-mail, is redirected (`302`) to the expired-link page, with a `?token=` the page can ask for the certified copy with when the signer and document match a completed signature request.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2F%7BsignerId%7D%2Fdocuments%2F%7BdocumentId%7D%2Fdownload%2F%7BartifactName%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252F%257BsignerId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fdownload%252F%257BartifactName%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252F%257BsignerId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fdownload%252F%257BartifactName%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -12534,6 +12255,8 @@ The original of a document the signer still has to sign, with their access code 
 Send the certified copy again
 
 Sends the signer their certified document again, with a download link valid for 30 minutes. It goes on the channel of the signature request (e-mail when the request used e-mail, otherwise WhatsApp) and only to the e-mail or number the signing messages went to, never to a changed signer record. Works with the signer's access code after they signed, including once the code is closed and after the workspace is deleted. E-mail: once every 2 minutes and 10 times in 24 hours. WhatsApp: once per signature request; after that the signer must ask the sender. `certified_copy` on `GET /v1/sign` says whether it is available.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fsign%2Fcertified-copy) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fsign%252Fcertified-copy%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fsign%252Fcertified-copy%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -12757,6 +12480,8 @@ Download the certified copy from a sent link
 
 The link in the completion and re-send messages. Valid 7 days in the completion message and 30 minutes when re-sent. Add `/pades` for the PAdES version on documents that have one. An expired or unknown link is redirected (`302`) to the expired-link page; for a known link the redirect carries `?token=`, with which the page can ask for a new one (`POST /v1/signers/downloads/{token}/resend`).
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2Fdownloads%2F%7Btoken%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252Fdownloads%252F%257Btoken%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252Fdownloads%252F%257Btoken%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -12827,6 +12552,8 @@ Send the certified copy again from an expired link
 
 Used by the page an expired download link leads to. Works with the link's token even after it expired, and on the same terms as `POST /v1/sign/certified-copy`: the request's channel, only the e-mail or number of the signing, the same limits. Copy receivers' links have no signature request (`409`).
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fsigners%2Fdownloads%2F%7Btoken%7D%2Fresend) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fsigners%252Fdownloads%252F%257Btoken%257D%252Fresend%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fsigners%252Fdownloads%252F%257Btoken%257D%252Fresend%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -12890,7 +12617,7 @@ Used by the page an expired download link leads to. Works with the link's token 
       "description": "Unknown link."
     },
     "409": {
-      "description": "Nothing can be sent from here (copy receiver, Bypass signer, no recorded contact, or the document is not certified): ask the sender."
+      "description": "Nothing can be sent from here (copy receiver, no recorded contact, or the document is not certified): ask the sender."
     },
     "429": {
       "description": "E-mail: asked again within 2 minutes or more than 10 times in 24 hours. WhatsApp: already re-sent once."
@@ -12903,154 +12630,13 @@ Used by the page an expired download link leads to. Works with the link's token 
 }
 ```
 
-## `POST /v1/authentication/social-login`
-
-Social login
-
-Exchange a token from a social login provider (currently only `google`) for an Assinafy access token.
-
-```json
-{
-  "requestBody": {
-    "required": true,
-    "content": {
-      "application/json": {
-        "schema": {
-          "required": [
-            "provider",
-            "token",
-            "has_accepted_terms"
-          ],
-          "properties": {
-            "provider": {
-              "type": "string",
-              "enum": [
-                "google"
-              ],
-              "example": "google"
-            },
-            "token": {
-              "description": "Access/ID token from the provider.",
-              "type": "string",
-              "example": "yOTUvImV4cCI6MTY3OTY1ODY5NS..."
-            },
-            "has_accepted_terms": {
-              "type": "boolean",
-              "example": true
-            }
-          },
-          "type": "object"
-        }
-      }
-    }
-  },
-  "responses": {
-    "200": {
-      "description": "Access token, user and accounts",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Envelope"
-              },
-              {
-                "properties": {
-                  "data": {
-                    "$ref": "#/components/schemas/AuthSession"
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          }
-        }
-      }
-    },
-    "400": {
-      "$ref": "#/components/responses/ValidationError"
-    },
-    "500": {
-      "$ref": "#/components/responses/ServerError"
-    }
-  },
-  "security": []
-}
-```
-
-## `POST /v1/auth/link-social-login`
-
-Link social login
-
-Link a social-login provider account to the authenticated user.
-
-```json
-{
-  "requestBody": {
-    "required": true,
-    "content": {
-      "application/json": {
-        "schema": {
-          "required": [
-            "provider",
-            "token"
-          ],
-          "properties": {
-            "provider": {
-              "type": "string",
-              "enum": [
-                "google"
-              ],
-              "example": "google"
-            },
-            "token": {
-              "description": "Token from the provider.",
-              "type": "string"
-            }
-          },
-          "type": "object"
-        }
-      }
-    }
-  },
-  "responses": {
-    "200": {
-      "description": "Provider linked",
-      "content": {
-        "application/json": {
-          "schema": {
-            "$ref": "#/components/schemas/Envelope"
-          }
-        }
-      }
-    },
-    "400": {
-      "$ref": "#/components/responses/ValidationError"
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
-    "500": {
-      "$ref": "#/components/responses/ServerError"
-    }
-  },
-  "security": [
-    {
-      "bearerAuth": []
-    },
-    {
-      "apiKeyAuth": []
-    }
-  ]
-}
-```
-
 ## `GET /v1/accounts/{accountId}/stats`
 
 Account document KPIs
 
 Precomputed per-account document-funnel KPIs. `granularity=monthly` (default) returns the last 12 months, most recent first; `granularity=daily` with `month=YYYY-MM` returns that month's days. Series are zero-filled. Requires the `account:read` OAuth scope.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fstats) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fstats%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fstats%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -13135,6 +12721,8 @@ My cross-account document KPIs
 
 The authenticated user's document-funnel KPIs summed across all accounts they currently belong to. `granularity=monthly` (default) returns the last 12 months, most recent first; `granularity=daily` with `month=YYYY-MM` returns that month's days. Series are zero-filled. Not available to OAuth access tokens (`403`): a token is bound to one workspace, so an OAuth app reads that workspace's figures from **Account document KPIs** instead.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fusers%2Fself%2Fstats) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fusers%252Fself%252Fstats%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fusers%252Fself%252Fstats%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -13215,6 +12803,8 @@ List tags
 
 List the tags of a workspace.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftags) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftags%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftags%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -13275,6 +12865,8 @@ List the tags of a workspace.
 Create tag
 
 Create a tag in the workspace. Names are unique per workspace (case-insensitive); a collision returns 409.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftags) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftags%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftags%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -13386,6 +12978,8 @@ Update tag
 
 Update a tag's name or color.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftags%2F%7BtagId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftags%252F%257BtagId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftags%252F%257BtagId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -13479,6 +13073,8 @@ Delete tag
 
 Delete a tag. Pass `?force=true` to detach it from any documents/templates it is attached to.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftags%2F%7BtagId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftags%252F%257BtagId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftags%252F%257BtagId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -13570,6 +13166,8 @@ The `status` field of a template is one of:
 | `ready` | The template is ready to use. |
 | `failed` | The template processing has failed. |
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftemplates) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftemplates%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftemplates%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -13636,6 +13234,8 @@ The `status` field of a template is one of:
 Create document from template
 
 Generate a new document from a template. The request is checked (roles, fields, balance) before it returns, but the assignment is created in the background, so the response has `status: uploaded` and `assignment: null`. Follow the outcome on `GET /v1/documents/{documentId}` or through webhooks: when the send succeeds the status moves to `pending_signature` and `assignment_created` is sent; when it fails the status becomes `failed`, `document_processing_failed` is sent with the reason, and nothing is charged. When the template has fields, every signing role used must have at least one field; otherwise `400`. A template with placed signer fields sends a `collect` assignment, so it cannot take a `DigitalCertificate` signer (`400`); certificate signing needs a template without placed signer fields. Provide one signer entry per template role. An entry with `id` uses that existing signer; an entry with `email` reuses the account's signer with that email or creates one.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftemplates%2F%7BtemplateId%7D%2Fdocuments) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftemplates%252F%257BtemplateId%257D%252Fdocuments%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftemplates%252F%257BtemplateId%257D%252Fdocuments%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -13829,7 +13429,7 @@ Generate a new document from a template. The request is checked (roles, fields, 
       "$ref": "#/components/responses/Unauthorized"
     },
     "403": {
-      "description": "The free workspace exceeds three signers (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or a role.",
+      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or a role.",
       "content": {
         "application/json": {
           "schema": {
@@ -13929,6 +13529,8 @@ Generate a new document from a template. The request is checked (roles, fields, 
 Estimate document-from-template cost
 
 Estimate the cost of creating a document from a template without creating it. Contact information is not required — only the role_id and optionally a verification or notification method are needed. Each document always consumes 1 document from the plan's monthly allowance; if exhausted, the ExtraDocument cost is charged from credits (needs_extra_document = true). blocking_reason may be PendingPayment, InsufficientDocuments, or InsufficientCredits.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftemplates%2F%7BtemplateId%7D%2Fdocuments%2Festimate-cost) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftemplates%252F%257BtemplateId%257D%252Fdocuments%252Festimate-cost%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftemplates%252F%257BtemplateId%257D%252Fdocuments%252Festimate-cost%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -14055,7 +13657,7 @@ Estimate the cost of creating a document from a template without creating it. Co
       "$ref": "#/components/responses/Unauthorized"
     },
     "403": {
-      "description": "The free workspace exceeds three signers (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or a role.",
+      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or a role.",
       "content": {
         "application/json": {
           "schema": {
@@ -14140,6 +13742,8 @@ Get the authenticated user
 
 Returns the profile of the user owning the access token. Not available to OAuth access tokens (`403`); an OAuth app reads the user's identity from `GET /v1/oauth/userinfo`.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fusers%2Fself) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fusers%252Fself%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fusers%252Fself%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "responses": {
@@ -14184,188 +13788,13 @@ Returns the profile of the user owning the access token. Not available to OAuth 
 }
 ```
 
-## `GET /v1/users/api-keys`
-
-Get API key
-
-Retrieve a masked version of the existing API key. The full key cannot be retrieved. Returns `null` when no key has been generated yet.
-
-```json
-{
-  "responses": {
-    "200": {
-      "description": "The masked API key",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Envelope"
-              },
-              {
-                "properties": {
-                  "data": {
-                    "$ref": "#/components/schemas/ApiKey"
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          }
-        }
-      }
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
-    "500": {
-      "$ref": "#/components/responses/ServerError"
-    }
-  },
-  "security": [
-    {
-      "bearerAuth": []
-    },
-    {
-      "apiKeyAuth": []
-    }
-  ]
-}
-```
-
-## `POST /v1/users/api-keys`
-
-Create API key
-
-Generate an API key for the user, used via the `X-Api-Key` header. Generating a new key deletes the previous one. Never use an API key from a front-end application. Requires a verified e-mail address and a confirmed two-factor authentication method. Otherwise returns `403` with code `EmailNotVerified` or `MfaRequired`.
-
-```json
-{
-  "requestBody": {
-    "required": true,
-    "content": {
-      "application/json": {
-        "schema": {
-          "required": [
-            "password"
-          ],
-          "properties": {
-            "password": {
-              "description": "The user's password.",
-              "type": "string",
-              "format": "password",
-              "example": "password"
-            }
-          },
-          "type": "object"
-        }
-      }
-    }
-  },
-  "responses": {
-    "200": {
-      "description": "The generated API key (shown in full only once)",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Envelope"
-              },
-              {
-                "properties": {
-                  "data": {
-                    "$ref": "#/components/schemas/ApiKey"
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          }
-        }
-      }
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
-    "403": {
-      "$ref": "#/components/responses/Forbidden",
-      "description": "The user's e-mail address is not verified (`EmailNotVerified`) or two-factor authentication is not enabled (`MfaRequired`)."
-    },
-    "500": {
-      "$ref": "#/components/responses/ServerError"
-    }
-  },
-  "security": [
-    {
-      "bearerAuth": []
-    },
-    {
-      "apiKeyAuth": []
-    }
-  ]
-}
-```
-
-## `DELETE /v1/users/api-keys`
-
-Delete API key
-
-Delete the existing API key.
-
-```json
-{
-  "responses": {
-    "200": {
-      "description": "API key deleted",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Envelope"
-              },
-              {
-                "properties": {
-                  "data": {
-                    "type": "array",
-                    "items": [],
-                    "example": []
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          }
-        }
-      }
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
-    "500": {
-      "$ref": "#/components/responses/ServerError"
-    }
-  },
-  "security": [
-    {
-      "bearerAuth": []
-    },
-    {
-      "apiKeyAuth": []
-    }
-  ]
-}
-```
-
 ## `GET /v1/accounts/{accountId}/webhooks/subscriptions`
 
 Get webhook subscription
 
 Retrieve the account's oldest webhook endpoint — which events it is subscribed to and the delivery configuration. Accounts with several endpoints should use **List webhook endpoints**. Requires the `account:read` OAuth scope.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fsubscriptions) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fsubscriptions%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fsubscriptions%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -14421,6 +13850,8 @@ Retrieve the account's oldest webhook endpoint — which events it is subscribed
 Update webhook subscription
 
 Update the account's oldest webhook endpoint (creating it if the account has none) — which events are monitored, whether delivery is enabled, and the delivery/contact details. Accounts with several endpoints should use **Update webhook endpoint**. Requires the `webhooks:write` OAuth scope.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fsubscriptions) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fsubscriptions%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fsubscriptions%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -14526,6 +13957,8 @@ Inactivate webhook subscription
 
 Deactivate the account's oldest webhook endpoint. While inactive, no events are sent to it; other endpoints are unaffected. Requires the `webhooks:write` OAuth scope.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Finactivate) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Finactivate%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Finactivate%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -14581,6 +14014,8 @@ List webhook event types
 
 List all available event types that can be subscribed to via webhooks. Requires the `documents:read` OAuth scope.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fwebhooks%2Fevent-types) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fwebhooks%252Fevent-types%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fwebhooks%252Fevent-types%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "responses": {
@@ -14633,6 +14068,8 @@ List all available event types that can be subscribed to via webhooks. Requires 
 List webhook deliveries
 
 Retrieve the delivery history for webhooks sent to the account's endpoints — use it to monitor status, debug failures, and verify payloads. Pagination is returned in the `X-Pagination-*` response headers. Requires the `documents:read` OAuth scope.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -14748,6 +14185,8 @@ Retry webhook delivery
 
 Sends the entry's event to the entry's endpoint once, now, even while the endpoint is paused, and returns the dispatch entry of that attempt; a delivery that gets through lifts the pause. Requires the `webhooks:write` OAuth scope.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2F%7BhistoryId%7D%2Fretry) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252F%257BhistoryId%257D%252Fretry%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252F%257BhistoryId%257D%252Fretry%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -14820,6 +14259,8 @@ List webhook endpoints
 
 List the account's webhook endpoints, oldest first. Requires the `account:read` OAuth scope.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -14888,6 +14329,8 @@ List the account's webhook endpoints, oldest first. Requires the `account:read` 
 Create webhook endpoint
 
 Register a URL to receive the account's webhook events. An account can have 1 endpoint, or up to 3 on paid plans; creating one past the limit returns `403`. Each endpoint of a workspace must have a different `url` (`400` otherwise). When `signing_enabled` is `true`, a signing secret is generated and returned once, as `secret` in this response — store it, since it is never shown in list or view responses. It can be read again later with **Get webhook endpoint signing secret**, except by OAuth applications: an OAuth application that loses the secret gets a new one with **Rotate webhook endpoint signing secret**. Requires the `webhooks:write` OAuth scope.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -15021,6 +14464,8 @@ Delete webhook endpoint by URL
 
 Stop delivering events to the endpoint registered with `url` and free its slot, for integrations that keep the URL they registered rather than the endpoint ID. The URL must match exactly as it was registered. Returns `404` when no endpoint of the workspace uses it. Requires the `webhooks:write` OAuth scope.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -15096,6 +14541,8 @@ Get webhook endpoint
 
 Retrieve one webhook endpoint. Requires the `account:read` OAuth scope.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints%2F%7BendpointId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -15162,6 +14609,8 @@ Retrieve one webhook endpoint. Requires the `account:read` OAuth scope.
 Update webhook endpoint
 
 Change a webhook endpoint. Only the fields sent are updated; `url` cannot be one another endpoint of the workspace already uses, nor point to a private or reserved address (`400`). Setting `signing_enabled` to `true` generates a secret if the endpoint has none and keeps the current one otherwise; setting it to `false` discards the secret. When this request turns signing on, the new secret is returned once, as `secret` in this response, as on create; otherwise `secret` is absent. Requires the `webhooks:write` OAuth scope.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints%2F%7BendpointId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -15291,6 +14740,8 @@ Delete webhook endpoint
 
 Stop delivering events to an endpoint and free its slot. Requires the `webhooks:write` OAuth scope.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints%2F%7BendpointId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -15359,6 +14810,8 @@ Stop delivering events to an endpoint and free its slot. Requires the `webhooks:
 Get webhook endpoint signing secret
 
 Return the secret used to sign deliveries to this endpoint (see **Webhook Payloads → Verifying signatures**). Returns `400` when signing is disabled. Not available to OAuth applications: they receive a secret only when one is generated, in the **Create webhook endpoint** or **Update webhook endpoint** response (when that request turns signing on) or from **Rotate webhook endpoint signing secret**.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints%2F%7BendpointId%7D%2Fsecret) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%252Fsecret%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%252Fsecret%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -15430,6 +14883,8 @@ Return the secret used to sign deliveries to this endpoint (see **Webhook Payloa
 Rotate webhook endpoint signing secret
 
 Replace the endpoint's signing secret and return the new one. The old secret stops working immediately, so update your receiver right away; or send `keep_previous: true` to keep it signing deliveries beside the new one for 24 hours (`previous_secret_expires_at`): during that time `webhook-signature` carries both signatures, so your receiver can switch to the new secret without failing verification. Only the secret just replaced is kept: rotating again within those 24 hours stops the one kept before. Two rotations sent at once take effect one after the other, each answering the secret it set. Returns `400` when signing is disabled or `keep_previous` is not a boolean. Requires the `webhooks:write` OAuth scope.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints%2F%7BendpointId%7D%2Fsecret%2Frotate) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%252Fsecret%252Frotate%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%252Fsecret%252Frotate%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -15535,6 +14990,8 @@ Send a test delivery
 
 Sends the endpoint one `webhook_test` event now, signed and sent like any delivery, and returns the entry of that attempt (`kind: manual`, also listed in the delivery history). It goes to this endpoint only, whatever events it subscribes to, and also while the endpoint is paused or inactive; it neither lifts a pause nor counts toward one. The endpoint has 10 seconds to answer. Its `payload` and `origin` are `null`; the endpoint object carries its id, name, url, events and status, never its secret. No endpoint can subscribe to `webhook_test`, and it is not listed in `GET /webhooks/event-types`. Its `payload` and `origin` are `null`; the endpoint object carries its id, name, url, events and status, never its secret. No endpoint can subscribe to `webhook_test`, and it is not listed in `GET /webhooks/event-types`. The event names the endpoint as its `subject` and `object` and carries nothing about the workspace beyond `account_id`: no billing and no members. Up to 10 tests per user every 10 minutes. Requires the `webhooks:write` OAuth scope.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints%2F%7BendpointId%7D%2Ftest) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%252Ftest%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%252Ftest%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "parameters": [
@@ -15612,6 +15069,8 @@ RFC 9728. Identifies this API as a protected resource, the
      *         Per RFC 8615, the response is the bare metadata object itself — never this
      *         API's usual `{status, data, message}` envelope. The `authorization_servers` entry names the host that owns the browser-facing flow — start every integration by fetching `{authorization_servers[0]}/.well-known/oauth-authorization-server` (RFC 8414) from there, not from this API.
 
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2F.well-known%2Foauth-protected-resource) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252F.well-known%252Foauth-protected-resource%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252F.well-known%252Foauth-protected-resource%20and%20help%20me%20integrate%20this%20endpoint.)
+
 ```json
 {
   "responses": {
@@ -15664,6 +15123,8 @@ RFC 9728. Identifies this API as a protected resource, the
 List WhatsApp notifications
 
 List all WhatsApp notification messages sent for an assignment. The response includes the rendered template text split into `header`, `body` and `buttons` — exactly what the signer would see. In sandbox/stage, WhatsApp messages are simulated (no real delivery) and button URLs include access/verification codes you can use to simulate the signing flow; in production the button URLs are stripped. Requires the `documents:read` OAuth scope.
+
+[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Fwhatsapp-notifications) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fwhatsapp-notifications%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fwhatsapp-notifications%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -15723,6 +15184,7486 @@ List all WhatsApp notification messages sent for an assignment. The response inc
       "apiKeyAuth": []
     }
   ]
+}
+```
+
+## Webhook payloads
+
+These are outbound `POST` requests sent by Assinafy to registered webhook endpoints. The event name is the subscription value; each JSON block is the complete delivery request and expected receiver response contract.
+
+## `WEBHOOK document_uploaded`
+
+document_uploaded
+
+A user uploaded a document. **Subject:** User · **Object:** Document · **Payload:** none.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184400,
+          "event": "document_uploaded",
+          "message": null,
+          "payload": null,
+          "origin": {
+            "ip": "203.0.113.7",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+          },
+          "created_at": 1790000000,
+          "subject": {
+            "id": "d6zqpbyog2v3xvxerwn8la94",
+            "name": "Mariana Costa",
+            "email": "person@example.com",
+            "telephone": "+5511987654321",
+            "government_id": "12345678909",
+            "is_email_verified": true,
+            "is_mfa_enabled": false,
+            "has_accepted_terms": true,
+            "is_password_set": true,
+            "created_at": 1772720000,
+            "to_be_deleted_at": null,
+            "type": "User"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "uploaded",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000000,
+            "assignment": null,
+            "pages": [],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK document_metadata_ready`
+
+document_metadata_ready
+
+The document was normalized to PDF and its pages are available, so it can be prepared. **Subject:** User · **Object:** Document · **Payload:** none.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184401,
+          "event": "document_metadata_ready",
+          "message": null,
+          "payload": [],
+          "origin": null,
+          "created_at": 1790000020,
+          "subject": {
+            "id": "d6zqpbyog2v3xvxerwn8la94",
+            "name": "Mariana Costa",
+            "email": "person@example.com",
+            "telephone": "+5511987654321",
+            "government_id": "12345678909",
+            "is_email_verified": true,
+            "is_mfa_enabled": false,
+            "has_accepted_terms": true,
+            "is_password_set": true,
+            "created_at": 1772720000,
+            "to_be_deleted_at": null,
+            "type": "User"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "metadata_ready",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000020,
+            "assignment": null,
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK document_prepared`
+
+document_prepared
+
+A user prepared the document (assigned its fields to signers). **Subject:** User · **Object:** Document · **Payload:** none.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184402,
+          "event": "document_prepared",
+          "message": null,
+          "payload": null,
+          "origin": null,
+          "created_at": 1790000300,
+          "subject": {
+            "id": "d6zqpbyog2v3xvxerwn8la94",
+            "name": "Mariana Costa",
+            "email": "person@example.com",
+            "telephone": "+5511987654321",
+            "government_id": "12345678909",
+            "is_email_verified": true,
+            "is_mfa_enabled": false,
+            "has_accepted_terms": true,
+            "is_password_set": true,
+            "created_at": 1772720000,
+            "to_be_deleted_at": null,
+            "type": "User"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "pending_signature",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000300,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790000300,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": false,
+                  "completed": false,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 0,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "completed": false
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK assignment_created`
+
+assignment_created
+
+A user created an assignment (a signature request) for the document. The payload is a snapshot of the creator profile. **Subject:** User · **Object:** Document · **Payload:** `user_name`, `user_email`, `user_telephone`.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184403,
+          "event": "assignment_created",
+          "message": null,
+          "payload": {
+            "user_name": "Mariana Costa",
+            "user_email": "person@example.com",
+            "user_telephone": "+5511987654321"
+          },
+          "origin": {
+            "ip": "203.0.113.7",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+          },
+          "created_at": 1790000300,
+          "subject": {
+            "id": "d6zqpbyog2v3xvxerwn8la94",
+            "name": "Mariana Costa",
+            "email": "person@example.com",
+            "telephone": "+5511987654321",
+            "government_id": "12345678909",
+            "is_email_verified": true,
+            "is_mfa_enabled": false,
+            "has_accepted_terms": true,
+            "is_password_set": true,
+            "created_at": 1772720000,
+            "to_be_deleted_at": null,
+            "type": "User"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "pending_signature",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000300,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790000300,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": false,
+                  "completed": false,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 0,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "completed": false
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK signature_requested`
+
+signature_requested
+
+A signer was invited to sign the document: when the assignment is created, or for a later signing step when that step opens, and again for each reminder sent with `PUT /v1/documents/{documentId}/assignments/{assignmentId}/signers/{signerId}/resend`. One event per notification method that went out, named in `notification_method`. The automatic notice before the deadline, the notice of a new deadline and a send the provider refuses don't send it; a message accepted and later bounced still did. **Subject:** User · **Object:** Document · **Payload:** `signer_full_name`, `signer_email`, `signer_whatsapp_phone_number`, `notification_method` (`email` or `whatsapp`).
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184404,
+          "event": "signature_requested",
+          "message": null,
+          "payload": {
+            "signer_full_name": "João da Silva",
+            "signer_email": "person@example.com",
+            "signer_whatsapp_phone_number": "+5548999990000",
+            "notification_method": "email"
+          },
+          "origin": null,
+          "created_at": 1790000301,
+          "subject": {
+            "id": "d6zqpbyog2v3xvxerwn8la94",
+            "name": "Mariana Costa",
+            "email": "person@example.com",
+            "telephone": "+5511987654321",
+            "government_id": "12345678909",
+            "is_email_verified": true,
+            "is_mfa_enabled": false,
+            "has_accepted_terms": true,
+            "is_password_set": true,
+            "created_at": 1772720000,
+            "to_be_deleted_at": null,
+            "type": "User"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "pending_signature",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000300,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790000301,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": false,
+                  "completed": false,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 0,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "completed": false
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK signature_reminder_sent`
+
+signature_reminder_sent
+
+A reminder went out to a signer with `PUT /v1/documents/{documentId}/assignments/{assignmentId}/signers/{signerId}/resend` (or, for an envelope, on each of its documents still to sign). `signature_requested` is sent with it, as before. One event per notification method that went out, named in `notification_method`. **Subject:** Document · **Object:** Document · **Payload:** `signer_full_name`, `signer_email`, `signer_whatsapp_phone_number`, `notification_method` (`email` or `whatsapp`).
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184420,
+          "event": "signature_reminder_sent",
+          "message": null,
+          "payload": {
+            "signer_full_name": "João da Silva",
+            "signer_email": "person@example.com",
+            "signer_whatsapp_phone_number": "+5548999990000",
+            "notification_method": "email"
+          },
+          "origin": null,
+          "created_at": 1790086701,
+          "subject": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "pending_signature",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000300,
+            "type": "Document"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "pending_signature",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000300,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790000301,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": false,
+                  "completed": false,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 0,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "completed": false
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK signature_request_delivery_failed`
+
+signature_request_delivery_failed
+
+WhatsApp reported that an invitation or a reminder to the signer could not be delivered; sent once per message, with the number it went to. For an envelope, it is sent on the document the invitation went from. E-mail bounces, and a send WhatsApp refuses at once (the notification history shows it), are not reported. **Subject:** Signer · **Object:** Document · **Payload:** `signer_full_name`, `signer_email`, `signer_whatsapp_phone_number`, `notification_method` (`whatsapp`).
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184421,
+          "event": "signature_request_delivery_failed",
+          "message": null,
+          "payload": {
+            "signer_full_name": "João da Silva",
+            "signer_email": "person@example.com",
+            "signer_whatsapp_phone_number": "+5548999990000",
+            "notification_method": "whatsapp"
+          },
+          "origin": null,
+          "created_at": 1790000362,
+          "subject": {
+            "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+            "full_name": "João da Silva",
+            "email": "person@example.com",
+            "whatsapp_phone_number": "+5548999990000",
+            "government_id": null,
+            "has_accepted_terms": false,
+            "type": "Signer"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "pending_signature",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000300,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790000301,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": false,
+                  "completed": false,
+                  "notification_history": [
+                    {
+                      "event": "signature_request",
+                      "status": "failed",
+                      "error_code": "NotOnWhatsapp",
+                      "error_message": "The phone number is not on WhatsApp or cannot receive messages.",
+                      "sent_at": 1790000301,
+                      "failed_at": 1790000362
+                    }
+                  ],
+                  "verification_method": "Whatsapp",
+                  "notification_methods": [
+                    "Whatsapp"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 0,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "completed": false
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK signer_created`
+
+signer_created
+
+A user created a signer. **Subject:** User · **Object:** Signer · **Payload:** `signer_full_name`.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184405,
+          "event": "signer_created",
+          "message": null,
+          "payload": {
+            "signer_full_name": "João da Silva"
+          },
+          "origin": {
+            "ip": "203.0.113.7",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+          },
+          "created_at": 1789999400,
+          "subject": {
+            "id": "d6zqpbyog2v3xvxerwn8la94",
+            "name": "Mariana Costa",
+            "email": "person@example.com",
+            "telephone": "+5511987654321",
+            "government_id": "12345678909",
+            "is_email_verified": true,
+            "is_mfa_enabled": false,
+            "has_accepted_terms": true,
+            "is_password_set": true,
+            "created_at": 1772720000,
+            "to_be_deleted_at": null,
+            "type": "User"
+          },
+          "object": {
+            "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+            "full_name": "João da Silva",
+            "email": "person@example.com",
+            "whatsapp_phone_number": "+5548999990000",
+            "government_id": null,
+            "has_accepted_terms": false,
+            "has_signature": false,
+            "has_initial": false,
+            "is_signature_reusable": false,
+            "type": "Signer"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK signer_email_verified`
+
+signer_email_verified
+
+The signer confirmed their email with the verification code sent for this document. **Subject:** Signer · **Object:** Document · **Payload:** `signer_full_name`, `signer_email`.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184407,
+          "event": "signer_email_verified",
+          "message": null,
+          "payload": {
+            "signer_full_name": "João da Silva",
+            "signer_email": "person@example.com"
+          },
+          "origin": {
+            "ip": "203.0.113.7",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+          },
+          "created_at": 1790003700,
+          "subject": {
+            "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+            "full_name": "João da Silva",
+            "email": "person@example.com",
+            "whatsapp_phone_number": "+5548999990000",
+            "government_id": null,
+            "has_accepted_terms": true,
+            "type": "Signer"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "pending_signature",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000300,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790003700,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": false,
+                  "completed": false,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 0,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "completed": false
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK signer_whatsapp_verified`
+
+signer_whatsapp_verified
+
+The signer confirmed their WhatsApp number with the verification code sent for this document. **Subject:** Signer · **Object:** Document · **Payload:** `signer_full_name`, `signer_whatsapp_phone_number`.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184408,
+          "event": "signer_whatsapp_verified",
+          "message": null,
+          "payload": {
+            "signer_full_name": "João da Silva",
+            "signer_whatsapp_phone_number": "+5548999990000"
+          },
+          "origin": {
+            "ip": "203.0.113.7",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+          },
+          "created_at": 1790003700,
+          "subject": {
+            "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+            "full_name": "João da Silva",
+            "email": "person@example.com",
+            "whatsapp_phone_number": "+5548999990000",
+            "government_id": null,
+            "has_accepted_terms": true,
+            "type": "Signer"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "pending_signature",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000300,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790003700,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": false,
+                  "completed": false,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 0,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "completed": false
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK signer_data_confirmed`
+
+signer_data_confirmed
+
+The signer confirmed their data before signing. **Subject:** Signer · **Object:** Document · **Payload:** `signer_full_name`, `signer_email`, `signer_whatsapp_phone_number`, `verification_method`.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184409,
+          "event": "signer_data_confirmed",
+          "message": null,
+          "payload": {
+            "signer_full_name": "João da Silva",
+            "signer_email": "person@example.com",
+            "signer_whatsapp_phone_number": "+5548999990000",
+            "verification_method": "Email"
+          },
+          "origin": {
+            "ip": "203.0.113.7",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+          },
+          "created_at": 1790003800,
+          "subject": {
+            "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+            "full_name": "João da Silva",
+            "email": "person@example.com",
+            "whatsapp_phone_number": "+5548999990000",
+            "government_id": null,
+            "has_accepted_terms": true,
+            "type": "Signer"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "pending_signature",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000300,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790003800,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": false,
+                  "completed": false,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 0,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "completed": false
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK signer_viewed_document`
+
+signer_viewed_document
+
+The signer opened the document for the first time. **Subject:** Signer · **Object:** Document · **Payload:** `signer_full_name`.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184406,
+          "event": "signer_viewed_document",
+          "message": null,
+          "payload": {
+            "signer_full_name": "João da Silva"
+          },
+          "origin": {
+            "ip": "203.0.113.7",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+          },
+          "created_at": 1790003600,
+          "subject": {
+            "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+            "full_name": "João da Silva",
+            "email": "person@example.com",
+            "whatsapp_phone_number": "+5548999990000",
+            "government_id": null,
+            "has_accepted_terms": true,
+            "type": "Signer"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "pending_signature",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000300,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790003600,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": false,
+                  "completed": false,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 0,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "completed": false
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK signer_identity_verified`
+
+signer_identity_verified
+
+The signer passed identity-document verification (directly, or approved by the account after review). **Subject:** Signer · **Object:** Document · **Payload:** `signer_full_name`, and `evidence` when the provider keeps one: what was read off the document (`document_type`, `document_name`), `cpf_match`, `name_similarity` (0-1), for each check its `name`, `result` and `score`, and `evidence_sha256`. No images.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184406,
+          "event": "signer_identity_verified",
+          "message": null,
+          "payload": {
+            "signer_full_name": "João da Silva",
+            "evidence": {
+              "document_type": "CNH",
+              "document_name": "JOAO DA SILVA",
+              "cpf_match": true,
+              "name_similarity": 1,
+              "checks": [
+                {
+                  "name": "name",
+                  "result": "pass",
+                  "score": 1
+                },
+                {
+                  "name": "face_match",
+                  "result": "pass",
+                  "score": 0.94
+                },
+                {
+                  "name": "liveness",
+                  "result": "pass",
+                  "score": 0.98
+                }
+              ],
+              "evidence_sha256": "9f2c0d6e4b1a8c3f5e7d9b0a2c4e6f8a1b3d5f7091e2c4a6b8d0f2e4a6c8e0b2"
+            }
+          },
+          "origin": null,
+          "created_at": 1790003600,
+          "subject": {
+            "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+            "full_name": "João da Silva",
+            "email": "person@example.com",
+            "whatsapp_phone_number": "+5548999990000",
+            "government_id": null,
+            "has_accepted_terms": true,
+            "type": "Signer"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "pending_signature",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000300,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790003600,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": false,
+                  "completed": false,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 0,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "completed": false
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK signer_identity_verification_failed`
+
+signer_identity_verification_failed
+
+The signer's identity-document verification ended without approval. **Subject:** Signer · **Object:** Document · **Payload:** `signer_full_name`, `reason` (`provider_declined`, `identity_binding_failed`, `workflow_capability_mismatch`, `reviewer_rejected`).
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184406,
+          "event": "signer_identity_verification_failed",
+          "message": null,
+          "payload": {
+            "signer_full_name": "João da Silva",
+            "reason": "provider_declined"
+          },
+          "origin": null,
+          "created_at": 1790003600,
+          "subject": {
+            "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+            "full_name": "João da Silva",
+            "email": "person@example.com",
+            "whatsapp_phone_number": "+5548999990000",
+            "government_id": null,
+            "has_accepted_terms": true,
+            "type": "Signer"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "pending_signature",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000300,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790003600,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": false,
+                  "completed": false,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 0,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "completed": false
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK signer_identity_review_required`
+
+signer_identity_review_required
+
+The provider could not decide the signer's identity verification and it awaits the account's review. The signer can still sign; the document is certificated only after the account approves (status `pending_identity_review` once every signer has signed). **Subject:** Signer · **Object:** Document · **Payload:** `signer_full_name`, `reason_codes`.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184406,
+          "event": "signer_identity_review_required",
+          "message": null,
+          "payload": {
+            "signer_full_name": "João da Silva",
+            "reason_codes": [
+              "NAME_MISMATCH",
+              "LIVENESS_UNCERTAIN"
+            ]
+          },
+          "origin": null,
+          "created_at": 1790003600,
+          "subject": {
+            "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+            "full_name": "João da Silva",
+            "email": "person@example.com",
+            "whatsapp_phone_number": "+5548999990000",
+            "government_id": null,
+            "has_accepted_terms": true,
+            "type": "Signer"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "pending_signature",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000300,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790003600,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": false,
+                  "completed": false,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 0,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "completed": false
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK signer_identity_review_approved`
+
+signer_identity_review_approved
+
+A user of the account approved the signer's identity after review. `reason_codes` are the differences the provider found and the reviewer accepted. **Subject:** Signer · **Object:** Document · **Payload:** `signer_full_name`, `reviewer_id`, `reviewer_name`, `reason_codes`.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184406,
+          "event": "signer_identity_review_approved",
+          "message": null,
+          "payload": {
+            "signer_full_name": "João da Silva",
+            "reviewer_id": "Kx9pQ2",
+            "reviewer_name": "Mariana Costa",
+            "reason_codes": [
+              "NAME_MISMATCH",
+              "LIVENESS_UNCERTAIN"
+            ]
+          },
+          "origin": null,
+          "created_at": 1790003600,
+          "subject": {
+            "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+            "full_name": "João da Silva",
+            "email": "person@example.com",
+            "whatsapp_phone_number": "+5548999990000",
+            "government_id": null,
+            "has_accepted_terms": true,
+            "type": "Signer"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "pending_signature",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000300,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790003600,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": false,
+                  "completed": false,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 0,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "completed": false
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK signer_identity_review_rejected`
+
+signer_identity_review_rejected
+
+A user of the account rejected the signer's identity after review. The document is cancelled (`user_rejected_document` follows, with the reviewer as the user). `note` is the reviewer's optional note, HTML-escaped (`&` arrives as `&amp;`). **Subject:** Signer · **Object:** Document · **Payload:** `signer_full_name`, `reviewer_id`, `reviewer_name`, `note`.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184406,
+          "event": "signer_identity_review_rejected",
+          "message": null,
+          "payload": {
+            "signer_full_name": "João da Silva",
+            "reviewer_id": "Kx9pQ2",
+            "reviewer_name": "Mariana Costa",
+            "note": "Pessoa diferente da foto do documento."
+          },
+          "origin": null,
+          "created_at": 1790003600,
+          "subject": {
+            "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+            "full_name": "João da Silva",
+            "email": "person@example.com",
+            "whatsapp_phone_number": "+5548999990000",
+            "government_id": null,
+            "has_accepted_terms": true,
+            "type": "Signer"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "rejected_by_user",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000300,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790003600,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": false,
+                  "completed": false,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 0,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "completed": false
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK signer_signed_document`
+
+signer_signed_document
+
+The signer signed the document. **Subject:** Signer · **Object:** Document · **Payload:** `signer_full_name`; a signer using a digital certificate adds `verification_method` (`DigitalCertificate`), `certificate_holder`, `certificate_type`, `cpf`, `cnpj`, `serial_number`, `issuer` and `signed_at` (Unix time).
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184410,
+          "event": "signer_signed_document",
+          "message": null,
+          "payload": {
+            "signer_full_name": "João da Silva"
+          },
+          "origin": {
+            "ip": "203.0.113.7",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+          },
+          "created_at": 1790003900,
+          "subject": {
+            "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+            "full_name": "João da Silva",
+            "email": "person@example.com",
+            "whatsapp_phone_number": "+5548999990000",
+            "government_id": null,
+            "has_accepted_terms": true,
+            "type": "Signer"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "certificating",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790003900,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790003900,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": true,
+                  "completed": true,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": true
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": true
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 1,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": true,
+                    "completed": true
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK signer_rejected_document`
+
+signer_rejected_document
+
+The signer declined to sign the document. **Subject:** Signer · **Object:** Document · **Payload:** `signer_full_name`.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184411,
+          "event": "signer_rejected_document",
+          "message": null,
+          "payload": {
+            "signer_full_name": "João da Silva"
+          },
+          "origin": {
+            "ip": "203.0.113.7",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+          },
+          "created_at": 1790003900,
+          "subject": {
+            "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+            "full_name": "João da Silva",
+            "email": "person@example.com",
+            "whatsapp_phone_number": "+5548999990000",
+            "government_id": null,
+            "has_accepted_terms": true,
+            "type": "Signer"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "rejected_by_signer",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": true,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790003900,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790003900,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": false,
+                  "completed": false,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 0,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "completed": false
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK user_rejected_document`
+
+user_rejected_document
+
+A user of the account cancelled the document. **Subject:** User · **Object:** Document · **Payload:** `user_name`.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184412,
+          "event": "user_rejected_document",
+          "message": null,
+          "payload": {
+            "user_name": "Mariana Costa"
+          },
+          "origin": {
+            "ip": "203.0.113.7",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+          },
+          "created_at": 1790003900,
+          "subject": {
+            "id": "d6zqpbyog2v3xvxerwn8la94",
+            "name": "Mariana Costa",
+            "email": "person@example.com",
+            "telephone": "+5511987654321",
+            "government_id": "12345678909",
+            "is_email_verified": true,
+            "is_mfa_enabled": false,
+            "has_accepted_terms": true,
+            "is_password_set": true,
+            "created_at": 1772720000,
+            "to_be_deleted_at": null,
+            "type": "User"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "rejected_by_user",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": true,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790003900,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790003900,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": false,
+                  "completed": false,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 0,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "completed": false
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK document_expiring`
+
+document_expiring
+
+The signing deadline is less than 24 hours away and the signers still to sign were warned. Sent once per deadline, on the hourly run that warns them. Nobody acted, so the subject is the document itself. **Subject:** Document · **Object:** Document · **Payload:** none.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184422,
+          "event": "document_expiring",
+          "message": null,
+          "payload": [],
+          "origin": null,
+          "created_at": 1790500000,
+          "subject": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "pending_signature",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790500000,
+            "type": "Document"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "pending_signature",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790500000,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790000301,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1790543200,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": false,
+                  "completed": false,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 0,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "completed": false
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK document_expired`
+
+document_expired
+
+The signing deadline passed with signatures missing; the document's status is now `expired`. Sent on the hourly run that expires it. Nobody acted, so the subject is the document itself. **Subject:** Document · **Object:** Document · **Payload:** none.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184423,
+          "event": "document_expired",
+          "message": null,
+          "payload": [],
+          "origin": null,
+          "created_at": 1790590000,
+          "subject": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "expired",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": true,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790590000,
+            "type": "Document"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "expired",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": true,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790590000,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790000301,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1790588200,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": false,
+                  "completed": false,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 0,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "completed": false
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK document_ready`
+
+document_ready
+
+The last signer signed and the signed document is available: its status is `certificated` and `artifacts` holds the signed files. **Subject:** Account · **Object:** Document · **Payload:** none.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184413,
+          "event": "document_ready",
+          "message": null,
+          "payload": null,
+          "origin": null,
+          "created_at": 1790003960,
+          "subject": {
+            "id": "65f1c2a9b3e4d5f6",
+            "name": "ACME Contabilidade",
+            "primary_color": "1d4ed8",
+            "secondary_color": null,
+            "notification_sender_type": "User",
+            "created_at": 1772720000,
+            "users": [
+              {
+                "id": "d6zqpbyog2v3xvxerwn8la94",
+                "name": "Mariana Costa",
+                "email": "person@example.com",
+                "telephone": "+5511987654321",
+                "government_id": "12345678909",
+                "is_email_verified": true,
+                "has_accepted_terms": true,
+                "is_password_set": true,
+                "created_at": 1772720000,
+                "to_be_deleted_at": null
+              }
+            ],
+            "type": "Account"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "certificated",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail",
+              "certificated": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/certificated",
+              "certificate-page": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/certificate-page",
+              "bundle": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/bundle"
+            },
+            "is_closed": true,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": "a3f1c9e07b2d4e8f9a6c5b1d0e7f3a2c9b8d4e6f",
+            "verification_url": "https://www.assinafy.com.br/verificador/a3f1c9e07b2d4e8f9a6c5b1d0e7f3a2c9b8d4e6f",
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790003960,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790003960,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": true,
+                  "completed": true,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": true
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": true
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 1,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": true,
+                    "completed": true
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK document_processing_failed`
+
+document_processing_failed
+
+The document could not be processed: an invalid or unreadable file, or a template document whose job was refused (a missing balance, a cost above `max_total_credits`). `error_message` says why. **Subject:** Account · **Object:** Document · **Payload:** `error_message`.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184414,
+          "event": "document_processing_failed",
+          "message": null,
+          "payload": {
+            "error_message": "The file could not be converted to PDF."
+          },
+          "origin": null,
+          "created_at": 1790000015,
+          "subject": {
+            "id": "65f1c2a9b3e4d5f6",
+            "name": "ACME Contabilidade",
+            "primary_color": "1d4ed8",
+            "secondary_color": null,
+            "notification_sender_type": "User",
+            "created_at": 1772720000,
+            "users": [
+              {
+                "id": "d6zqpbyog2v3xvxerwn8la94",
+                "name": "Mariana Costa",
+                "email": "person@example.com",
+                "telephone": "+5511987654321",
+                "government_id": "12345678909",
+                "is_email_verified": true,
+                "has_accepted_terms": true,
+                "is_password_set": true,
+                "created_at": 1772720000,
+                "to_be_deleted_at": null
+              }
+            ],
+            "type": "Account"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "failed",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original"
+            },
+            "is_closed": true,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000015,
+            "assignment": null,
+            "pages": [],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK template_created`
+
+template_created
+
+A user created a template. **Subject:** User · **Object:** Template · **Payload:** none.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184415,
+          "event": "template_created",
+          "message": null,
+          "payload": null,
+          "origin": {
+            "ip": "203.0.113.7",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+          },
+          "created_at": 1790000000,
+          "subject": {
+            "id": "d6zqpbyog2v3xvxerwn8la94",
+            "name": "Mariana Costa",
+            "email": "person@example.com",
+            "telephone": "+5511987654321",
+            "government_id": "12345678909",
+            "is_email_verified": true,
+            "is_mfa_enabled": false,
+            "has_accepted_terms": true,
+            "is_password_set": true,
+            "created_at": 1772720000,
+            "to_be_deleted_at": null,
+            "type": "User"
+          },
+          "object": {
+            "id": "66b2f1a7d8e9f0a1b2c3d4e5",
+            "name": "Contrato padrão",
+            "document_name": "Contrato padrão.pdf",
+            "message": null,
+            "status": "Uploaded",
+            "pages": [],
+            "roles": [],
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000000,
+            "default_document_tags": [],
+            "type": "Template"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK template_processed`
+
+template_processed
+
+The template was processed and is ready to use. **Subject:** User · **Object:** Template · **Payload:** none.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184416,
+          "event": "template_processed",
+          "message": null,
+          "payload": [],
+          "origin": null,
+          "created_at": 1790000060,
+          "subject": {
+            "id": "d6zqpbyog2v3xvxerwn8la94",
+            "name": "Mariana Costa",
+            "email": "person@example.com",
+            "telephone": "+5511987654321",
+            "government_id": "12345678909",
+            "is_email_verified": true,
+            "is_mfa_enabled": false,
+            "has_accepted_terms": true,
+            "is_password_set": true,
+            "created_at": 1772720000,
+            "to_be_deleted_at": null,
+            "type": "User"
+          },
+          "object": {
+            "id": "66b2f1a7d8e9f0a1b2c3d4e5",
+            "name": "Contrato padrão",
+            "document_name": "Contrato padrão.pdf",
+            "message": null,
+            "status": "Ready",
+            "pages": [
+              {
+                "id": "66b2f1b8e9f0a1b2c3d4e5f6",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/templates/66b2f1a7d8e9f0a1b2c3d4e5/pages/66b2f1b8e9f0a1b2c3d4e5f6/download",
+                "fields": []
+              }
+            ],
+            "roles": [
+              {
+                "id": "66b2f1c9f0a1b2c3d4e5f6a7",
+                "name": "Contratante",
+                "assignment_type": "Signer",
+                "created_at": 1790000000,
+                "updated_at": 1790000000
+              }
+            ],
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000060,
+            "default_document_tags": [],
+            "type": "Template"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK template_processing_failed`
+
+template_processing_failed
+
+The template could not be processed. **Subject:** Account · **Object:** Template · **Payload:** `error_message`.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184417,
+          "event": "template_processing_failed",
+          "message": null,
+          "payload": {
+            "error_message": "The file could not be converted to PDF."
+          },
+          "origin": null,
+          "created_at": 1790000060,
+          "subject": {
+            "id": "65f1c2a9b3e4d5f6",
+            "name": "ACME Contabilidade",
+            "primary_color": "1d4ed8",
+            "secondary_color": null,
+            "notification_sender_type": "User",
+            "created_at": 1772720000,
+            "users": [
+              {
+                "id": "d6zqpbyog2v3xvxerwn8la94",
+                "name": "Mariana Costa",
+                "email": "person@example.com",
+                "telephone": "+5511987654321",
+                "government_id": "12345678909",
+                "is_email_verified": true,
+                "has_accepted_terms": true,
+                "is_password_set": true,
+                "created_at": 1772720000,
+                "to_be_deleted_at": null
+              }
+            ],
+            "type": "Account"
+          },
+          "object": {
+            "id": "66b2f1a7d8e9f0a1b2c3d4e5",
+            "name": "Contrato padrão",
+            "document_name": "Contrato padrão.pdf",
+            "message": null,
+            "status": "Failed",
+            "pages": [],
+            "roles": [],
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000000,
+            "default_document_tags": [],
+            "type": "Template"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK document_contract_updated`
+
+document_contract_updated
+
+A user created or changed the contract terms of the document. Read them with `GET /v1/accounts/{accountId}/documents/{documentId}/contract`. Also sent by the hourly run when it hands the contract of an owner who left the workspace to another owner. Also sent whenever the terms change by other means (see the `by_system` example: subject Account, no `user_name`) — right after `document_contract_amended`, `document_contract_renewed`, `document_contract_expired` or `document_contract_terminated` — with the subject of that event (Account on the hourly or queued run, without `user_name`). **Subject:** User, or Account · **Object:** Document · **Payload:** `user_name` (User subject only), `end_date` (the end date after the change; null when none), `changed` (the fields of the contract resource that changed, such as `["value", "end_date", "term"]`; for terms just created, every field that differs from a contract with no terms).
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "examples": {
+          "default": {
+            "summary": "Default",
+            "value": {
+              "id": 184590,
+              "event": "document_contract_updated",
+              "message": null,
+              "payload": {
+                "user_name": "Mariana Costa",
+                "end_date": "2027-10-31",
+                "changed": [
+                  "value",
+                  "end_date",
+                  "term"
+                ]
+              },
+              "origin": {
+                "ip": "203.0.113.7",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+              },
+              "created_at": 1790090000,
+              "subject": {
+                "id": "d6zqpbyog2v3xvxerwn8la94",
+                "name": "Mariana Costa",
+                "email": "person@example.com",
+                "telephone": "+5511987654321",
+                "government_id": "12345678909",
+                "is_email_verified": true,
+                "is_mfa_enabled": false,
+                "has_accepted_terms": true,
+                "is_password_set": true,
+                "created_at": 1772720000,
+                "to_be_deleted_at": null,
+                "type": "User"
+              },
+              "object": {
+                "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+                "account_id": "65f1c2a9b3e4d5f6",
+                "template_id": null,
+                "name": "Contrato de Prestação de Serviços.pdf",
+                "status": "certificated",
+                "artifacts": {
+                  "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+                  "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+                },
+                "is_closed": true,
+                "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+                "verification_code": null,
+                "verification_url": null,
+                "decline_reason": null,
+                "declined_by": null,
+                "tags": [],
+                "created_at": 1790000000,
+                "updated_at": 1790090000,
+                "assignment": {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+                  "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+                  "created_at": 1790003900,
+                  "sender_email": "person@example.com",
+                  "method": "virtual",
+                  "expires_at": 1792592000,
+                  "message": "Olá João, segue o contrato para assinatura.",
+                  "signers": [
+                    {
+                      "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                      "full_name": "João da Silva",
+                      "email": "person@example.com",
+                      "whatsapp_phone_number": "+5548999990000",
+                      "government_id": null,
+                      "has_accepted_terms": false,
+                      "completed": false,
+                      "notification_history": [],
+                      "verification_method": "Email",
+                      "notification_methods": [
+                        "Email"
+                      ],
+                      "step": 1,
+                      "notified": true
+                    }
+                  ],
+                  "copy_receivers": [],
+                  "items": [
+                    {
+                      "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                      "page": null,
+                      "signer": {
+                        "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                        "full_name": "João da Silva",
+                        "email": "person@example.com",
+                        "whatsapp_phone_number": "+5548999990000",
+                        "government_id": null,
+                        "has_accepted_terms": false
+                      },
+                      "field": {
+                        "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                        "name": "Virtual",
+                        "type": "virtual",
+                        "regex": null,
+                        "is_pre_defined": false,
+                        "is_active": true,
+                        "is_required": false,
+                        "is_standard": false,
+                        "is_read_only": false,
+                        "is_visible": false
+                      },
+                      "display_settings": [],
+                      "value": null,
+                      "completed": false
+                    }
+                  ],
+                  "summary": {
+                    "signer_count": 1,
+                    "completed_count": 0,
+                    "signers": [
+                      {
+                        "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                        "full_name": "João da Silva",
+                        "email": "person@example.com",
+                        "whatsapp_phone_number": "+5548999990000",
+                        "government_id": null,
+                        "has_accepted_terms": false,
+                        "completed": false
+                      }
+                    ]
+                  },
+                  "signing_urls": [
+                    {
+                      "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                      "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                    }
+                  ]
+                },
+                "pages": [
+                  {
+                    "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                    "number": 1,
+                    "height": 2200,
+                    "width": 1700,
+                    "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+                  },
+                  {
+                    "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                    "number": 2,
+                    "height": 2200,
+                    "width": 1700,
+                    "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+                  }
+                ],
+                "type": "Document"
+              },
+              "account_id": "65f1c2a9b3e4d5f6"
+            }
+          },
+          "by_system": {
+            "summary": "By system",
+            "value": {
+              "id": 184590,
+              "event": "document_contract_updated",
+              "message": null,
+              "payload": {
+                "end_date": "2027-10-31",
+                "changed": [
+                  "end_date",
+                  "term"
+                ]
+              },
+              "origin": null,
+              "created_at": 1790090000,
+              "subject": {
+                "id": "65f1c2a9b3e4d5f6",
+                "name": "ACME Contabilidade",
+                "primary_color": "1d4ed8",
+                "secondary_color": null,
+                "notification_sender_type": "User",
+                "created_at": 1772720000,
+                "users": [
+                  {
+                    "id": "d6zqpbyog2v3xvxerwn8la94",
+                    "name": "Mariana Costa",
+                    "email": "person@example.com",
+                    "telephone": "+5511987654321",
+                    "government_id": "12345678909",
+                    "is_email_verified": true,
+                    "is_mfa_enabled": false,
+                    "has_accepted_terms": true,
+                    "is_password_set": true,
+                    "created_at": 1772720000,
+                    "to_be_deleted_at": null
+                  }
+                ],
+                "type": "Account"
+              },
+              "object": {
+                "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+                "account_id": "65f1c2a9b3e4d5f6",
+                "template_id": null,
+                "name": "Contrato de Prestação de Serviços.pdf",
+                "status": "certificated",
+                "artifacts": {
+                  "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+                  "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+                },
+                "is_closed": true,
+                "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+                "verification_code": null,
+                "verification_url": null,
+                "decline_reason": null,
+                "declined_by": null,
+                "tags": [],
+                "created_at": 1790000000,
+                "updated_at": 1790090000,
+                "assignment": {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+                  "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+                  "created_at": 1790003900,
+                  "sender_email": "person@example.com",
+                  "method": "virtual",
+                  "expires_at": 1792592000,
+                  "message": "Olá João, segue o contrato para assinatura.",
+                  "signers": [
+                    {
+                      "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                      "full_name": "João da Silva",
+                      "email": "person@example.com",
+                      "whatsapp_phone_number": "+5548999990000",
+                      "government_id": null,
+                      "has_accepted_terms": false,
+                      "completed": false,
+                      "notification_history": [],
+                      "verification_method": "Email",
+                      "notification_methods": [
+                        "Email"
+                      ],
+                      "step": 1,
+                      "notified": true
+                    }
+                  ],
+                  "copy_receivers": [],
+                  "items": [
+                    {
+                      "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                      "page": null,
+                      "signer": {
+                        "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                        "full_name": "João da Silva",
+                        "email": "person@example.com",
+                        "whatsapp_phone_number": "+5548999990000",
+                        "government_id": null,
+                        "has_accepted_terms": false
+                      },
+                      "field": {
+                        "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                        "name": "Virtual",
+                        "type": "virtual",
+                        "regex": null,
+                        "is_pre_defined": false,
+                        "is_active": true,
+                        "is_required": false,
+                        "is_standard": false,
+                        "is_read_only": false,
+                        "is_visible": false
+                      },
+                      "display_settings": [],
+                      "value": null,
+                      "completed": false
+                    }
+                  ],
+                  "summary": {
+                    "signer_count": 1,
+                    "completed_count": 0,
+                    "signers": [
+                      {
+                        "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                        "full_name": "João da Silva",
+                        "email": "person@example.com",
+                        "whatsapp_phone_number": "+5548999990000",
+                        "government_id": null,
+                        "has_accepted_terms": false,
+                        "completed": false
+                      }
+                    ]
+                  },
+                  "signing_urls": [
+                    {
+                      "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                      "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                    }
+                  ]
+                },
+                "pages": [
+                  {
+                    "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                    "number": 1,
+                    "height": 2200,
+                    "width": 1700,
+                    "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+                  },
+                  {
+                    "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                    "number": 2,
+                    "height": 2200,
+                    "width": 1700,
+                    "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+                  }
+                ],
+                "type": "Document"
+              },
+              "account_id": "65f1c2a9b3e4d5f6"
+            }
+          }
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK document_contract_renewal_notice`
+
+document_contract_renewal_notice
+
+The contract's notice period started: its end date minus its notice period is today, Brasília time. Sent once per term, on the hourly run that first finds it due, so a contract whose notice period already started gets it on the next run. **Subject:** Account · **Object:** Document · **Payload:** `end_date`.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184601,
+          "event": "document_contract_renewal_notice",
+          "message": null,
+          "payload": {
+            "end_date": "2027-10-31"
+          },
+          "origin": null,
+          "created_at": 1790100000,
+          "subject": {
+            "id": "65f1c2a9b3e4d5f6",
+            "name": "ACME Contabilidade",
+            "primary_color": "1d4ed8",
+            "secondary_color": null,
+            "notification_sender_type": "User",
+            "created_at": 1772720000,
+            "users": [
+              {
+                "id": "d6zqpbyog2v3xvxerwn8la94",
+                "name": "Mariana Costa",
+                "email": "person@example.com",
+                "telephone": "+5511987654321",
+                "government_id": "12345678909",
+                "is_email_verified": true,
+                "is_mfa_enabled": false,
+                "has_accepted_terms": true,
+                "is_password_set": true,
+                "created_at": 1772720000,
+                "to_be_deleted_at": null
+              }
+            ],
+            "type": "Account"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "certificated",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail",
+              "certificated": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/certificated",
+              "certificate-page": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/certificate-page",
+              "bundle": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/bundle"
+            },
+            "is_closed": true,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": "a3f1c9e07b2d4e8f9a6c5b1d0e7f3a2c9b8d4e6f",
+            "verification_url": "https://www.assinafy.com.br/verificador/a3f1c9e07b2d4e8f9a6c5b1d0e7f3a2c9b8d4e6f",
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790100000,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790003960,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": true,
+                  "completed": true,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": true
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": true
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 1,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": true,
+                    "completed": true
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK document_contract_expiring`
+
+document_contract_expiring
+
+The contract ends within `days_before` days: 45 and 30. Each is sent once per term, on the hourly run that first finds it due; when both are already due (a contract tracked late), only the nearer one is sent. **Subject:** Account · **Object:** Document · **Payload:** `days_before`, `end_date`.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184602,
+          "event": "document_contract_expiring",
+          "message": null,
+          "payload": {
+            "days_before": 45,
+            "end_date": "2027-10-31"
+          },
+          "origin": null,
+          "created_at": 1790100000,
+          "subject": {
+            "id": "65f1c2a9b3e4d5f6",
+            "name": "ACME Contabilidade",
+            "primary_color": "1d4ed8",
+            "secondary_color": null,
+            "notification_sender_type": "User",
+            "created_at": 1772720000,
+            "users": [
+              {
+                "id": "d6zqpbyog2v3xvxerwn8la94",
+                "name": "Mariana Costa",
+                "email": "person@example.com",
+                "telephone": "+5511987654321",
+                "government_id": "12345678909",
+                "is_email_verified": true,
+                "is_mfa_enabled": false,
+                "has_accepted_terms": true,
+                "is_password_set": true,
+                "created_at": 1772720000,
+                "to_be_deleted_at": null
+              }
+            ],
+            "type": "Account"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "certificated",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail",
+              "certificated": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/certificated",
+              "certificate-page": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/certificate-page",
+              "bundle": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/bundle"
+            },
+            "is_closed": true,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": "a3f1c9e07b2d4e8f9a6c5b1d0e7f3a2c9b8d4e6f",
+            "verification_url": "https://www.assinafy.com.br/verificador/a3f1c9e07b2d4e8f9a6c5b1d0e7f3a2c9b8d4e6f",
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790100000,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790003960,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": true,
+                  "completed": true,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": true
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": true
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 1,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": true,
+                    "completed": true
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK document_contract_expired`
+
+document_contract_expired
+
+The contract ended without auto-renew; its status is now `expired`. Sent on the hourly run after the end date passes, Brasília time. **Subject:** Account · **Object:** Document · **Payload:** `end_date`, `changed` (the contract fields that moved: `["status"]`).
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184603,
+          "event": "document_contract_expired",
+          "message": null,
+          "payload": {
+            "end_date": "2027-10-31",
+            "changed": [
+              "status"
+            ]
+          },
+          "origin": null,
+          "created_at": 1790100000,
+          "subject": {
+            "id": "65f1c2a9b3e4d5f6",
+            "name": "ACME Contabilidade",
+            "primary_color": "1d4ed8",
+            "secondary_color": null,
+            "notification_sender_type": "User",
+            "created_at": 1772720000,
+            "users": [
+              {
+                "id": "d6zqpbyog2v3xvxerwn8la94",
+                "name": "Mariana Costa",
+                "email": "person@example.com",
+                "telephone": "+5511987654321",
+                "government_id": "12345678909",
+                "is_email_verified": true,
+                "is_mfa_enabled": false,
+                "has_accepted_terms": true,
+                "is_password_set": true,
+                "created_at": 1772720000,
+                "to_be_deleted_at": null
+              }
+            ],
+            "type": "Account"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "certificated",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail",
+              "certificated": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/certificated",
+              "certificate-page": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/certificate-page",
+              "bundle": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/bundle"
+            },
+            "is_closed": true,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": "a3f1c9e07b2d4e8f9a6c5b1d0e7f3a2c9b8d4e6f",
+            "verification_url": "https://www.assinafy.com.br/verificador/a3f1c9e07b2d4e8f9a6c5b1d0e7f3a2c9b8d4e6f",
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790100000,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790003960,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": true,
+                  "completed": true,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": true
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": true
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 1,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": true,
+                    "completed": true
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK document_contract_renewed`
+
+document_contract_renewed
+
+The contract started its next term: by auto-renew on the run after it ended (subject Account, see the `by_auto_renew` example) or by a user through the renew endpoint (subject User, `user_name` in the payload). `end_date` is the new one, and the `term` on the contract stepped. **Subject:** Account or User · **Object:** Document · **Payload:** `end_date`, `changed` (the contract fields that moved, such as `["end_date", "term"]`); `user_name` when a user renewed.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "examples": {
+          "default": {
+            "summary": "Default",
+            "value": {
+              "id": 184604,
+              "event": "document_contract_renewed",
+              "message": null,
+              "payload": {
+                "user_name": "Mariana Costa",
+                "end_date": "2028-10-31",
+                "changed": [
+                  "end_date",
+                  "term"
+                ]
+              },
+              "origin": {
+                "ip": "203.0.113.7",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+              },
+              "created_at": 1790100000,
+              "subject": {
+                "id": "d6zqpbyog2v3xvxerwn8la94",
+                "name": "Mariana Costa",
+                "email": "person@example.com",
+                "telephone": "+5511987654321",
+                "government_id": "12345678909",
+                "is_email_verified": true,
+                "is_mfa_enabled": false,
+                "has_accepted_terms": true,
+                "is_password_set": true,
+                "created_at": 1772720000,
+                "to_be_deleted_at": null,
+                "type": "User"
+              },
+              "object": {
+                "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+                "account_id": "65f1c2a9b3e4d5f6",
+                "template_id": null,
+                "name": "Contrato de Prestação de Serviços.pdf",
+                "status": "certificated",
+                "artifacts": {
+                  "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+                  "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+                },
+                "is_closed": true,
+                "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+                "verification_code": null,
+                "verification_url": null,
+                "decline_reason": null,
+                "declined_by": null,
+                "tags": [],
+                "created_at": 1790000000,
+                "updated_at": 1790100000,
+                "assignment": {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+                  "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+                  "created_at": 1790003900,
+                  "sender_email": "person@example.com",
+                  "method": "virtual",
+                  "expires_at": 1792592000,
+                  "message": "Olá João, segue o contrato para assinatura.",
+                  "signers": [
+                    {
+                      "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                      "full_name": "João da Silva",
+                      "email": "person@example.com",
+                      "whatsapp_phone_number": "+5548999990000",
+                      "government_id": null,
+                      "has_accepted_terms": false,
+                      "completed": false,
+                      "notification_history": [],
+                      "verification_method": "Email",
+                      "notification_methods": [
+                        "Email"
+                      ],
+                      "step": 1,
+                      "notified": true
+                    }
+                  ],
+                  "copy_receivers": [],
+                  "items": [
+                    {
+                      "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                      "page": null,
+                      "signer": {
+                        "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                        "full_name": "João da Silva",
+                        "email": "person@example.com",
+                        "whatsapp_phone_number": "+5548999990000",
+                        "government_id": null,
+                        "has_accepted_terms": false
+                      },
+                      "field": {
+                        "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                        "name": "Virtual",
+                        "type": "virtual",
+                        "regex": null,
+                        "is_pre_defined": false,
+                        "is_active": true,
+                        "is_required": false,
+                        "is_standard": false,
+                        "is_read_only": false,
+                        "is_visible": false
+                      },
+                      "display_settings": [],
+                      "value": null,
+                      "completed": false
+                    }
+                  ],
+                  "summary": {
+                    "signer_count": 1,
+                    "completed_count": 0,
+                    "signers": [
+                      {
+                        "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                        "full_name": "João da Silva",
+                        "email": "person@example.com",
+                        "whatsapp_phone_number": "+5548999990000",
+                        "government_id": null,
+                        "has_accepted_terms": false,
+                        "completed": false
+                      }
+                    ]
+                  },
+                  "signing_urls": [
+                    {
+                      "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                      "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                    }
+                  ]
+                },
+                "pages": [
+                  {
+                    "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                    "number": 1,
+                    "height": 2200,
+                    "width": 1700,
+                    "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+                  },
+                  {
+                    "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                    "number": 2,
+                    "height": 2200,
+                    "width": 1700,
+                    "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+                  }
+                ],
+                "type": "Document"
+              },
+              "account_id": "65f1c2a9b3e4d5f6"
+            }
+          },
+          "by_auto_renew": {
+            "summary": "By auto renew",
+            "value": {
+              "id": 184604,
+              "event": "document_contract_renewed",
+              "message": null,
+              "payload": {
+                "end_date": "2028-10-31",
+                "changed": [
+                  "end_date",
+                  "term"
+                ]
+              },
+              "origin": null,
+              "created_at": 1790100000,
+              "subject": {
+                "id": "65f1c2a9b3e4d5f6",
+                "name": "ACME Contabilidade",
+                "primary_color": "1d4ed8",
+                "secondary_color": null,
+                "notification_sender_type": "User",
+                "created_at": 1772720000,
+                "users": [
+                  {
+                    "id": "d6zqpbyog2v3xvxerwn8la94",
+                    "name": "Mariana Costa",
+                    "email": "person@example.com",
+                    "telephone": "+5511987654321",
+                    "government_id": "12345678909",
+                    "is_email_verified": true,
+                    "is_mfa_enabled": false,
+                    "has_accepted_terms": true,
+                    "is_password_set": true,
+                    "created_at": 1772720000,
+                    "to_be_deleted_at": null
+                  }
+                ],
+                "type": "Account"
+              },
+              "object": {
+                "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+                "account_id": "65f1c2a9b3e4d5f6",
+                "template_id": null,
+                "name": "Contrato de Prestação de Serviços.pdf",
+                "status": "certificated",
+                "artifacts": {
+                  "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+                  "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+                },
+                "is_closed": true,
+                "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+                "verification_code": null,
+                "verification_url": null,
+                "decline_reason": null,
+                "declined_by": null,
+                "tags": [],
+                "created_at": 1790000000,
+                "updated_at": 1790100000,
+                "assignment": {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+                  "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+                  "created_at": 1790003900,
+                  "sender_email": "person@example.com",
+                  "method": "virtual",
+                  "expires_at": 1792592000,
+                  "message": "Olá João, segue o contrato para assinatura.",
+                  "signers": [
+                    {
+                      "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                      "full_name": "João da Silva",
+                      "email": "person@example.com",
+                      "whatsapp_phone_number": "+5548999990000",
+                      "government_id": null,
+                      "has_accepted_terms": false,
+                      "completed": false,
+                      "notification_history": [],
+                      "verification_method": "Email",
+                      "notification_methods": [
+                        "Email"
+                      ],
+                      "step": 1,
+                      "notified": true
+                    }
+                  ],
+                  "copy_receivers": [],
+                  "items": [
+                    {
+                      "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                      "page": null,
+                      "signer": {
+                        "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                        "full_name": "João da Silva",
+                        "email": "person@example.com",
+                        "whatsapp_phone_number": "+5548999990000",
+                        "government_id": null,
+                        "has_accepted_terms": false
+                      },
+                      "field": {
+                        "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                        "name": "Virtual",
+                        "type": "virtual",
+                        "regex": null,
+                        "is_pre_defined": false,
+                        "is_active": true,
+                        "is_required": false,
+                        "is_standard": false,
+                        "is_read_only": false,
+                        "is_visible": false
+                      },
+                      "display_settings": [],
+                      "value": null,
+                      "completed": false
+                    }
+                  ],
+                  "summary": {
+                    "signer_count": 1,
+                    "completed_count": 0,
+                    "signers": [
+                      {
+                        "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                        "full_name": "João da Silva",
+                        "email": "person@example.com",
+                        "whatsapp_phone_number": "+5548999990000",
+                        "government_id": null,
+                        "has_accepted_terms": false,
+                        "completed": false
+                      }
+                    ]
+                  },
+                  "signing_urls": [
+                    {
+                      "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                      "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                    }
+                  ]
+                },
+                "pages": [
+                  {
+                    "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                    "number": 1,
+                    "height": 2200,
+                    "width": 1700,
+                    "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+                  },
+                  {
+                    "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                    "number": 2,
+                    "height": 2200,
+                    "width": 1700,
+                    "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+                  }
+                ],
+                "type": "Document"
+              },
+              "account_id": "65f1c2a9b3e4d5f6"
+            }
+          }
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK document_contract_terminated`
+
+document_contract_terminated
+
+A user terminated the contract; its status is now `terminated`. **Subject:** User · **Object:** Document · **Payload:** `user_name`, `reason` (null when none was given), `end_date`, `changed` (the contract fields that moved: `["status"]`).
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184605,
+          "event": "document_contract_terminated",
+          "message": null,
+          "payload": {
+            "user_name": "Mariana Costa",
+            "reason": "Fornecedor substituído",
+            "end_date": "2027-10-31",
+            "changed": [
+              "status"
+            ]
+          },
+          "origin": {
+            "ip": "203.0.113.7",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+          },
+          "created_at": 1790100000,
+          "subject": {
+            "id": "d6zqpbyog2v3xvxerwn8la94",
+            "name": "Mariana Costa",
+            "email": "person@example.com",
+            "telephone": "+5511987654321",
+            "government_id": "12345678909",
+            "is_email_verified": true,
+            "is_mfa_enabled": false,
+            "has_accepted_terms": true,
+            "is_password_set": true,
+            "created_at": 1772720000,
+            "to_be_deleted_at": null,
+            "type": "User"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "certificated",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": true,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790100000,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790003900,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": false,
+                  "completed": false,
+                  "notification_history": [],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 0,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "completed": false
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK document_contract_amended`
+
+document_contract_amended
+
+A signed amendment, renewal or termination document updated the contract terms of the parent document; `changes` lists every field that moved as `{from, to}`, `null` when the instrument moves none (the parent is then left as it was and no `document_contract_updated` follows). Sent seconds after the amendment document is certificated (a job on its `document_ready` event) or by the hourly contract run that catches up, both with subject Account; or, for a document already signed when linked, by the user who linked it (subject User, `user_name` in the payload; see the `by_user` example). **Subject:** Account or User · **Object:** Document (the parent) · **Payload:** `document_id` (the amendment document), `relation_type` (`amendment`, `renewal` or `termination`), `number`, `changes`, `end_date` (the parent's end date after the change), `changed` (the names of the parent's fields that moved, as `document_contract_updated` lists them; `[]` when none did).
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "examples": {
+          "default": {
+            "summary": "Default",
+            "value": {
+              "id": 184613,
+              "event": "document_contract_amended",
+              "message": null,
+              "payload": {
+                "document_id": "7c3d1e2f4a5b6c7d8e9f0a1b",
+                "relation_type": "amendment",
+                "number": 1,
+                "changes": {
+                  "value": {
+                    "from": 120000.5,
+                    "to": 130000
+                  },
+                  "end_date": {
+                    "from": "2027-10-31",
+                    "to": "2028-06-30"
+                  },
+                  "term": {
+                    "from": 1,
+                    "to": 2
+                  }
+                },
+                "end_date": "2028-06-30",
+                "changed": [
+                  "value",
+                  "end_date",
+                  "term"
+                ]
+              },
+              "origin": null,
+              "created_at": 1790100000,
+              "subject": {
+                "id": "65f1c2a9b3e4d5f6",
+                "name": "ACME Contabilidade",
+                "primary_color": "1d4ed8",
+                "secondary_color": null,
+                "notification_sender_type": "User",
+                "created_at": 1772720000,
+                "users": [
+                  {
+                    "id": "d6zqpbyog2v3xvxerwn8la94",
+                    "name": "Mariana Costa",
+                    "email": "person@example.com",
+                    "telephone": "+5511987654321",
+                    "government_id": "12345678909",
+                    "is_email_verified": true,
+                    "is_mfa_enabled": false,
+                    "has_accepted_terms": true,
+                    "is_password_set": true,
+                    "created_at": 1772720000,
+                    "to_be_deleted_at": null
+                  }
+                ],
+                "type": "Account"
+              },
+              "object": {
+                "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+                "account_id": "65f1c2a9b3e4d5f6",
+                "template_id": null,
+                "name": "Contrato de Prestação de Serviços.pdf",
+                "status": "certificated",
+                "artifacts": {
+                  "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+                  "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail",
+                  "certificated": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/certificated",
+                  "certificate-page": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/certificate-page",
+                  "bundle": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/bundle"
+                },
+                "is_closed": true,
+                "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+                "verification_code": "a3f1c9e07b2d4e8f9a6c5b1d0e7f3a2c9b8d4e6f",
+                "verification_url": "https://www.assinafy.com.br/verificador/a3f1c9e07b2d4e8f9a6c5b1d0e7f3a2c9b8d4e6f",
+                "decline_reason": null,
+                "declined_by": null,
+                "tags": [],
+                "created_at": 1790000000,
+                "updated_at": 1790100000,
+                "assignment": {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+                  "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+                  "created_at": 1790003960,
+                  "sender_email": "person@example.com",
+                  "method": "virtual",
+                  "expires_at": 1792592000,
+                  "message": "Olá João, segue o contrato para assinatura.",
+                  "signers": [
+                    {
+                      "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                      "full_name": "João da Silva",
+                      "email": "person@example.com",
+                      "whatsapp_phone_number": "+5548999990000",
+                      "government_id": null,
+                      "has_accepted_terms": true,
+                      "completed": true,
+                      "notification_history": [],
+                      "verification_method": "Email",
+                      "notification_methods": [
+                        "Email"
+                      ],
+                      "step": 1,
+                      "notified": true
+                    }
+                  ],
+                  "copy_receivers": [],
+                  "items": [
+                    {
+                      "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                      "page": null,
+                      "signer": {
+                        "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                        "full_name": "João da Silva",
+                        "email": "person@example.com",
+                        "whatsapp_phone_number": "+5548999990000",
+                        "government_id": null,
+                        "has_accepted_terms": true
+                      },
+                      "field": {
+                        "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                        "name": "Virtual",
+                        "type": "virtual",
+                        "regex": null,
+                        "is_pre_defined": false,
+                        "is_active": true,
+                        "is_required": false,
+                        "is_standard": false,
+                        "is_read_only": false,
+                        "is_visible": false
+                      },
+                      "display_settings": [],
+                      "value": null,
+                      "completed": true
+                    }
+                  ],
+                  "summary": {
+                    "signer_count": 1,
+                    "completed_count": 1,
+                    "signers": [
+                      {
+                        "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                        "full_name": "João da Silva",
+                        "email": "person@example.com",
+                        "whatsapp_phone_number": "+5548999990000",
+                        "government_id": null,
+                        "has_accepted_terms": true,
+                        "completed": true
+                      }
+                    ]
+                  },
+                  "signing_urls": [
+                    {
+                      "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                      "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                    }
+                  ]
+                },
+                "pages": [
+                  {
+                    "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                    "number": 1,
+                    "height": 2200,
+                    "width": 1700,
+                    "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+                  },
+                  {
+                    "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                    "number": 2,
+                    "height": 2200,
+                    "width": 1700,
+                    "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+                  }
+                ],
+                "type": "Document"
+              },
+              "account_id": "65f1c2a9b3e4d5f6"
+            }
+          },
+          "by_user": {
+            "summary": "By user",
+            "value": {
+              "id": 184614,
+              "event": "document_contract_amended",
+              "message": null,
+              "payload": {
+                "document_id": "7c3d1e2f4a5b6c7d8e9f0a1b",
+                "relation_type": "amendment",
+                "number": 1,
+                "changes": {
+                  "value": {
+                    "from": 120000.5,
+                    "to": 130000
+                  },
+                  "end_date": {
+                    "from": "2027-10-31",
+                    "to": "2028-06-30"
+                  },
+                  "term": {
+                    "from": 1,
+                    "to": 2
+                  }
+                },
+                "end_date": "2028-06-30",
+                "user_name": "Mariana Costa",
+                "changed": [
+                  "value",
+                  "end_date",
+                  "term"
+                ]
+              },
+              "origin": {
+                "ip": "203.0.113.7",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+              },
+              "created_at": 1790100000,
+              "subject": {
+                "id": "d6zqpbyog2v3xvxerwn8la94",
+                "name": "Mariana Costa",
+                "email": "person@example.com",
+                "telephone": "+5511987654321",
+                "government_id": "12345678909",
+                "is_email_verified": true,
+                "is_mfa_enabled": false,
+                "has_accepted_terms": true,
+                "is_password_set": true,
+                "created_at": 1772720000,
+                "to_be_deleted_at": null,
+                "type": "User"
+              },
+              "object": {
+                "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+                "account_id": "65f1c2a9b3e4d5f6",
+                "template_id": null,
+                "name": "Contrato de Prestação de Serviços.pdf",
+                "status": "certificated",
+                "artifacts": {
+                  "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+                  "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail",
+                  "certificated": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/certificated",
+                  "certificate-page": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/certificate-page",
+                  "bundle": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/bundle"
+                },
+                "is_closed": true,
+                "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+                "verification_code": "a3f1c9e07b2d4e8f9a6c5b1d0e7f3a2c9b8d4e6f",
+                "verification_url": "https://www.assinafy.com.br/verificador/a3f1c9e07b2d4e8f9a6c5b1d0e7f3a2c9b8d4e6f",
+                "decline_reason": null,
+                "declined_by": null,
+                "tags": [],
+                "created_at": 1790000000,
+                "updated_at": 1790100000,
+                "assignment": {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+                  "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+                  "created_at": 1790003960,
+                  "sender_email": "person@example.com",
+                  "method": "virtual",
+                  "expires_at": 1792592000,
+                  "message": "Olá João, segue o contrato para assinatura.",
+                  "signers": [
+                    {
+                      "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                      "full_name": "João da Silva",
+                      "email": "person@example.com",
+                      "whatsapp_phone_number": "+5548999990000",
+                      "government_id": null,
+                      "has_accepted_terms": true,
+                      "completed": true,
+                      "notification_history": [],
+                      "verification_method": "Email",
+                      "notification_methods": [
+                        "Email"
+                      ],
+                      "step": 1,
+                      "notified": true
+                    }
+                  ],
+                  "copy_receivers": [],
+                  "items": [
+                    {
+                      "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                      "page": null,
+                      "signer": {
+                        "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                        "full_name": "João da Silva",
+                        "email": "person@example.com",
+                        "whatsapp_phone_number": "+5548999990000",
+                        "government_id": null,
+                        "has_accepted_terms": true
+                      },
+                      "field": {
+                        "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                        "name": "Virtual",
+                        "type": "virtual",
+                        "regex": null,
+                        "is_pre_defined": false,
+                        "is_active": true,
+                        "is_required": false,
+                        "is_standard": false,
+                        "is_read_only": false,
+                        "is_visible": false
+                      },
+                      "display_settings": [],
+                      "value": null,
+                      "completed": true
+                    }
+                  ],
+                  "summary": {
+                    "signer_count": 1,
+                    "completed_count": 1,
+                    "signers": [
+                      {
+                        "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                        "full_name": "João da Silva",
+                        "email": "person@example.com",
+                        "whatsapp_phone_number": "+5548999990000",
+                        "government_id": null,
+                        "has_accepted_terms": true,
+                        "completed": true
+                      }
+                    ]
+                  },
+                  "signing_urls": [
+                    {
+                      "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                      "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                    }
+                  ]
+                },
+                "pages": [
+                  {
+                    "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                    "number": 1,
+                    "height": 2200,
+                    "width": 1700,
+                    "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+                  },
+                  {
+                    "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                    "number": 2,
+                    "height": 2200,
+                    "width": 1700,
+                    "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+                  }
+                ],
+                "type": "Document"
+              },
+              "account_id": "65f1c2a9b3e4d5f6"
+            }
+          }
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK document_contract_amendment_updated`
+
+document_contract_amendment_updated
+
+A user linked the document to a contract as its amendment, renewal or termination, changed the terms the link carries, or unlinked it (`parent_document_id` null, see the `unlinked` example). Sent for every change to the link (a retry that changes nothing is not sent), a signed instrument included: a signed instrument blocked from applying can still have its recorded delta corrected, and this is the record of who did. **Subject:** User · **Object:** Document (the instrument) · **Payload:** `user_name`, `parent_document_id`, `relation_type`, `terms` (the delta as it now stands; `null` after an unlink), `changed` (which of `parent_document_id`, `relation_type` and `terms` moved: all three on a first link and on an unlink, `["terms"]` when only the delta changed).
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "examples": {
+          "default": {
+            "summary": "Default",
+            "value": {
+              "id": 184600,
+              "event": "document_contract_amendment_updated",
+              "message": null,
+              "payload": {
+                "user_name": "Mariana Costa",
+                "parent_document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+                "relation_type": "amendment",
+                "terms": {
+                  "value": 130000,
+                  "end_date": "2028-06-30"
+                },
+                "changed": [
+                  "parent_document_id",
+                  "relation_type",
+                  "terms"
+                ]
+              },
+              "origin": {
+                "ip": "203.0.113.7",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+              },
+              "created_at": 1790095000,
+              "subject": {
+                "id": "d6zqpbyog2v3xvxerwn8la94",
+                "name": "Mariana Costa",
+                "email": "person@example.com",
+                "telephone": "+5511987654321",
+                "government_id": "12345678909",
+                "is_email_verified": true,
+                "is_mfa_enabled": false,
+                "has_accepted_terms": true,
+                "is_password_set": true,
+                "created_at": 1772720000,
+                "to_be_deleted_at": null,
+                "type": "User"
+              },
+              "object": {
+                "id": "7c3d1e2f4a5b6c7d8e9f0a1b",
+                "account_id": "65f1c2a9b3e4d5f6",
+                "template_id": null,
+                "name": "Aditivo ao Contrato de Prestação de Serviços.pdf",
+                "status": "pending_signature",
+                "artifacts": {
+                  "original": "https://api.assinafy.com.br/v1/documents/7c3d1e2f4a5b6c7d8e9f0a1b/download/original",
+                  "thumbnail": "https://api.assinafy.com.br/v1/documents/7c3d1e2f4a5b6c7d8e9f0a1b/thumbnail"
+                },
+                "is_closed": false,
+                "signing_url": "https://app.assinafy.com.br/sign/7c3d1e2f4a5b6c7d8e9f0a1b",
+                "verification_code": null,
+                "verification_url": null,
+                "decline_reason": null,
+                "declined_by": null,
+                "tags": [],
+                "created_at": 1790000000,
+                "updated_at": 1790090000,
+                "assignment": {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+                  "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+                  "created_at": 1790003900,
+                  "sender_email": "person@example.com",
+                  "method": "virtual",
+                  "expires_at": 1792592000,
+                  "message": "Olá João, segue o contrato para assinatura.",
+                  "signers": [
+                    {
+                      "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                      "full_name": "João da Silva",
+                      "email": "person@example.com",
+                      "whatsapp_phone_number": "+5548999990000",
+                      "government_id": null,
+                      "has_accepted_terms": false,
+                      "completed": false,
+                      "notification_history": [],
+                      "verification_method": "Email",
+                      "notification_methods": [
+                        "Email"
+                      ],
+                      "step": 1,
+                      "notified": true
+                    }
+                  ],
+                  "copy_receivers": [],
+                  "items": [
+                    {
+                      "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                      "page": null,
+                      "signer": {
+                        "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                        "full_name": "João da Silva",
+                        "email": "person@example.com",
+                        "whatsapp_phone_number": "+5548999990000",
+                        "government_id": null,
+                        "has_accepted_terms": false
+                      },
+                      "field": {
+                        "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                        "name": "Virtual",
+                        "type": "virtual",
+                        "regex": null,
+                        "is_pre_defined": false,
+                        "is_active": true,
+                        "is_required": false,
+                        "is_standard": false,
+                        "is_read_only": false,
+                        "is_visible": false
+                      },
+                      "display_settings": [],
+                      "value": null,
+                      "completed": false
+                    }
+                  ],
+                  "summary": {
+                    "signer_count": 1,
+                    "completed_count": 0,
+                    "signers": [
+                      {
+                        "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                        "full_name": "João da Silva",
+                        "email": "person@example.com",
+                        "whatsapp_phone_number": "+5548999990000",
+                        "government_id": null,
+                        "has_accepted_terms": false,
+                        "completed": false
+                      }
+                    ]
+                  },
+                  "signing_urls": [
+                    {
+                      "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                      "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                    }
+                  ]
+                },
+                "pages": [
+                  {
+                    "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                    "number": 1,
+                    "height": 2200,
+                    "width": 1700,
+                    "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+                  },
+                  {
+                    "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                    "number": 2,
+                    "height": 2200,
+                    "width": 1700,
+                    "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+                  }
+                ],
+                "type": "Document"
+              },
+              "account_id": "65f1c2a9b3e4d5f6"
+            }
+          },
+          "unlinked": {
+            "summary": "Unlinked",
+            "value": {
+              "id": 184601,
+              "event": "document_contract_amendment_updated",
+              "message": null,
+              "payload": {
+                "user_name": "Mariana Costa",
+                "parent_document_id": null,
+                "relation_type": null,
+                "terms": null,
+                "changed": [
+                  "parent_document_id",
+                  "relation_type",
+                  "terms"
+                ]
+              },
+              "origin": {
+                "ip": "203.0.113.7",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+              },
+              "created_at": 1790095000,
+              "subject": {
+                "id": "d6zqpbyog2v3xvxerwn8la94",
+                "name": "Mariana Costa",
+                "email": "person@example.com",
+                "telephone": "+5511987654321",
+                "government_id": "12345678909",
+                "is_email_verified": true,
+                "is_mfa_enabled": false,
+                "has_accepted_terms": true,
+                "is_password_set": true,
+                "created_at": 1772720000,
+                "to_be_deleted_at": null,
+                "type": "User"
+              },
+              "object": {
+                "id": "7c3d1e2f4a5b6c7d8e9f0a1b",
+                "account_id": "65f1c2a9b3e4d5f6",
+                "template_id": null,
+                "name": "Aditivo ao Contrato de Prestação de Serviços.pdf",
+                "status": "pending_signature",
+                "artifacts": {
+                  "original": "https://api.assinafy.com.br/v1/documents/7c3d1e2f4a5b6c7d8e9f0a1b/download/original",
+                  "thumbnail": "https://api.assinafy.com.br/v1/documents/7c3d1e2f4a5b6c7d8e9f0a1b/thumbnail"
+                },
+                "is_closed": false,
+                "signing_url": "https://app.assinafy.com.br/sign/7c3d1e2f4a5b6c7d8e9f0a1b",
+                "verification_code": null,
+                "verification_url": null,
+                "decline_reason": null,
+                "declined_by": null,
+                "tags": [],
+                "created_at": 1790000000,
+                "updated_at": 1790090000,
+                "assignment": {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+                  "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+                  "created_at": 1790003900,
+                  "sender_email": "person@example.com",
+                  "method": "virtual",
+                  "expires_at": 1792592000,
+                  "message": "Olá João, segue o contrato para assinatura.",
+                  "signers": [
+                    {
+                      "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                      "full_name": "João da Silva",
+                      "email": "person@example.com",
+                      "whatsapp_phone_number": "+5548999990000",
+                      "government_id": null,
+                      "has_accepted_terms": false,
+                      "completed": false,
+                      "notification_history": [],
+                      "verification_method": "Email",
+                      "notification_methods": [
+                        "Email"
+                      ],
+                      "step": 1,
+                      "notified": true
+                    }
+                  ],
+                  "copy_receivers": [],
+                  "items": [
+                    {
+                      "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                      "page": null,
+                      "signer": {
+                        "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                        "full_name": "João da Silva",
+                        "email": "person@example.com",
+                        "whatsapp_phone_number": "+5548999990000",
+                        "government_id": null,
+                        "has_accepted_terms": false
+                      },
+                      "field": {
+                        "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                        "name": "Virtual",
+                        "type": "virtual",
+                        "regex": null,
+                        "is_pre_defined": false,
+                        "is_active": true,
+                        "is_required": false,
+                        "is_standard": false,
+                        "is_read_only": false,
+                        "is_visible": false
+                      },
+                      "display_settings": [],
+                      "value": null,
+                      "completed": false
+                    }
+                  ],
+                  "summary": {
+                    "signer_count": 1,
+                    "completed_count": 0,
+                    "signers": [
+                      {
+                        "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                        "full_name": "João da Silva",
+                        "email": "person@example.com",
+                        "whatsapp_phone_number": "+5548999990000",
+                        "government_id": null,
+                        "has_accepted_terms": false,
+                        "completed": false
+                      }
+                    ]
+                  },
+                  "signing_urls": [
+                    {
+                      "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                      "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                    }
+                  ]
+                },
+                "pages": [
+                  {
+                    "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                    "number": 1,
+                    "height": 2200,
+                    "width": 1700,
+                    "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+                  },
+                  {
+                    "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                    "number": 2,
+                    "height": 2200,
+                    "width": 1700,
+                    "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+                  }
+                ],
+                "type": "Document"
+              },
+              "account_id": "65f1c2a9b3e4d5f6"
+            }
+          }
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
 }
 ```
 
@@ -15802,18 +22743,6 @@ List all WhatsApp notification messages sent for an assignment. The response inc
             },
             "type": "object"
           }
-        }
-      },
-      "type": "object"
-    },
-    "ApiKey": {
-      "properties": {
-        "api_key": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "example": "mIpe_zdJfKUpMK9Va3XuYgzPXMxz49fIaRCWXseVkpVAX608A9j3i_D67qU5qW3M"
         }
       },
       "type": "object"
@@ -16416,12 +23345,11 @@ List all WhatsApp notification messages sent for an assignment. The response inc
           "type": "object"
         },
         "signing_features": {
-          "description": "Only with `?expand=signing_features` on `GET /v1/accounts/{accountId}`: which signing features the workspace's subscription includes now (its plan's and any granted to it), so a client offers only the identity checks and notices it can use. `DigitalCertificate` and `VerificationIdDocumentFaceMatchBasic` gate the `DigitalCertificate` and `IdDocumentFaceMatchBasic` verification methods, `WhatsappNotification` the `Whatsapp` notification method (and so the `Whatsapp` verification method), and `VerificationBypass` the `Bypass` verification method. `false` means creating an assignment, or a document from a template, with that method (or estimating its cost) answers `403`. `Embed` gates embedded signing: with `false`, the embed origins endpoints, `\"embedded\": true` on a signer and minting an embed session answer `403` with code `PlanRestricted`. `true` is not a promise: credits, the assignment's own rules (a `DigitalCertificate` signer needs a `virtual` assignment) and a change of plan still apply. Requires the `account:read` OAuth scope.",
+          "description": "Only with `?expand=signing_features` on `GET /v1/accounts/{accountId}`: which signing features the workspace's subscription includes now (its plan's and any granted to it), so a client offers only the identity checks and notices it can use. `DigitalCertificate` and `VerificationIdDocumentFaceMatchBasic` gate the `DigitalCertificate` and `IdDocumentFaceMatchBasic` verification methods, `WhatsappNotification` the `Whatsapp` notification method (and so the `Whatsapp` verification method). `false` means creating an assignment, or a document from a template, with that method (or estimating its cost) answers `403`. `Embed` gates embedded signing: with `false`, the embed origins endpoints, `\"embedded\": true` on a signer and minting an embed session answer `403` with code `PlanRestricted`. `true` is not a promise: credits, the assignment's own rules (a `DigitalCertificate` signer needs a `virtual` assignment) and a change of plan still apply. Requires the `account:read` OAuth scope.",
           "required": [
             "DigitalCertificate",
             "VerificationIdDocumentFaceMatchBasic",
             "WhatsappNotification",
-            "VerificationBypass",
             "Embed"
           ],
           "properties": {
@@ -16439,11 +23367,6 @@ List all WhatsApp notification messages sent for an assignment. The response inc
               "description": "Sending signature requests by WhatsApp.",
               "type": "boolean",
               "example": true
-            },
-            "VerificationBypass": {
-              "description": "Signing without a verification code (the `Bypass` verification method).",
-              "type": "boolean",
-              "example": false
             },
             "Embed": {
               "description": "Embedded signing: the signing screen inside your own app (see **Embedded Signing Guide**).",
@@ -19055,7 +25978,7 @@ List all WhatsApp notification messages sent for an assignment. The response inc
       "type": "object"
     },
     "DocumentStatsRow": {
-      "description": "One period of the document-funnel KPI series. `period` is `YYYY-MM` (monthly) or `YYYY-MM-DD` (daily); series are zero-filled, no gaps. Signature requests come with two independent breakdowns: the `signature_requests_notification_*` counters split them by the channels the signer was notified on — a signer reached on more than one channel counts once per channel, so these add up to at least `signature_requests` — while the `signature_requests_verification_*` counters split them by how the signer's identity is verified, and since each request has exactly one verification method those four always add up to `signature_requests`.",
+      "description": "One period of the document-funnel KPI series. `period` is `YYYY-MM` (monthly) or `YYYY-MM-DD` (daily); series are zero-filled, no gaps. Signature requests come with two independent breakdowns: the `signature_requests_notification_*` counters split them by the channels the signer was notified on — a signer reached on more than one channel counts once per channel, so these add up to at least `signature_requests` — while the `signature_requests_verification_*` counters split them by how the signer's identity is verified, and each request has exactly one verification method.",
       "properties": {
         "period": {
           "description": "`YYYY-MM` (monthly) or `YYYY-MM-DD` (daily).",
@@ -19084,11 +26007,6 @@ List all WhatsApp notification messages sent for an assignment. The response inc
           "type": "integer",
           "example": 18
         },
-        "signature_requests_notification_bypass": {
-          "description": "Requests with no notification sent (`Bypass`).",
-          "type": "integer",
-          "example": 3
-        },
         "signature_requests_verification_email": {
           "description": "Requests verified by an e-mail token.",
           "type": "integer",
@@ -19098,11 +26016,6 @@ List all WhatsApp notification messages sent for an assignment. The response inc
           "description": "Requests verified by a WhatsApp token.",
           "type": "integer",
           "example": 6
-        },
-        "signature_requests_verification_bypass": {
-          "description": "Requests signed without token verification (`Bypass`).",
-          "type": "integer",
-          "example": 3
         },
         "signature_requests_verification_digital_certificate": {
           "description": "Requests signed with the signer's own ICP-Brasil digital certificate.",
@@ -19680,7 +26593,7 @@ List all WhatsApp notification messages sent for an assignment. The response inc
       }
     },
     "EnvelopesFeatureForbidden": {
-      "description": "The workspace's plan lacks the Envelopes feature, or a signer's method or embedded signing the plan lacks (`PlanRestricted`); a free workspace exceeds three signers (`FreePlanSignerLimit`); or an OAuth app's token lacks `documents:write` (`InsufficientScope`). Also a member deactivated in the workspace, a workspace scheduled for deletion, or an OAuth token of another workspace.",
+      "description": "The workspace's plan lacks the Envelopes feature, or a signer's method or embedded signing the plan lacks (`PlanRestricted`); a free workspace exceeds its signer limit (`FreePlanSignerLimit`); or an OAuth app's token lacks `documents:write` (`InsufficientScope`). Also a member deactivated in the workspace, a workspace scheduled for deletion, or an OAuth token of another workspace.",
       "content": {
         "application/json": {
           "schema": {

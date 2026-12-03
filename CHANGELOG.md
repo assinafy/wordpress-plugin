@@ -7,6 +7,23 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-03
+
+### Fixed
+
+- Stop before assignment creation when cost estimation is unavailable, preserving the uploaded document for retry.
+- Reject ambiguous OAuth workspace discovery and require revisions on every existing-contract mutation.
+- Refuse certificate and biometric sends before upload when the existing signer explicitly has no CPF/CNPJ.
+- Keep workspace credentials off signer-authenticated document, render and field-validation requests.
+- Refuse a PDF upload recoverably when the current PHP request cannot assemble its multipart body safely.
+
+### Changed
+
+- Recheck a contract 404 before creating terms or a first relationship, and gate sensitive SDK surface changes in tests.
+- Require Node.js 24.18.0 or newer for the current development dependencies and pin that version in browser CI.
+- Bundle PHP SDK 3.0.1 and document its signer-authenticated document delivery methods.
+- Refresh the complete REST and webhook request/response reference from the current API contract.
+
 ## [1.7.0] - 2026-11-30
 
 ### Added
@@ -299,6 +316,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Webhook routes authenticate with a rotatable high-entropy token compared using
   `hash_equals()`, and deliveries are de-duplicated by delivery id.
 
+[1.7.1]: https://github.com/assinafy/wordpress-plugin/releases/tag/v1.7.1
 [1.7.0]: https://github.com/assinafy/wordpress-plugin/releases/tag/v1.7.0
 [1.1.3]: https://github.com/assinafy/wordpress-plugin/releases/tag/v1.1.3
 [1.1.2]: https://github.com/assinafy/wordpress-plugin/releases/tag/v1.1.2

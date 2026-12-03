@@ -833,6 +833,64 @@ final class SendServiceTest extends AssinafyTestCase {
 		$this->assertFalse( get_transient( $this->supplied_lock( 'no-allowance' ) ), 'A refused send may be retried once the account can pay.' );
 	}
 
+	/** A failed pricing request cannot fall through to the billable assignment call. */
+	public function test_an_unavailable_estimate_preserves_the_upload_without_assigning(): void {
+		$this->fake_response(
+			'/assignments/estimate-cost',
+			503,
+			array(
+				'status'  => 503,
+				'message' => 'Pricing unavailable.',
+				'data'    => null,
+			)
+		);
+		$this->fake_successful_send();
+
+		$result = $this->service->send( $this->args( array( 'idempotency_key' => 'pricing-unavailable' ) ) );
+
+		$this->assertInstanceOf( WP_Error::class, $result );
+		$this->assertSame( 'assinafy_estimate_unavailable', $result->get_error_code() );
+		$post_id = $result->get_error_data()['post_id'];
+		$this->assertGreaterThan( 0, $post_id );
+		$this->assertSame( self::DOCUMENT_ID, $this->records->document_id( $post_id ) );
+		$this->assertSame( '', $this->records->assignment_id( $post_id ) );
+		$this->assertCount( 0, array_filter( $this->requests, static fn( array $request ): bool => str_ends_with( $request['url'], '/assignments' ) ) );
+	}
+
+	/** An explicitly missing government ID is rejected before the PDF upload. */
+	public function test_identity_signer_without_government_id_is_refused_before_upload(): void {
+		$this->fake_response(
+			'/signers/' . self::SIGNER_ID,
+			200,
+			array(
+				'status' => 200,
+				'data'   => array(
+					'id'            => self::SIGNER_ID,
+					'government_id' => null,
+				),
+			)
+		);
+
+		$result = $this->service->send(
+			$this->args(
+				array(
+					'signers' => array(
+						array(
+							'id'                  => self::SIGNER_ID,
+							'verification_method' => 'IdDocumentFaceMatchBasic',
+						),
+					),
+				)
+			)
+		);
+
+		$this->assertInstanceOf( WP_Error::class, $result );
+		$this->assertStringContainsString( 'CPF or CNPJ', $result->get_error_message() );
+		$this->assertCount( 1, $this->requests );
+		$this->assertStringEndsWith( '/signers/' . self::SIGNER_ID, $this->requests[0]['url'] );
+		$this->assertSame( array(), get_posts( array( 'post_type' => DocumentPostType::POST_TYPE ) ) );
+	}
+
 	/**
 	 * Explicit caller keys are scoped to the active account and environment.
 	 *
@@ -973,6 +1031,18 @@ final class SendServiceTest extends AssinafyTestCase {
 						'email'                 => 'jane@example.com',
 						'whatsapp_phone_number' => null,
 					),
+				),
+			)
+		);
+
+		$this->fake_response(
+			'/signers/' . self::SIGNER_ID,
+			200,
+			array(
+				'status' => 200,
+				'data'   => array(
+					'id'            => self::SIGNER_ID,
+					'government_id' => '52998224725',
 				),
 			)
 		);

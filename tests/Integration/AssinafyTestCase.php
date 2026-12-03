@@ -58,14 +58,18 @@ abstract class AssinafyTestCase extends WP_UnitTestCase {
 	 */
 	private array $responses = array();
 
+	/** @var array<string, array<int, array<string, mixed>>> Ordered responses for repeated paths. */
+	private array $response_sequences = array();
+
 	/**
 	 * Install the capabilities the activation hook would have installed, and arm the fake.
 	 */
 	public function set_up(): void {
 		parent::set_up();
 
-		$this->requests  = array();
-		$this->responses = array();
+		$this->requests           = array();
+		$this->responses          = array();
+		$this->response_sequences = array();
 
 		Capabilities::install();
 
@@ -105,6 +109,13 @@ abstract class AssinafyTestCase extends WP_UnitTestCase {
 			'args' => $args,
 		);
 
+		foreach ( $this->response_sequences as $needle => $responses ) {
+			if ( str_contains( $url, $needle ) && array() !== $responses ) {
+				$response = array_shift( $this->response_sequences[ $needle ] );
+				return $response;
+			}
+		}
+
 		foreach ( $this->responses as $needle => $response ) {
 			if ( str_contains( $url, $needle ) ) {
 				return $response;
@@ -130,6 +141,18 @@ abstract class AssinafyTestCase extends WP_UnitTestCase {
 	 */
 	protected function fake_response( string $needle, int $code, array $envelope ): void {
 		$this->responses[ $needle ] = self::json_response( $code, $envelope );
+	}
+
+	/**
+	 * Queue distinct responses for consecutive requests to the same route fragment.
+	 *
+	 * @param array<int, array{0: int, 1: array<string, mixed>}> $responses Status and envelope pairs.
+	 */
+	protected function fake_response_sequence( string $needle, array $responses ): void {
+		$this->response_sequences[ $needle ] = array_map(
+			static fn( array $response ): array => self::json_response( $response[0], $response[1] ),
+			$responses
+		);
 	}
 
 	/**

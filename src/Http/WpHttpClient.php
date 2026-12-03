@@ -204,6 +204,7 @@ final class WpHttpClient implements HttpClientInterface {
 	 * @param array<string, string> $headers  Per-request headers.
 	 *
 	 * @throws \InvalidArgumentException When the file is missing or unreadable.
+	 * @throws NetworkException When the current request cannot assemble the multipart body safely.
 	 */
 	public function uploadFile( string $uri, string $filePath, array $data = array(), array $headers = array() ): Response {
 		$file_path = $filePath;
@@ -212,6 +213,8 @@ final class WpHttpClient implements HttpClientInterface {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- A filesystem diagnostic, escaped by the screen that displays it.
 			throw new \InvalidArgumentException( "File not found: {$file_path}" );
 		}
+
+		UploadMemory::assert_available( (int) filesize( $file_path ) );
 
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading a local file for a multipart body; WP_Filesystem cannot return binary safely here.
 		$contents = file_get_contents( $file_path );

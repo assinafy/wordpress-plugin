@@ -418,6 +418,22 @@ if ( ! function_exists( 'wp_remote_request' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_convert_hr_to_bytes' ) ) {
+	/** Convert a PHP shorthand byte value as WordPress core does. */
+	function wp_convert_hr_to_bytes( string $value ): int {
+		$value  = strtolower( trim( $value ) );
+		$bytes  = (int) $value;
+		$suffix = substr( $value, -1 );
+
+		return match ( $suffix ) {
+			'g'     => $bytes * 1024 * 1024 * 1024,
+			'm'     => $bytes * 1024 * 1024,
+			'k'     => $bytes * 1024,
+			default => $bytes,
+		};
+	}
+}
+
 if ( ! function_exists( 'wp_remote_retrieve_response_code' ) ) {
 	/**
 	 * @param array<string, mixed>|WP_Error $response Response.

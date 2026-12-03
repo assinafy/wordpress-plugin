@@ -38,11 +38,6 @@ final class RequestFactory {
 	private const CREDENTIALLESS_ROUTES = array(
 		'POST oauth/token',
 		'POST oauth/revoke',
-		'POST login',
-		'POST authentication/social-login',
-		'POST authentication/mfa/verify',
-		'PUT authentication/request-password-reset',
-		'PUT authentication/reset-password',
 		'GET sign',
 		'GET sign/theme',
 		'GET sign/logo',
@@ -76,6 +71,13 @@ final class RequestFactory {
 		'~^GET signers/[^/]+/document$~',
 		'~^GET signers/[^/]+/documents/[^/]+/download/[^/]+$~',
 	);
+
+	/**
+	 * Dual-auth routes that are public only when they carry a signer access code.
+	 *
+	 * @var non-empty-string
+	 */
+	private const SIGNER_CREDENTIALLESS_ROUTE_PATTERN = '~^(?:GET signers/[^/]+/documents(?:/search)?|GET documents/[^/]+(?:/download/[^/]+|/thumbnail|/pages/[^/]+/download)?|POST accounts/[^/]+/fields/(?:[^/]+/validate|validate-multiple))$~';
 
 	/**
 	 * @param int                   $timeout         Total per-request timeout in seconds.
@@ -281,23 +283,17 @@ final class RequestFactory {
 		$path  = wp_parse_url( $uri, PHP_URL_PATH );
 		$path  = is_string( $path ) ? ltrim( $path, '/' ) : '';
 		$route = strtoupper( $method ) . ' ' . $path;
-		if ( 1 === preg_match( '~^GET signers/[^/]+/documents(?:/search)?$~', $route ) ) {
-			$query = array();
-			wp_parse_str( (string) wp_parse_url( $uri, PHP_URL_QUERY ), $query );
-			return isset( $query['signer-access-code'] ) || isset( $options['query']['signer-access-code'] );
-		}
+		$query = array();
+		wp_parse_str( (string) wp_parse_url( $uri, PHP_URL_QUERY ), $query );
+		$has_access_code = array_key_exists( 'signer-access-code', $query + (array) ( $options['query'] ?? array() ) );
+		$matches_pattern = array_filter(
+			self::CREDENTIALLESS_ROUTE_PATTERNS,
+			static fn( string $pattern ): bool => 1 === preg_match( $pattern, $route )
+		);
 
-		if ( in_array( $route, self::CREDENTIALLESS_ROUTES, true ) ) {
-			return true;
-		}
-
-		foreach ( self::CREDENTIALLESS_ROUTE_PATTERNS as $pattern ) {
-			if ( 1 === preg_match( $pattern, $route ) ) {
-				return true;
-			}
-		}
-
-		return false;
+		return in_array( $route, self::CREDENTIALLESS_ROUTES, true )
+			|| array() !== $matches_pattern
+			|| ( $has_access_code && 1 === preg_match( self::SIGNER_CREDENTIALLESS_ROUTE_PATTERN, $route ) );
 	}
 
 

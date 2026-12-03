@@ -5,7 +5,7 @@ This reference maps every public resource method in this SDK to the Assinafy API
 - <https://api.assinafy.com.br/v1/docs>
 - <https://api.assinafy.com.br/v1/docs/openapi.json>
 
-This reference describes SDK version 3.0.0. Install published releases with
+This reference describes SDK version 3.0.1. Install published releases with
 `composer require assinafy/php-sdk` and use the documentation shipped with the selected tag.
 See [INSTALLATION.md](sdk/INSTALLATION.md) for setup.
 
@@ -124,7 +124,7 @@ with `Retry-After` (seconds). The SDK never retries automatically; on `ApiExcept
 | Digital-certificate assignment | `DigitalCertificate` requires `method: virtual`, the account feature, a valid signer CPF or CNPJ in `government_id`, and an isolated signing step. The SDK rejects ordinary `collect` calls with stable validation code `digital_certificate_requires_virtual_assignment`. Template requests are forwarded; the API returns `400` when placed signer fields make the generated assignment `collect`. |
 | Digital-certificate signer gate | Call `confirmData()` with `has_accepted_terms: true` before `GET /sign`. The body accepts `email`, `whatsapp_phone_number` and `has_accepted_terms`; name and government ID must be set on the workspace signer before assignment creation. |
 | Template management | `TemplateResource::create()`, `get()`, `update()`, `delete()`, and `downloadPage()` use service routes absent from OpenAPI. They are marked **undocumented** below and may change independently of the specification. |
-| Signer document download | The route takes the signer access code and serves only `original` (`403` otherwise). The signed copy reaches signers through `signerSession()->sendCertifiedCopy()` or `signerDocuments()->downloadFromToken()`. |
+| Signer document download | `signerDocuments()->get()`, `downloadOriginal()`, `downloadThumbnail()` and `downloadPage()` use a signer access code on the ordinary document routes without sending workspace credentials. The older signer-scoped download route serves only `original` (`403` otherwise). Certified copies reach signers through `sendCertifiedCopy()` or `downloadFromToken()`. |
 
 
 Template signer bindings may provide `role_id` plus `email` and `name` when no existing signer
@@ -154,7 +154,7 @@ parameters, full PHP request and response examples, and binary media types:
 | `AccountResource` | `usage`, `notificationPolicy`, `updateNotificationPolicy`, `embedOrigins`, `addEmbedOrigin`, `updateEmbedOrigin`, `deleteEmbedOrigin` | [Workspace settings](sdk/WORKSPACE.md) |
 | `UserResource` | `pushPreferences`, `updatePushPreferences` | [Push preferences](sdk/WORKSPACE.md#personal-push-preferences) |
 | `WebhookResource` | `rotateEndpointSecretWithMetadata`, `testEndpoint` | [Webhook rotation and delivery](sdk/WORKSPACE.md) |
-| `SignerSessionResource`, `SignerDocumentResource` | Branding (`theme`, `logo`), certified-copy delivery (`sendCertifiedCopy`) and token downloads (`downloadFromToken`, `resendDownload`) | [Signer delivery](sdk/SIGNER_DELIVERY.md) |
+| `SignerSessionResource`, `SignerDocumentResource` | Branding, signer-authenticated document reads/renders, certified-copy delivery and token downloads | [Signer delivery](sdk/SIGNER_DELIVERY.md) |
 
 Assignment signer objects accept `embedded: bool` in `create()`, `estimateCost()` and
 `uploadAndRequestSignatures()`. Embedded sessions require the Embed feature and registered origins.
@@ -842,6 +842,10 @@ The SDK does not implement that Web PKI browser protocol.
 | SDK method | Official operation | Auth | Request | SDK success return | Statuses |
 |---|---|---|---|---|---|
 | `current($signerId, $accessCode, $expand = null)` | [`GET /v1/signers/{signerId}/document`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2F%7BsignerId%7D%2Fdocument) | Signer | Signer path ID plus access code query; optional `expand=envelope`. | Unwrapped `SigningDocument`. | `200; 400, 401, 404, 500` |
+| `get($documentId, $accessCode)` | [`GET /v1/documents/{documentId}`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D) | Signer | Document path ID plus signer access-code query; no body. The signer's step must have started. | Unwrapped `Document`, restricted to that signer's visible assignment data. | `200; 400, 401, 403, 404, 410, 500` |
+| `downloadOriginal($documentId, $accessCode)` | [`GET /v1/documents/{documentId}/download/original`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fdownload%2F%7BartifactName%7D) | Signer | Document path ID plus signer access-code query; no body. | Raw `application/pdf` bytes. | `200; 400, 401, 403, 404, 410, 500` |
+| `downloadThumbnail($documentId, $accessCode)` | [`GET /v1/documents/{documentId}/thumbnail`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fthumbnail) | Signer | Document path ID plus signer access-code query; no body or signed-artifact selector. | Raw image bytes for the original first page. | `200; 304, 400, 401, 403, 404, 410, 500, 503` |
+| `downloadPage($documentId, $pageId, $accessCode)` | [`GET /v1/documents/{documentId}/pages/{pageId}/download`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fpages%2F%7BpageId%7D%2Fdownload) | Signer | Document and page path IDs plus signer access-code query; no body or signed-artifact selector. | Raw image bytes for the original page render. | `200; 304, 400, 401, 403, 404, 410, 500, 503` |
 | `list($signerId, $accessCode, $filters)` | [`GET /v1/signers/{signerId}/documents`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2F%7BsignerId%7D%2Fdocuments) | Signer | Signer path ID plus access code query; optional `envelope_id` (only that envelope's documents), `page`, `per-page` filters. | Envelope with `data: Document[]` and normalized `pagination`. | `200; 400, 401, 403 another signer's code, 410, 500` |
 | `listAsWorkspace($signerId, $filters)` | [`GET /v1/signers/{signerId}/documents`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2F%7BsignerId%7D%2Fdocuments) | Workspace API key or Bearer | Same query as `list`, without an access code. The signer must belong to the workspace; rejected on a `Configuration::forPublic()` client. | Same as `list`. | `200; 400, 401, 403, 404, 500` |
 | `search($signerId, $accessCode, $term, $envelopeId = null)` | [`GET /v1/signers/{signerId}/documents/search`](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2F%7BsignerId%7D%2Fdocuments%2Fsearch) | Signer | Signer path ID, access code query, `search` and optional `envelope_id` query. | Unwrapped list of the compact document shape (no `assignment` or `pages`). | `200; 400, 401, 403 another signer's code, 410, 500` |

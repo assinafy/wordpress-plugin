@@ -94,7 +94,7 @@ jobs:
   # a runnable WordPress for PHP-level tests and wp-tests-config-sample.php already points
   # ABSPATH at it, so no build step and no SVN checkout are needed.
   integration:
-    name: Integration (WordPress ${{ matrix.wp }})
+    name: Integration (WordPress ${{ matrix.wp }}, PHP ${{ matrix.php }})
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -102,8 +102,10 @@ jobs:
       matrix:
         include:
           - wp: '6.8'
+            php: '8.2'
             wc: '10.2.2'
           - wp: 'latest'
+            php: '8.5'
             wc: 'latest-stable'
     services:
       mysql:
@@ -132,7 +134,7 @@ jobs:
 
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.2'
+          php-version: ${{ matrix.php }}
           extensions: json, mbstring, sodium, mysqli
           coverage: none
           tools: composer:v2
@@ -204,6 +206,10 @@ jobs:
           php-version: '8.2'
           tools: composer:v2
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.18.0'
+          cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm run start

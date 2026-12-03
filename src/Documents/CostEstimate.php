@@ -27,7 +27,6 @@ final class CostEstimate {
 
 	/**
 	 * Returned when the check could not be run at all, as opposed to running and refusing.
-	 * A send is never blocked by a pricing probe that failed.
 	 */
 	public const UNAVAILABLE = 'assinafy_estimate_unavailable';
 
@@ -138,13 +137,11 @@ final class CostEstimate {
 		return $estimate;
 	}
 
-
 	/**
 	 * The refusal a send must honour, or null to proceed.
 	 *
-	 * Only an estimate that ran and refused stops a send. `assinafy_estimate_unavailable` says
-	 * the probe itself could not run — an unconfigured client, a document the route will not
-	 * price, a transport failure — and a send is never blocked by that.
+	 * Assignment creation spends the account allowance, so an unavailable estimate fails
+	 * closed and leaves the uploaded document available for a later retry.
 	 *
 	 * @param array<int, array<string, mixed>> $signers     Normalised signers.
 	 * @param string                           $document_id Uploaded document to address.
@@ -152,13 +149,8 @@ final class CostEstimate {
 	public function refusal( array $signers, string $document_id ): ?WP_Error {
 		$gate = $this->for_signers( $signers, $document_id );
 
-		if ( $gate instanceof WP_Error && self::UNAVAILABLE !== $gate->get_error_code() ) {
-			return $gate;
-		}
-
-		return null;
+		return $gate instanceof WP_Error ? $gate : null;
 	}
-
 
 	/**
 	 * Turn a `blocking_reason` into something an administrator can act on.

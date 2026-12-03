@@ -216,6 +216,7 @@ final class SendAttempt {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Translate the user-facing error here; consumers escape it when displaying HTML.
 				throw new \UnexpectedValueException( __( 'Assinafy returned no valid signer id.', 'assinafy' ) );
 			}
+			IdentitySigner::assert_eligible( $client, $signer, $id );
 			$resolved[] = array( 'id' => $id ) + array_intersect_key( $signer, array_flip( array( 'verification_method', 'notification_methods', 'step' ) ) );
 		}
 		$ids = array_column( $resolved, 'id' );
