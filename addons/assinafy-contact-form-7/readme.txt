@@ -2,7 +2,7 @@
 Contributors: assinafy
 Tags: signature, pdf, contact-form-7
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.2
 Requires Plugins: assinafy, contact-form-7
 Stable tag: 0.1.2

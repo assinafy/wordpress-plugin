@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-03T12:43:55+00:00\n"
-"Project-Id-Version: Assinafy 1.7.1\n"
+"POT-Creation-Date: 2026-12-08T16:26:33+00:00\n"
+"Project-Id-Version: Assinafy 1.8.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/assinafy\n"
 "X-Domain: assinafy\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -1174,7 +1174,7 @@ msgid "Assinafy returned an invalid or mismatched document."
 msgstr ""
 
 #. translators: %s: Assinafy API host, such as api.assinafy.com.br.
-#: src/Http/RequestFactory.php:144
+#: src/Http/RequestFactory.php:145
 #, php-format
 msgid "Without the PHP cURL extension, WordPress cannot send Assinafy requests securely through the HTTP proxy configured for this site. Enable cURL, or add %s to WP_PROXY_BYPASS_HOSTS."
 msgstr ""

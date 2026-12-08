@@ -2,9 +2,9 @@
 Contributors: assinafy
 Tags: electronic-signature, signature, pdf, contracts, woocommerce
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.7.1
+Stable tag: 1.8.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -126,7 +126,7 @@ In your Assinafy account. WordPress stores the identifiers and streams the file 
 
 = What does it cost to send? =
 
-One document from your Assinafy plan allowance. Email invitations cost no credits; WhatsApp costs 0.45 credits per signer and a digital-certificate signature costs 0.5 credits in addition to notification cost. Biometric pricing comes from the account's estimate. The plugin estimates after upload and before requesting signatures; if the balance is short, the uploaded PDF remains available and no assignment is created.
+One document from your Assinafy plan allowance. Email invitations cost no credits; WhatsApp pricing depends on the plan and a digital-certificate signature costs 0.45 credits in addition to notification cost. Biometric pricing comes from the account's estimate. The plugin estimates after upload and before requesting signatures; if the balance is short, the uploaded PDF remains available and no assignment is created.
 
 == External services ==
 
@@ -158,6 +158,11 @@ Assinafy delivers status notifications back to this site over the webhook endpoi
 Service terms: [Terms of Use](https://www.assinafy.com.br/termos-de-uso) and [Privacy Policy](https://www.assinafy.com.br/politica-de-privacidade).
 
 == Changelog ==
+
+= 1.8.0 =
+* Includes PHP SDK 3.1.0 with signer-authenticated automatic-reminder opt-out.
+* Updates assignment reminder, copy-recipient and guarded document-deletion request documentation.
+* Updates the complete REST and webhook request/response reference from the current API contract.
 
 = 1.7.1 =
 * Includes PHP SDK 3.0.1 with signer-authenticated document, render and field-validation requests isolated from workspace credentials.

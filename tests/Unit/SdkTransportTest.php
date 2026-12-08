@@ -16,6 +16,7 @@ use Assinafy\SDK\Resources\ContractResource;
 use Assinafy\SDK\Resources\EmbeddedSigningResource;
 use Assinafy\SDK\Resources\EnvelopeResource;
 use Assinafy\SDK\Resources\SignerDocumentResource;
+use Assinafy\SDK\Resources\SignerSessionResource;
 use Assinafy\SDK\Resources\UserResource;
 use Assinafy\WP\Http\WpHttpClient;
 use Assinafy\WP\Tests\Unit\Support\FakeHttp;
@@ -126,6 +127,46 @@ final class SdkTransportTest extends TransportTestCase {
 		}
 	}
 
+	/** Assignment creation forwards the current reminder and copy-recipient field names unchanged. */
+	public function test_assignment_creation_uses_current_request_fields(): void {
+		$config = $this->config();
+		$client = new AssinafyClient( $config, new WpHttpClient( $config ) );
+		FakeHttp::queue( 200, '{"status":200,"message":"","data":{"id":"assignment-id"}}' );
+
+		$client->assignments()->create(
+			'document-id',
+			array( array( 'id' => 'signer-id' ) ),
+			AssignmentResource::METHOD_VIRTUAL,
+			array(
+				'copy_receiver_ids' => array( 'copy-signer-id' ),
+				'reminder'          => 'weekly',
+			)
+		);
+
+		$this->assertSame(
+			array(
+				'method'            => 'virtual',
+				'signers'           => array( array( 'id' => 'signer-id' ) ),
+				'copy_receiver_ids' => array( 'copy-signer-id' ),
+				'reminder'          => 'weekly',
+			),
+			json_decode( (string) FakeHttp::last()['args']['body'], true )
+		);
+	}
+
+	/** Signers can stop automatic reminders without exposing workspace credentials. */
+	public function test_signer_reminder_opt_out_is_isolated_from_the_workspace(): void {
+		$config = $this->config();
+		$client = new AssinafyClient( $config, new WpHttpClient( $config ) );
+		FakeHttp::queue( 200, '{"status":200,"message":"","data":[]}' );
+
+		$this->assertSame( array(), $client->signerSession()->stopReminders( 'test-code' ) );
+		$this->assertSame( 'PUT', FakeHttp::last()['args']['method'] );
+		$this->assertSame( $config->getBaseUrl() . '/signers/stop-reminders?signer-access-code=test-code', FakeHttp::last()['url'] );
+		$this->assertArrayNotHasKey( 'x-api-key', FakeHttp::last_headers() );
+		$this->assertArrayNotHasKey( 'authorization', FakeHttp::last_headers() );
+	}
+
 	/** Personal notification settings keep an explicit user token separate from workspace credentials. */
 	public function test_user_notification_and_push_preferences_authentication(): void {
 		$config = $this->config();
@@ -159,6 +200,7 @@ final class SdkTransportTest extends TransportTestCase {
 			EmbeddedSigningResource::class => array( 'createSession', 'exchangeSession' ),
 			EnvelopeResource::class        => array( 'activities', 'addDocument', 'cancel', 'create', 'delete', 'download', 'estimateCost', 'estimateResendCost', 'get', 'list', 'removeDocument', 'resend', 'schedule', 'update' ),
 			SignerDocumentResource::class  => array( 'current', 'declineMultiple', 'download', 'downloadFromToken', 'downloadOriginal', 'downloadPage', 'downloadThumbnail', 'get', 'list', 'listAsWorkspace', 'resendDownload', 'search', 'searchAsWorkspace', 'signMultiple' ),
+			SignerSessionResource::class   => array( 'acceptTerms', 'confirmData', 'currentDocument', 'decline', 'downloadSignature', 'identityVerification', 'logo', 'self', 'sendCertifiedCopy', 'sign', 'startIdentityVerification', 'stopReminders', 'theme', 'uploadSignature', 'verifyCode' ),
 			UserResource::class            => array( 'get', 'notificationPreferences', 'pushPreferences', 'stats', 'updateNotificationPreferences', 'updatePushPreferences' ),
 		);
 
@@ -180,7 +222,7 @@ final class SdkTransportTest extends TransportTestCase {
 	public function test_removed_credential_management_surface_stays_absent(): void {
 		$this->assertFalse( method_exists( AssinafyClient::class, 'auth' ) );
 		$this->assertFalse( class_exists( 'Assinafy\\SDK\\Resources\\AuthResource' ) );
-		foreach ( array( 'mfaMethods', 'startTotpEnrollment', 'confirmTotpEnrollment', 'regenerateRecoveryCodes', 'removeMfaMethod' ) as $method ) {
+		foreach ( array( 'apiKeys', 'createApiKey', 'revokeApiKey', 'mfaMethods', 'startTotpEnrollment', 'confirmTotpEnrollment', 'regenerateRecoveryCodes', 'removeMfaMethod' ) as $method ) {
 			$this->assertFalse( method_exists( UserResource::class, $method ), $method . ' must remain managed in the Assinafy app.' );
 		}
 	}
@@ -210,7 +252,7 @@ final class SdkTransportTest extends TransportTestCase {
 		$this->assertSame( array( 'parent_origin' => 'https://example.com' ), json_decode( FakeHttp::last()['args']['body'], true ) );
 	}
 
-	/** SDK 3.0.1 signer document reads use the access code without workspace credentials. */
+	/** Signer document reads use the access code without workspace credentials. */
 	public function test_signer_document_read_and_renders_are_isolated_from_the_workspace(): void {
 		$config = $this->config();
 		$client = new AssinafyClient( $config, new WpHttpClient( $config ) );

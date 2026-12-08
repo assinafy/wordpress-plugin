@@ -114,6 +114,7 @@ final class WpHttpClientHeadersTest extends TransportTestCase {
 			'biometric status'          => array( 'GET', 'signers/identity-verification' ),
 			'biometric consent'         => array( 'POST', 'signers/identity-verification' ),
 			'accept terms'              => array( 'PUT', 'signers/accept-terms' ),
+			'stop automatic reminders'  => array( 'PUT', 'signers/stop-reminders' ),
 			'sign multiple'             => array( 'PUT', 'signers/documents/sign-multiple' ),
 			'decline multiple'          => array( 'PUT', 'signers/documents/decline-multiple' ),
 			'document verify'           => array( 'GET', 'documents/104618b275d321f5de22240ebfda/verify' ),

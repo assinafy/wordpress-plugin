@@ -7,6 +7,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-08
+
+### Added
+
+- Expose signer-authenticated automatic-reminder opt-out through the bundled PHP SDK.
+
+### Changed
+
+- Bundle PHP SDK 3.1.0 and document assignment reminders, copy recipients and guarded document deletion.
+- Update the local WordPress test harness and browser runner to their current supported releases, and validate WordPress 7.2.
+- Refresh the complete REST and webhook request/response reference from the current API contract.
+
 ## [1.7.1] - 2026-12-03
 
 ### Fixed
@@ -316,6 +328,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Webhook routes authenticate with a rotatable high-entropy token compared using
   `hash_equals()`, and deliveries are de-duplicated by delivery id.
 
+[1.8.0]: https://github.com/assinafy/wordpress-plugin/releases/tag/v1.8.0
 [1.7.1]: https://github.com/assinafy/wordpress-plugin/releases/tag/v1.7.1
 [1.7.0]: https://github.com/assinafy/wordpress-plugin/releases/tag/v1.7.0
 [1.1.3]: https://github.com/assinafy/wordpress-plugin/releases/tag/v1.1.3

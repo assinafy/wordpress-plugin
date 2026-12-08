@@ -36,7 +36,7 @@ die() {
 if [ -f "${ROOT}/vendor-prefixed/assinafy/php-sdk/src/Resources/AuthResource.php" ]; then
 	die 'Obsolete SDK AuthResource found — rebuild vendor-prefixed from a clean directory.'
 fi
-if grep -RqsE 'function[[:space:]]+(auth|login|twoFactorLogin|socialLogin|socialLoginUrl|changePassword|requestPasswordReset|resetPassword|createApiKey|revokeApiKey|mfaMethods|startTotpEnrollment|confirmTotpEnrollment|regenerateRecoveryCodes|removeMfaMethod)[[:space:]]*\(' "${ROOT}/vendor-prefixed/assinafy/php-sdk/src"; then
+if grep -RqsE 'function[[:space:]]+(auth|login|twoFactorLogin|socialLogin|socialLoginUrl|changePassword|requestPasswordReset|resetPassword|apiKeys|createApiKey|revokeApiKey|mfaMethods|startTotpEnrollment|confirmTotpEnrollment|regenerateRecoveryCodes|removeMfaMethod)[[:space:]]*\(' "${ROOT}/vendor-prefixed/assinafy/php-sdk/src"; then
 	die 'Obsolete SDK user-authentication or API-key management method found.'
 fi
 

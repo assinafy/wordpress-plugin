@@ -195,6 +195,22 @@ WhatsApp read and is not proof that a person read the document. A failure can su
 `ContentRejected`, `MarkedAsSpam`, `NotOnWhatsapp`, `RecipientRestricted`, `NotSent` or `Unknown`.
 Do not log these records as general diagnostics; they may contain personal data.
 
+## Automatic reminder opt-out
+
+`signerSession()->stopReminders(string $accessCode): array` sends
+`PUT /v1/signers/stop-reminders` with `signer-access-code` in the query and no body. It sends no
+workspace API key or bearer token and can run before OTP verification.
+
+```php
+$public = AssinafyClient::forAuth();
+$public->signerSession()->stopReminders($accessCode); // []
+```
+
+The call is idempotent. It stops the automatic `daily` or `weekly` reminders configured when the
+assignment or envelope was created. For an envelope it stops reminders for the whole envelope.
+Manual reminders and the notice before the deadline continue. The API returns `400` while a
+sequential signing step has not started, `401` for an unknown code, and `410` after access closes.
+
 ## Document observers
 
 `documents()->watchers(string $documentId): array` sends `GET /v1/documents/{documentId}/watchers`,

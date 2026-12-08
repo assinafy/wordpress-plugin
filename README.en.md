@@ -13,7 +13,7 @@ Manage contract terms, amendments, renewals and termination in the admin or WP-C
 
 Install the release ZIP through **Plugins → Add New → Upload Plugin**, then activate it.
 A source checkout needs `composer install` to generate `vendor-prefixed`; the release ZIP includes runtime dependencies.
-The plugin uses WordPress HTTP with PHP SDK 3.0.1. PHP follows active/security support windows, without a separate LTS edition.
+The plugin uses WordPress HTTP with PHP SDK 3.1.0. PHP follows active/security support windows, without a separate LTS edition.
 
 ## Connect
 

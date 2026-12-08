@@ -188,7 +188,7 @@ through `assinafy_send_document` and the shared send service.
 |---|---|---|
 | PHP | **8.2** | `assinafy/php-sdk` requires `^8.2`. The bootstrap shows an admin notice and returns on anything older rather than fatalling. |
 | WordPress | **6.8** | The release that extended just-in-time translation loading to all plugins. Translations are served as wordpress.org language packs and load from `WP_LANG_DIR` without the plugin asking, so there is no `load_plugin_textdomain()` call and no compiled catalogue in the package. |
-| Tested to | 7.1 | |
+| Tested to | 7.2 | |
 | Extensions | `sodium`, `mbstring` | Credential encryption and SDK Unicode handling; JSON is built into supported PHP versions. |
 | TLS | **1.2** | The plugin requires TLS 1.2 or newer on its own Assinafy requests: 1.2 or 1.3 through WordPress's cURL transport, and exactly 1.2 through the streams transport used without cURL. Streams cannot tunnel TLS through a proxy, so without cURL a request through a WordPress proxy (`WP_PROXY_*`) is refused: enable cURL, or add the Assinafy API host to `WP_PROXY_BYPASS_HOSTS`. |
 | WooCommerce (optional) | **10.2.2** | Tested with WooCommerce 10.2.2 and 11.1.0; core also boots without WooCommerce. |
@@ -464,7 +464,7 @@ Existing terms remain readable if the plan stops including that feature.
    signed artifacts remain intact.
 
 The [CLI below](#wp-assinafy-contract-listgetupdaterelatedrenewterminate) and the bundled SDK
-3.0.1 `contracts()` resource exposes list, get, update, related, renew and terminate, including
+3.1.0 `contracts()` resource exposes list, get, update, related, renew and terminate, including
 advanced metadata and external references. Sending `external_references` replaces its entire
 list. Full bodies, response shapes and errors are in [SDK methods](sdk-reference.md) and
 [REST payloads](api-payloads.md). Contract terms are maintained in Assinafy; the hourly
@@ -1189,7 +1189,7 @@ local validation, configuration and transport helpers.
 The HTTP examples show `X-Api-Key` for legacy and Sandbox connections. Production OAuth uses
 `Authorization: Bearer {ACCESS_TOKEN}` on the same endpoints.
 
-### `contracts()` — SDK 3.0.1
+### `contracts()` — SDK 3.1.0
 
 Use the existing connected `Assinafy\WP\ClientFactory` client to obtain `$client->contracts()`.
 The native CLM page and CLI use this same resource; it targets the configured workspace.

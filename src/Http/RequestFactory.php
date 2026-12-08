@@ -48,6 +48,7 @@ final class RequestFactory {
 		'GET signers/identity-verification',
 		'POST signers/identity-verification',
 		'PUT signers/accept-terms',
+		'PUT signers/stop-reminders',
 		'PUT signers/documents/sign-multiple',
 		'PUT signers/documents/decline-multiple',
 	);

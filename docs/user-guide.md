@@ -193,7 +193,7 @@ estão disponíveis no hook `assinafy_send_document` e no serviço compartilhado
 |---|---|---|
 | PHP | **8.2** | O `assinafy/php-sdk` exige `^8.2`. O bootstrap mostra um aviso no admin e retorna em qualquer versão anterior, em vez de causar um erro fatal. |
 | WordPress | **6.8** | A release que estendeu o carregamento just-in-time de traduções a todos os plugins. As traduções são distribuídas como language packs do wordpress.org e carregam a partir de `WP_LANG_DIR` sem o plugin pedir, portanto não há chamada a `load_plugin_textdomain()` nem catálogo compilado no pacote. |
-| Testado até | 7.1 | |
+| Testado até | 7.2 | |
 | Extensões | `sodium`, `mbstring` | Criptografia das credenciais e tratamento de Unicode pelo SDK; JSON já vem embutido nas versões de PHP suportadas. |
 | TLS | **1.2** | O plugin exige TLS 1.2 ou superior nas próprias requisições à Assinafy: 1.2 ou 1.3 pelo transporte cURL do WordPress, e exatamente 1.2 pelo transporte por streams usado sem cURL. Streams não criam túnel TLS através de um proxy, então, sem cURL, uma requisição por um proxy do WordPress (`WP_PROXY_*`) é recusada: ative o cURL ou adicione o host da API da Assinafy a `WP_PROXY_BYPASS_HOSTS`. |
 | WooCommerce (opcional) | **10.2.2** | Testado com WooCommerce 10.2.2 e 11.1.0; o core também inicia sem o WooCommerce. |
@@ -478,7 +478,7 @@ Termos existentes continuam legíveis se o plano deixar de incluir o recurso.
    assinatura e artefatos assinados permanecem intactos.
 
 A [CLI abaixo](#wp-assinafy-contract-listgetupdaterelatedrenewterminate) e o recurso `contracts()`
-do SDK 3.0.1 incluído expõem list, get, update, related, renew e terminate, inclusive metadados
+do SDK 3.1.0 incluído expõem list, get, update, related, renew e terminate, inclusive metadados
 avançados e referências externas. Enviar `external_references` substitui a lista inteira.
 Corpos completos, respostas e erros estão em [métodos do SDK](sdk-reference.md) e
 [payloads REST](api-payloads.md). Os termos ficam na Assinafy; a reconciliação horária do
@@ -1221,7 +1221,7 @@ validação local, configuração e helpers de transporte.
 Os exemplos HTTP mostram `X-Api-Key` para conexões legadas e Sandbox. Produção com OAuth usa
 `Authorization: Bearer {ACCESS_TOKEN}` nos mesmos endpoints.
 
-### `contracts()` — SDK 3.0.1
+### `contracts()` — SDK 3.1.0
 
 Use o cliente conectado de `Assinafy\WP\ClientFactory` para obter `$client->contracts()`.
 A página CLM nativa e a CLI usam esse mesmo recurso, direcionado à conta configurada.
