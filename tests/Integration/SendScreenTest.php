@@ -98,7 +98,7 @@ final class SendScreenTest extends AssinafyTestCase {
 			)
 		);
 		$this->fake_response(
-			'/documents',
+			'/accounts/' . self::ACCOUNT_ID . '/documents',
 			500,
 			array(
 				'status'  => 500,
@@ -160,7 +160,7 @@ final class SendScreenTest extends AssinafyTestCase {
 			)
 		);
 		$this->fake_response(
-			'/documents',
+			'/accounts/' . self::ACCOUNT_ID . '/documents',
 			200,
 			array(
 				'status' => 200,

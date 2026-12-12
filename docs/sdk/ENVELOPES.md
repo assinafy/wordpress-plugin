@@ -53,6 +53,11 @@ Example estimate response:
 ];
 ```
 
+`reminder` (`daily` or `weekly`) turns on automatic e-mail reminders for the whole envelope: each
+signer receives one for all of their documents still to sign, counted from the invitation, and a
+document added later inherits it. Omitted or `null` means none; the free plan answers
+`403 PlanRestricted`. The estimate validates it and prices nothing for it.
+
 `max_total_credits` caps the spend: a higher current cost returns `409 CreditCeilingExceeded`,
 without creating or charging anything. Estimates ignore the ceiling. One envelope consumes one
 plan document; notifications and biometric verification are charged once per signer, digital
@@ -153,7 +158,8 @@ No notice is sent; subsequent notices use the updated values. Returns the Envelo
 
 `activities(string $envelopeId, int $page = 1, int $perPage = 20, string $sort = '-id'): array`:
 `GET /envelopes/{envelopeId}/activities`; query `['page' => 1, 'per-page' => 20, 'sort' => '-id']`.
-Use `id` for oldest first. Includes documents taken out, but not deleted documents. Response:
+Use `id` for oldest first, or `event`/`-event` to order by event name. Includes documents taken
+out, but not deleted documents. Response:
 
 ```php
 [
@@ -166,6 +172,9 @@ Use `id` for oldest first. Includes documents taken out, but not deleted documen
     'pagination' => ['current_page' => 1, 'page_count' => 1, 'per_page' => 20, 'total_count' => 1],
 ]
 ```
+
+`moveToTeam(string $envelopeId, ?string $teamId): array` files the envelope and its documents
+under a team, or under none; see [filing under a team](WORKSPACE.md#filing-documents-and-envelopes-under-a-team).
 
 ## Add, remove, remind and cancel
 
@@ -229,25 +238,6 @@ assignment items when submitting collect fields; keep the signer code private.
 `signerDocuments()->search($signerId, $accessCode, $term, $envelopeId)` filters to envelope members;
 `searchAsWorkspace($signerId, $term, $envelopeId)` uses workspace credentials instead.
 See [request and response examples](../sdk-reference.md#envelope-document-selection).
-
-## Integration checks
-
-With the sandbox credentials configured as in [README.md](../../README.md), run
-`ASSINAFY_INTEGRATION=1 composer test:integration -- --filter 'testEnvelopeLifecycle|testEnvelopeVerificationEstimates'`.
-These tests create disposable resources and clean them up. Estimate tests send no signing invitations.
-Only `403` responses with `code: PlanRestricted` from feature-gated estimate/create calls are
-reported as skipped, unless `ASSINAFY_REQUIRE_PLAN_FEATURES=1` requires success. Missing OAuth
-scopes, membership failures, read denials and other errors fail the tests; prices come from estimates.
-
-For an existing disposable envelope whose documents are all certificated and have public
-verification codes, set
-`ASSINAFY_TEST_COMPLETED_ENVELOPE_ID` and run
-`ASSINAFY_INTEGRATION=1 composer test:integration -- --filter testCompletedEnvelopeArtifacts`.
-This read-only check verifies certification, signed images and each document's PDF hashes.
-Artifact ZIPs must contain each expected document position exactly once. Bundles must contain
-one folder per document with exactly its original, certificated and certificate-page PDFs, plus
-PAdES when available; duplicate, missing or unexpected content fails verification.
-It does not sign or delete the supplied envelope; clean up your fixture after verification.
 
 See [Scheduled sends](SCHEDULED_SENDS.md#schedule-an-envelope) for `schedule()` and
 [Signer delivery](SIGNER_DELIVERY.md#envelope-reminder-pricing) for `estimateResendCost()`.

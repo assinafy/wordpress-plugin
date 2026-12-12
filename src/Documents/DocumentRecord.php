@@ -343,6 +343,10 @@ final class DocumentRecord {
 	 * @param string $message Human-readable failure, already free of credentials.
 	 */
 	public function set_last_error( int $post_id, string $message ): void {
+		if ( $post_id < 1 ) {
+			return;
+		}
+
 		if ( '' === $message ) {
 			delete_post_meta( $post_id, self::META_LAST_ERROR );
 

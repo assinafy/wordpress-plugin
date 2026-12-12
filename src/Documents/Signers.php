@@ -283,21 +283,17 @@ final class Signers {
 	 * @param string $phone Raw input.
 	 */
 	private static function normalize_phone( string $phone ): string {
-		$phone  = trim( $phone );
-		$digits = preg_replace( '/\D/', '', $phone ) ?? '';
-
-		if ( '' === $digits ) {
+		$phone = trim( $phone );
+		if ( '' === $phone ) {
 			return '';
 		}
 
 		if ( str_starts_with( $phone, '+' ) ) {
-			return SignerResource::normalizePhoneNumber( '+' . $digits );
+			return SignerResource::normalizePhoneNumber( $phone );
 		}
 
-		return SignerResource::normalizePhoneNumber(
-			in_array( strlen( $digits ), array( 10, 11 ), true )
-			? '+55' . $digits
-			: '+' . $digits
-		);
+		$digits = preg_replace( '/\D/', '', $phone ) ?? '';
+		$prefix = in_array( strlen( $digits ), array( 10, 11 ), true ) ? '+55' : '+';
+		return SignerResource::normalizePhoneNumber( $prefix . $phone );
 	}
 }

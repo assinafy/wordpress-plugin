@@ -607,7 +607,9 @@ final class WebhookRouteTest extends AssinafyTestCase {
 		$this->create_document( self::DOCUMENT_ID, 'pending_signature' );
 		$this->fake_document( 'certificated' );
 
-		$this->assertCount( 32, Route::EVENTS );
+		$this->assertContains( 'signature_request_delivered', Route::EVENTS );
+		$this->assertContains( 'signature_request_opened', Route::EVENTS );
+		$this->assertCount( 34, Route::EVENTS );
 
 		foreach ( Route::EVENTS as $index => $event ) {
 			$response = $this->deliver(
@@ -623,7 +625,7 @@ final class WebhookRouteTest extends AssinafyTestCase {
 			$this->assertSame( 'synced', $response->get_data()['reason'], $event . ' was not accepted.' );
 		}
 
-		$this->assertCount( 32, $this->requests );
+		$this->assertCount( count( Route::EVENTS ), $this->requests );
 	}
 
 	/**

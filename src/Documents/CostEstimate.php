@@ -126,7 +126,11 @@ final class CostEstimate {
 			return new WP_Error( self::UNAVAILABLE, $e->getMessage() );
 		}
 
-		if ( false === ( $estimate['has_sufficient_resources'] ?? true ) ) {
+		if ( ! is_bool( $estimate['has_sufficient_resources'] ?? null ) ) {
+			return new WP_Error( self::UNAVAILABLE, __( 'Assinafy could not confirm the balance for this request. Try again before sending.', 'assinafy' ) );
+		}
+
+		if ( ! $estimate['has_sufficient_resources'] ) {
 			$reason = is_string( $estimate['blocking_reason'] ?? null ) ? $estimate['blocking_reason'] : '';
 
 			$this->log->add( 'send_blocked', array( 'blocking_reason' => $reason ) );

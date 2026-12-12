@@ -562,6 +562,46 @@ final class SendServiceTest extends AssinafyTestCase {
 		$this->assertSame( array( 'Email' ), $body['signers'][0]['notification_methods'] );
 	}
 
+	/** @return array<string, array{string|null, bool}> */
+	public static function stored_phones(): array {
+		return array(
+			'missing'   => array( null, false ),
+			'different' => array( '+5548999990001', false ),
+			'matching'  => array( '+5548999990000', true ),
+		);
+	}
+
+	/** @dataProvider stored_phones */
+	public function test_whatsapp_checks_the_number_found_by_email( ?string $phone, bool $matches ): void {
+		$this->fake_successful_send();
+		$this->fake_response(
+			'/signers?',
+			200,
+			array(
+				'status' => 200,
+				'data'   => array(
+					array(
+						'id'                    => self::SIGNER_ID,
+						'email'                 => 'jane@example.com',
+						'whatsapp_phone_number' => $phone,
+					),
+				),
+			)
+		);
+		$args                                      = $this->args();
+		$args['signers'][0]['phone']               = '+5548999990000';
+		$args['signers'][0]['verification_method'] = 'Whatsapp';
+
+		$result = $this->service->send( $args );
+		if ( $matches ) {
+			$this->assertIsInt( $result );
+			return;
+		}
+		$this->assertInstanceOf( WP_Error::class, $result );
+		$this->assertCount( 1, $this->requests );
+		$this->assertStringContainsString( '/signers?', $this->requests[0]['url'] );
+	}
+
 	/** Two different local rows cannot become one remote participant after lookup. */
 	public function test_signers_must_still_be_unique_after_remote_resolution(): void {
 		$this->fake_successful_send();
@@ -833,15 +873,29 @@ final class SendServiceTest extends AssinafyTestCase {
 		$this->assertFalse( get_transient( $this->supplied_lock( 'no-allowance' ) ), 'A refused send may be retried once the account can pay.' );
 	}
 
-	/** A failed pricing request cannot fall through to the billable assignment call. */
-	public function test_an_unavailable_estimate_preserves_the_upload_without_assigning(): void {
+	/** @return array<string, array{int, array|null}> */
+	public static function unavailable_estimates(): array {
+		return array(
+			'service unavailable' => array( 503, null ),
+			'missing verdict'     => array( 200, array( 'breakdown' => array() ) ),
+			'invalid verdict'     => array( 200, array( 'has_sufficient_resources' => 'false' ) ),
+		);
+	}
+
+	/**
+	 * A failed pricing request cannot fall through to the billable assignment call.
+	 *
+	 * @dataProvider unavailable_estimates
+	 * @param array<string, mixed>|null $data Estimate payload.
+	 */
+	public function test_an_unavailable_estimate_preserves_the_upload_without_assigning( int $status, ?array $data ): void {
 		$this->fake_response(
 			'/assignments/estimate-cost',
-			503,
+			$status,
 			array(
-				'status'  => 503,
-				'message' => 'Pricing unavailable.',
-				'data'    => null,
+				'status'  => $status,
+				'message' => '',
+				'data'    => $data,
 			)
 		);
 		$this->fake_successful_send();
@@ -987,13 +1041,7 @@ final class SendServiceTest extends AssinafyTestCase {
 	}
 
 	/**
-	 * Queue the three calls one successful send makes: the signer lookup that finds the
-	 * address already on the account, the upload, and the assignment create.
-	 *
-	 * The estimate that runs between the upload and the assignment is answered by the
-	 * `/assignments` fragment queued here, which its URL also contains. A test that needs a
-	 * verdict of its own queues `/assignments/estimate-cost` before calling this: the fake
-	 * answers with the first queued fragment the URL contains.
+	 * Queue a signer lookup, upload, successful estimate and assignment.
 	 *
 	 * @param string $account Account id receiving the upload.
 	 */

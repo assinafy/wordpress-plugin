@@ -104,7 +104,7 @@ final class Requests {
 	 */
 	public function send( int $id ): int|WP_Error {
 		$args = $this->payload( $id );
-		if ( array() === $args ) {
+		if ( $id < 1 || array() === $args ) {
 			return new WP_Error( 'assinafy_cf7_no_request', __( 'No valid retry data remains. Erased signer details cannot be reused.', 'assinafy-contact-form-7' ) );
 		}
 		try {

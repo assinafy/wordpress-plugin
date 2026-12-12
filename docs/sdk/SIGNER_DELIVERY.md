@@ -40,6 +40,48 @@ $thumbnailBytes = $public->signerDocuments()->downloadThumbnail('document-id', $
 $pageBytes = $public->signerDocuments()->downloadPage('document-id', 'page-id', $accessCode);
 ```
 
+## Stop automatic reminders
+
+`signerSession()->stopReminders(string $accessCode): array` sends
+`PUT /v1/signers/stop-reminders` with query
+`['signer-access-code' => '<access-code>']` and no request body or workspace credential. It may be
+called before the signer verifies their email or phone, and repeating it is safe.
+
+```php
+$query = ['signer-access-code' => '<access-code>'];
+$body = null;
+
+// API response:
+$response = ['data' => [], 'status' => 200, 'message' => ''];
+
+$result = $public->signerSession()->stopReminders($accessCode);
+// SDK response:
+$result = [];
+```
+
+For a document in an envelope, the call stops automatic reminders for that signer's whole envelope.
+Manual reminders and the notice before the deadline still go out. A sequential step that has not
+started returns 400, an unknown code returns 401, and a code closed for more than 30 minutes returns
+410.
+
+## Signing-page language
+
+`signerSession()->setLanguage(string $accessCode, string $language): array` sends
+`PUT /v1/signers/language` with query `['signer-access-code' => '<access-code>']` and body
+`['language' => 'en']`, never with a workspace credential. `pt-BR` and `en` are accepted; regional
+variants match their language (`en-US` is saved as `en`). It may be called before verification.
+The signing page and the signer's messages use it, and it stays on the signer for their later
+signature requests in the same workspace. WhatsApp messages are always in Brazilian Portuguese.
+
+```php
+$result = $public->signerSession()->setLanguage($accessCode, 'en');
+// SDK response:
+$result = ['language' => 'en'];
+```
+
+An unsupported language returns 400, an unknown code 401, and a closed code 410. The signer's
+choice appears as `language` on signer payloads.
+
 ## Branding
 
 `signerSession()->theme(string $accessCode): array` sends `GET /v1/sign/theme` with query
@@ -194,22 +236,6 @@ WhatsApp read and is not proof that a person read the document. A failure can su
 `error_message` and `error_code`: `MailboxFull`, `AddressNotFound`, `AddressSuppressed`,
 `ContentRejected`, `MarkedAsSpam`, `NotOnWhatsapp`, `RecipientRestricted`, `NotSent` or `Unknown`.
 Do not log these records as general diagnostics; they may contain personal data.
-
-## Automatic reminder opt-out
-
-`signerSession()->stopReminders(string $accessCode): array` sends
-`PUT /v1/signers/stop-reminders` with `signer-access-code` in the query and no body. It sends no
-workspace API key or bearer token and can run before OTP verification.
-
-```php
-$public = AssinafyClient::forAuth();
-$public->signerSession()->stopReminders($accessCode); // []
-```
-
-The call is idempotent. It stops the automatic `daily` or `weekly` reminders configured when the
-assignment or envelope was created. For an envelope it stops reminders for the whole envelope.
-Manual reminders and the notice before the deadline continue. The API returns `400` while a
-sequential signing step has not started, `401` for an unknown code, and `410` after access closes.
 
 ## Document observers
 

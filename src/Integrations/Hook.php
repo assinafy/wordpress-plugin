@@ -49,22 +49,26 @@ use WP_Error;
  * Also required:
  *
  * - `signers` (array<int, array<string, mixed>>) One entry per signer. Each entry takes:
- *     - `full_name`             (string) Required. The only field Assinafy insists on.
+ *     - `full_name`             (string) Required unless an existing signer ID is given.
  *     - `email`                 (string) Required for the default `Email` verification.
  *     - `whatsapp_phone_number` (string) Optional, E.164. Bills credits and needs a paid plan.
+ *     - `verification_method`   (string) Email, Whatsapp, DigitalCertificate or IdDocumentFaceMatchBasic.
+ *                                        The last two require an existing eligible signer ID.
+ *     - `notification_methods`  (array)  One matching channel. Certificate and biometric signers
+ *                                        can choose either Email or Whatsapp.
  *     - `step`                  (int)    Optional, default 1. Signers sharing a step sign in
  *                                        parallel; a higher step is notified only once every
  *                                        lower step has completed.
  *     - `id`                    (string) Optional. An existing Assinafy signer id, used as-is
  *                                        instead of the look-up-then-create dance.
  *
-	 * Optional:
-	 *
+ * Optional:
+ *
  * - `source`          (array) `{integration: string, record_id: string}`. A provider slug
  *                              and opaque local record id, saved before upload. No form data.
  * - `message`         (string) Body of the invitation. Falls back to the configured default.
- * - `expires_at`      (string) ISO 8601 carrying `Z` or a `±HH:MM` offset. Falls back to the
- *                              configured expiry window.
+ * - `expires_at`      (string) ISO 8601 date or datetime. A date ends at 23:59 UTC and a
+ *                              datetime without an offset uses UTC. Omit for the configured deadline.
  * - `post_id`         (int)    An existing `assinafy_document` post to update rather than
  *                              creating a new record.
  * - `idempotency_key` (string) Stable identifier for this send. Two calls carrying the same

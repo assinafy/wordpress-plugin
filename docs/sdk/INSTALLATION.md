@@ -1,8 +1,10 @@
-# Installation Guide
+# Standalone SDK installation
+
+For WordPress, follow the [plugin installation guide](../../README.en.md#requirements-and-installation). The plugin ZIP already contains the SDK and uses the WordPress HTTP transport.
 
 ## Requirements
 
-- PHP 8.2, 8.3, 8.4, or 8.5
+- PHP 8.2, 8.3, 8.4, 8.5 or 8.6
 - Composer 2
 - The PHP `json` and `mbstring` extensions
 - TLS 1.2 or newer (the API refuses TLS 1.0 and 1.1)
@@ -28,13 +30,13 @@ composer require assinafy/php-sdk
 That resolves to the current 3.x release. Pin the constraint explicitly if you prefer:
 
 ```bash
-composer require assinafy/php-sdk:^3.1
+composer require assinafy/php-sdk:^3.2
 ```
 
 To install the version described by this documentation:
 
 ```bash
-composer require assinafy/php-sdk:3.1.0
+composer require assinafy/php-sdk:3.2.0
 ```
 
 Each `vMAJOR.MINOR.PATCH` tag also publishes versioned ZIP and tar.gz packages plus SHA-256
@@ -164,7 +166,7 @@ echo "Assinafy SDK configured for {$client->getConfig()->getBaseUrl()}\n";
 
 ## Docker development environment
 
-The included Compose environment runs PHP 8.5 FPM and Nginx:
+The included Compose environment runs PHP 8.6 FPM and Nginx:
 
 ```bash
 export ASSINAFY_DOCKER_UID="$(id -u)"

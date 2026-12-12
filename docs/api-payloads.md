@@ -14,8 +14,6 @@ Get account
 
 Retrieve a workspace account the user belongs to.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "parameters": [
@@ -55,11 +53,11 @@ Retrieve a workspace account the user belongs to.
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -81,8 +79,6 @@ Retrieve a workspace account the user belongs to.
 Update account
 
 Update a workspace account's profile.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -169,8 +165,6 @@ Delete a workspace account.
 
 By default the request fails with `400` when the workspace has an active paid subscription — the `restrictions` array in the response lists each blocker by code so you can address them individually before retrying. Pass `force: true` to cancel any active paid subscription automatically and proceed with immediate deletion.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "parameters": [
@@ -223,15 +217,15 @@ By default the request fails with `400` when the workspace has an active paid su
     "400": {
       "$ref": "#/components/responses/DeletionRestrictions"
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
+    "404": {
+      "$ref": "#/components/responses/NotFound"
     },
     "403": {
       "$ref": "#/components/responses/Forbidden",
       "description": "An OAuth application token, a deactivated membership or a role refuses it."
     },
-    "404": {
-      "$ref": "#/components/responses/NotFound"
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -253,8 +247,6 @@ By default the request fails with `400` when the workspace has an active paid su
 Get account theme
 
 Retrieve account theme information (branding name, colors, and logo URL).
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftheme) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftheme%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftheme%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -309,9 +301,7 @@ Retrieve account theme information (branding name, colors, and logo URL).
 
 Get account usage
 
-The workspace's plan and what is left of it, for a plan and credit meter. Nothing about prices or payments: those stay in **Get current subscription**. Not available to third-party OAuth applications (`403`), whatever their scopes: this is billing data. Assinafy's own apps can read it with the `account:read` scope.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fusage) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fusage%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fusage%20and%20help%20me%20integrate%20this%20endpoint.)
+The workspace's plan, what is left of it and the features it includes, for a plan and credit meter. Every member can read it, a read-only member too. Nothing about prices or payments: those stay in **Get current subscription**. Not available to third-party OAuth applications (`403`), whatever their scopes: this is billing data. Assinafy's own apps can read it with the `account:read` scope.
 
 ```json
 {
@@ -344,14 +334,14 @@ The workspace's plan and what is left of it, for a plan and credit meter. Nothin
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden"
     },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -374,8 +364,6 @@ Download account logo
 
 Download the account logo image binary.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Flogo) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Flogo%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Flogo%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "parameters": [
@@ -395,11 +383,11 @@ Download the account logo image binary.
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -421,8 +409,6 @@ Download the account logo image binary.
 Upload account logo
 
 Upload or replace the account logo image.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Flogo) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Flogo%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Flogo%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -488,8 +474,6 @@ Delete account logo
 
 Remove the account logo image.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Flogo) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Flogo%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Flogo%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "parameters": [
@@ -533,8 +517,6 @@ List my accounts
 List the workspace accounts the authenticated user belongs to.
 
 Called with an OAuth application token, this returns exactly one workspace: the one the user chose when they authorized the application. Use its `id` as the `{accountId}` segment of every other endpoint — a token is bound to a single workspace, and any request naming a different one is refused. This endpoint needs no particular scope.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -588,8 +570,6 @@ Called with an OAuth application token, this returns exactly one workspace: the 
 Create account
 
 Create a workspace owned by the authenticated user. Additional workspaces require ownership of a workspace with an active paid subscription or an active user contract.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -648,12 +628,12 @@ Create a workspace owned by the authenticated user. Additional workspaces requir
     "400": {
       "$ref": "#/components/responses/ValidationError"
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden",
       "description": "Returns code `FreeWorkspaceLimit` when the owner has reached the free workspace limit."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -674,9 +654,7 @@ Create a workspace owned by the authenticated user. Additional workspaces requir
 
 List document activities
 
-List the activities recorded for a document, newest first (`sort=id` for oldest first). Paged: 20 per page by default; the `X-Pagination-Total-Count`, `X-Pagination-Page-Count`, `X-Pagination-Current-Page` and `X-Pagination-Per-Page` headers describe the full list, and a page past the end returns an empty `data`. Each entry carries an event-specific `payload` snapshot (keys vary per event) and the request `origin` (`ip`, `user-agent`).
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Factivities) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Factivities%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Factivities%20and%20help%20me%20integrate%20this%20endpoint.)
+List the activities recorded for a document, newest first (`sort=id` for oldest first). Paged: 20 per page by default; the `X-Pagination-Total-Count`, `X-Pagination-Page-Count`, `X-Pagination-Current-Page` and `X-Pagination-Per-Page` headers describe the full list, and a page past the end returns an empty `data`. Each entry carries an event-specific `payload` snapshot (keys vary per event) and the request `origin` (`ip`, `user-agent`). The e-mail delivery events (`signature_request_delivered`, `signature_request_opened`) go to the webhooks subscribed to them only, not into this list.
 
 ```json
 {
@@ -687,7 +665,7 @@ List the activities recorded for a document, newest first (`sort=id` for oldest 
     {
       "name": "sort",
       "in": "query",
-      "description": "`-id` (default, newest first) or `id`.",
+      "description": "`-id` (default, newest first) or `id`; `event` or `-event` orders by event name.",
       "schema": {
         "type": "string"
       }
@@ -726,9 +704,6 @@ List the activities recorded for a document, newest first (`sort=id` for oldest 
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden",
       "description": "With a user's token or key, a deactivated membership, a role or an OAuth scope refuses it."
@@ -761,6 +736,9 @@ List the activities recorded for a document, newest first (`sort=id` for oldest 
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -781,8 +759,6 @@ List the activities recorded for a document, newest first (`sort=id` for oldest 
 List assignments
 
 List the workspace's assignments, oldest first. With an OAuth token the workspace is the token's; otherwise pass `accountId`. Each assignment carries its `document_id`.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fassignments) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fassignments%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fassignments%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -866,9 +842,6 @@ List the workspace's assignments, oldest first. With an OAuth token the workspac
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden",
       "description": "With a user's token or key, a deactivated membership, a role or an OAuth scope refuses it."
@@ -901,6 +874,9 @@ List the workspace's assignments, oldest first. With an OAuth token the workspac
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -930,8 +906,6 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
 
 `step` controls signing order: signers sharing a step sign in parallel, and the next step is notified only after the previous step completes. If supplied, every signer must supply it and values must be contiguous starting at 1.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "parameters": [
@@ -944,13 +918,9 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
     "content": {
       "application/json": {
         "schema": {
-          "required": [
-            "method",
-            "signers"
-          ],
           "properties": {
             "method": {
-              "description": "`virtual` signs without input fields; `collect` places input fields on pages. Signers with `DigitalCertificate` verification need `virtual` (`collect` returns `400`).",
+              "description": "`virtual` (the default) signs without input fields; `collect` places input fields on pages. Signers with `DigitalCertificate` verification need `virtual` (`collect` returns `400`).",
               "type": "string",
               "enum": [
                 "virtual",
@@ -959,6 +929,7 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
               "example": "virtual"
             },
             "signers": {
+              "description": "Required for `virtual`, with at least one signer. For `collect` it may be left out: the signers are the ones on the placed fields, and one listed here, to set its methods, step, capacity or `embedded`, must own a field (`400` otherwise).",
               "type": "array",
               "items": {
                 "required": [
@@ -966,6 +937,7 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
                 ],
                 "properties": {
                   "id": {
+                    "description": "The contact's id. A contact listed twice answers `400`, also when the second id differs only in letter case or a trailing space.",
                     "type": "string",
                     "example": "615605f50e968054a5b7c9b8"
                   },
@@ -981,7 +953,7 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
                     "example": "Email"
                   },
                   "notification_methods": {
-                    "description": "How the signer is told a signature is being requested. **Exactly one method per signer** — the array shape is historical, and sending two returns `400`. The method must also be compatible with `verification_method`: `Email` verification takes `Email`, `Whatsapp` verification takes `Whatsapp`, and `DigitalCertificate` and `IdDocumentFaceMatchBasic` take either. WhatsApp incurs an additional cost and is available only on paid subscriptions. Omit it to have it inferred from `verification_method`, or `{\"Email\"}` when neither is sent. See **Verification & Notification Methods** for the full pairing table.",
+                    "description": "How the signer is told a signature is being requested. **Exactly one method per signer** — the array shape is historical, and sending two returns `400`. The method must also be compatible with `verification_method`: `Email` verification takes `Email`, `Whatsapp` verification takes `Whatsapp`, and `DigitalCertificate` and `IdDocumentFaceMatchBasic` take either. WhatsApp incurs an additional cost and is available only on paid subscriptions. Omit it, or send an empty array, to have it inferred from `verification_method`, or `{\"Email\"}` when neither is sent. See **Verification & Notification Methods** for the full pairing table.",
                     "type": "array",
                     "items": {
                       "type": "string",
@@ -990,17 +962,19 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
                         "Whatsapp"
                       ]
                     },
+                    "maxItems": 1,
                     "example": [
                       "Email"
                     ]
                   },
                   "embedded": {
-                    "description": "Mark this signer as embedded: they sign inside an iframe in your application through a short-lived embed session, and your backend gets no signing link for them (`signing_urls` returns `url: null, embedded: true`). They still receive the normal invitation with their code, and can also sign from it. Requires the Embed plan feature (`403 PlanRestricted` otherwise) and works with Email or Whatsapp verification. Defaults to `false`.",
+                    "description": "Mark this signer as embedded: they sign inside an iframe in your application through a short-lived embed session, and your backend gets no signing link for them (`signing_urls` returns `url: null, embedded: true`). They still receive the normal invitation with their code, and can also sign from it. Requires the Embed plan feature (`403 PlanRestricted` otherwise); not with `DigitalCertificate` or `IdDocumentFaceMatchBasic` verification (`400`). Defaults to `false`.",
                     "type": "boolean",
                     "example": false
                   },
                   "step": {
                     "type": "integer",
+                    "minimum": 1,
                     "example": 1
                   },
                   "sign_as": {
@@ -1042,9 +1016,13 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
               }
             },
             "entries": {
-              "description": "Required for `collect`: field placements per page. In `collect`, every signer listed in `signers` must appear once and own at least one field here; otherwise `400`.",
+              "description": "Required for `collect`: field placements per page, at least one field in all (`400` otherwise). In `collect`, every signer listed in `signers` must appear once and own at least one field here; otherwise `400`.",
               "type": "array",
               "items": {
+                "required": [
+                  "page_id",
+                  "fields"
+                ],
                 "properties": {
                   "page_id": {
                     "type": "string"
@@ -1052,6 +1030,11 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
                   "fields": {
                     "type": "array",
                     "items": {
+                      "required": [
+                        "signer_id",
+                        "field_id",
+                        "display_settings"
+                      ],
                       "properties": {
                         "signer_id": {
                           "type": "string"
@@ -1071,13 +1054,22 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
               }
             },
             "message": {
-              "description": "Text included in the invitation email.",
+              "description": "Text included in the invitation, by e-mail or WhatsApp.",
               "type": "string"
             },
             "expires_at": {
-              "description": "ISO 8601; default is no expiration. Must be at least one hour in the future. A UTC offset in the value is honored (`2026-12-31T23:59:59-03:00` is `2027-01-01T02:59:59Z`); a value without one is read as UTC, and a date alone (`2026-12-31`) means 23:59 UTC that day.",
-              "type": "string",
-              "format": "date-time"
+              "description": "An ISO 8601 date-time or date, or a Unix time; `null`, the number `0`, an empty string or left out, no expiration. Must be at least one hour in the future and no later than 2106-02-07T06:28:15Z. A UTC offset in the value is honored (`2026-12-31T23:59:59-03:00` is `2027-01-01T02:59:59Z`); a value without one is read as UTC, and a date alone (`2026-12-31`) means 23:59 UTC that day.",
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "copy_receiver_ids": {
               "description": "IDs of the workspace's signers who receive a copy of the signed document. An empty or unknown ID answers `400`.",
@@ -1100,8 +1092,12 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
               "example": "weekly"
             },
             "max_total_credits": {
-              "description": "Optional ceiling on what this request may spend: refused with `409` and code `CreditCeilingExceeded`, nothing charged, when its `total_credits` is above this. Send the `total_credits` of the last estimate. A value that is not a number of credits, zero or more, answers `400`; numeric text counts, as a form-encoded body sends it.",
-              "type": "number",
+              "description": "Optional ceiling on what this request may spend (`null` or left out, none): refused with `409` and code `CreditCeilingExceeded`, nothing charged, when its `total_credits` is above this. Send the `total_credits` of the last estimate. A value that is not a number of credits, zero or more, answers `400`; numeric text counts, as a form-encoded body sends it.",
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
               "example": 1.5
             }
           },
@@ -1158,13 +1154,47 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
     },
     "400": {
       "$ref": "#/components/responses/BadRequest",
-      "description": "The body cannot make an assignment: a signer, copy receiver, method, step, field, expiration or reminder is missing or invalid, the document is not ready or already has one, or the workspace lacks the documents or credits it needs (e.g. `At least one signer is required.`)."
+      "description": "The body cannot make an assignment: a signer, copy receiver, method, step, page, field, expiration or reminder is missing or invalid, the document is not ready or already has one, or the workspace lacks the documents or credits it needs (e.g. `At least one signer is required.`)."
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
+    "409": {
+      "$ref": "#/components/responses/CreditCeilingExceeded"
+    },
+    "429": {
+      "description": "On the free plan, the invitations don't fit the daily signer email limit now (`FreePlanEmailLimit`, with `Retry-After` giving the seconds until they do), or they are more than the whole daily limit, which answers without a code: send to fewer signers at a time. Nothing is kept or charged.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 429
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "The free plan has reached its daily signer email limit. Try again in 3 hours."
+                  },
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "FreePlanEmailLimit"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
     },
     "403": {
-      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent, or automatic reminders (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or a role.",
+      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent, embedded signing, or automatic reminders (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership, a workspace scheduled for deletion, or a role.",
       "content": {
         "application/json": {
           "schema": {
@@ -1228,8 +1258,36 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
         }
       }
     },
-    "409": {
-      "$ref": "#/components/responses/CreditCeilingExceeded"
+    "503": {
+      "description": "On the free plan, the daily signer email limit could not be checked just now. Nothing is kept or charged; try again in a moment.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 503
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "Could not reserve email sending capacity. Try again in a moment."
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -1281,8 +1339,6 @@ Identity document verification, per plan:
 | Other plans and enterprise contracts | 0.25 credits |
 
 `Email` and `Whatsapp` verification are not priced separately — their only line in the `breakdown` is their notification. A `Whatsapp`-verified signer therefore shows up as a WhatsApp notification, because that channel is mandatory for that verification method. A `DigitalCertificate` signer adds the digital-certificate signature cost **on top of** its notification cost; it appears in the `breakdown` under the `SignatureDigitalCertificate` code. An `IdDocumentFaceMatchBasic` signer likewise adds your plan's verification price on top of its notification, under the `VerificationIdDocumentFaceMatchBasic` code.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2Festimate-cost) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252Festimate-cost%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252Festimate-cost%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -1411,9 +1467,6 @@ Identity document verification, per plan:
       "$ref": "#/components/responses/BadRequest",
       "description": "The body cannot make an assignment: the same checks of signers, methods and steps as creating it, and the document must be able to take one (e.g. `At least one signer is required.`)."
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or a role.",
       "content": {
@@ -1479,6 +1532,9 @@ Identity document verification, per plan:
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -1499,8 +1555,6 @@ Identity document verification, per plan:
 Resend signature request
 
 Resend the signature-request notification to a signer of the assignment who has not signed yet, while the document is pending signature. Paid notification methods are charged for each message that goes out.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Fsigners%2F%7BsignerId%7D%2Fresend) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Fresend%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Fresend%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -1590,13 +1644,6 @@ Resend the signature-request notification to a signer of the assignment who has 
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
-    "403": {
-      "$ref": "#/components/responses/Forbidden",
-      "description": "With a user's token or key, a deactivated membership, a role or an OAuth scope refuses it."
-    },
     "404": {
       "description": "The assignment or signer was not found on this document.",
       "content": {
@@ -1625,6 +1672,13 @@ Resend the signature-request notification to a signer of the assignment who has 
         }
       }
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden",
+      "description": "With a user's token or key, a deactivated membership, a role or an OAuth scope refuses it."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -1645,8 +1699,6 @@ Resend the signature-request notification to a signer of the assignment who has 
 Estimate resend cost
 
 Estimate the cost of resending the signature request to a signer. The response has its own shape (`total`, not `total_credits`), because a reminder uses no document. It does not check whether the reminder would be accepted now: the reminder itself refuses a document past its deadline, or a signer reminded too recently or too often (`400`).
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Fsigners%2F%7BsignerId%7D%2Festimate-resend-cost) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Festimate-resend-cost%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Festimate-resend-cost%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -1697,6 +1749,10 @@ Estimate the cost of resending the signature request to a signer. The response h
         }
       }
     },
+    "404": {
+      "$ref": "#/components/responses/NotFound",
+      "description": "The document is not found: not in the workspace, or of a team the member does not see."
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
@@ -1720,8 +1776,6 @@ Estimate the cost of resending the signature request to a signer. The response h
 Reset assignment expiration
 
 Set a new expiration date for an assignment, or remove its expiration by sending `expires_at: null`. Not allowed once the document is closed.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Freset-expiration) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Freset-expiration%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Freset-expiration%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -1790,11 +1844,11 @@ Set a new expiration date for an assignment, or remove its expiration by sending
     "400": {
       "$ref": "#/components/responses/ValidationError"
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -1817,8 +1871,6 @@ Signer identity review
 
 The signer's identity-document verification as the account's reviewer sees it. When the provider sends a verification to review, the account decides it with **Decide signer identity review**. The signer can still view and sign meanwhile; the review holds the document's certification instead (status `pending_identity_review` once every signer has signed).
 Evidence is a summary kept by Assinafy (no images or biometrics). `evidence_available` is false when the provider keeps none or it could not be fetched yet. While the review is open, `images` lists the evidence images the reviewer can open with **Signer identity review image**. A verification the provider approved directly, without a review, shows no evidence here (`evidence_available` is false); its evidence is on the `signer_identity_verified` activity. For a document of an envelope, the signer's one check of the whole envelope, read from any of its documents they are on. Reachable with the `documents:read` OAuth scope; the images and the decision are not available to third-party OAuth applications (`403`): the review is made by a person, in Assinafy or its apps.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Fsigners%2F%7BsignerId%7D%2Fidentity-verification) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Fidentity-verification%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Fidentity-verification%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -1869,14 +1921,14 @@ Evidence is a summary kept by Assinafy (no images or biometrics). `evidence_avai
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden"
     },
     "404": {
       "description": "Assignment, signer or verification not found."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -1898,8 +1950,6 @@ Evidence is a summary kept by Assinafy (no images or biometrics). `evidence_avai
 Signer identity review image
 
 One evidence image of a signer identity verification that is `InReview`, for the account's reviewer: the document photos (or the digital document PDF) and the face photo. Fetched from the verification provider on each request and never stored by Assinafy. Available only while the review is open; once it is decided, every image returns 404. `name` must be one of the review's `images`. Not available to third-party OAuth applications (`403`), whatever their scopes: the images are for the person reviewing. Assinafy's own apps can open them with the `documents:read` scope, for the user signed in to them.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Fsigners%2F%7BsignerId%7D%2Fidentity-verification%2Fimages%2F%7Bname%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Fidentity-verification%252Fimages%252F%257Bname%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Fidentity-verification%252Fimages%252F%257Bname%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -1965,14 +2015,14 @@ One evidence image of a signer identity verification that is `InReview`, for the
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden"
     },
     "404": {
       "description": "Assignment, signer or verification not found, the review is not open, or there is no such image."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -1994,8 +2044,6 @@ One evidence image of a signer identity verification that is `InReview`, for the
 Decide signer identity review
 
 Approves or rejects a signer whose identity verification is `InReview`, while the document is `pending_signature` or `pending_identity_review`. Approved: once every signer has signed and no other signer is under review, the document is certificated; the certificate states the approval by review and every difference found. Rejected: the document is cancelled (`rejected_by_user`, with the reviewer as the user) and every signer and copy receiver gets the cancellation notice; the note is never shown to them. The signer gets no message about the decision itself. For a document of an envelope, it decides the signer's one check of the whole envelope, from any of its documents they are on, and is recorded on each of them: approving releases each once signed, and rejecting cancels the whole envelope as its cancel does, each person told once. The decision is also reported to the verification provider. Not available to third-party OAuth applications (`403`), whatever their scopes: the certificate names the person who reviewed. Assinafy's own apps can decide it with the `documents:write` scope, and the reviewer is the user signed in to them.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Fsigners%2F%7BsignerId%7D%2Fidentity-verification%2Freview) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Fidentity-verification%252Freview%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Fidentity-verification%252Freview%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -2106,9 +2154,6 @@ Approves or rejects a signer whose identity verification is `InReview`, while th
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden"
     },
@@ -2140,6 +2185,9 @@ Approves or rejects a signer whose identity verification is `InReview`, while th
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -2160,8 +2208,6 @@ Approves or rejects a signer whose identity verification is `InReview`, while th
 Get signer capacities
 
 The capacity each signer of the document's assignment signs in, as the sender gave it with `sign_as` on **Create assignment**: `Sign` for a signer given none. In the order **Get document** lists the assignment's signers; an empty list for a document not sent yet. Reachable with the `documents:read` OAuth scope.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fsigner-capacities) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fsigner-capacities%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fsigner-capacities%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -2236,9 +2282,6 @@ The capacity each signer of the document's assignment signs in, as the sender ga
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden"
     },
@@ -2260,6 +2303,9 @@ The capacity each signer of the document's assignment signs in, as the sender ga
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -2280,8 +2326,6 @@ The capacity each signer of the document's assignment signs in, as the sender ga
 Login
 
 Authenticate with email and password and receive a JWT access token. Returns `403` with code `UserInactive` when the password is right but the user has been deactivated.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Flogin) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Flogin%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Flogin%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -2356,8 +2400,6 @@ Request password reset
 
 Send the user an email with instructions to reset their password. Used when the password was forgotten or never set. An address with no account gets the same `200` and no email, so the answer never tells whether an address has an account. An `email` that is not text answers `400`.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fauthentication%2Frequest-password-reset) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fauthentication%252Frequest-password-reset%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fauthentication%252Frequest-password-reset%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "requestBody": {
@@ -2427,8 +2469,6 @@ Send the user an email with instructions to reset their password. Used when the 
 Reset password
 
 Reset the user's password using the token received by email. A wrong, expired or non-text token, and an address with no account, answer `400`. The new password needs at least 6 characters. A reset ends every session of the user (login tokens issued before it answer `401`) and revokes every connected OAuth app; the user's API key keeps working.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fauthentication%2Freset-password) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fauthentication%252Freset-password%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fauthentication%252Freset-password%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -2511,8 +2551,6 @@ Change password
 
 Change the authenticated user's password. The body's `email` must be their own address (any letter case); any other address is refused (`403`), whether or not it has an account, and an `email` that is not text answers `400`.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fauthentication%2Fchange-password) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fauthentication%252Fchange-password%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fauthentication%252Fchange-password%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "requestBody": {
@@ -2583,12 +2621,216 @@ Change the authenticated user's password. The body's `email` must be their own a
     "400": {
       "$ref": "#/components/responses/ValidationError"
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden",
       "description": "The address is not the authenticated user's: `You can only change your own password.`"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
+    }
+  ]
+}
+```
+
+## `GET /v1/accounts/{accountId}/customer`
+
+Get account identity
+
+Retrieve the workspace's identity: the person or company behind it (CPF or CNPJ, legal name, address and contact). Before an identity is saved, every field is null, and so is every field of `address`. Only the workspace's owner can call it; other members get `403`. Not available to OAuth applications (`403`), whatever their scopes: call it with an API key or a signed-in user's access token.
+
+```json
+{
+  "parameters": [
+    {
+      "$ref": "#/components/parameters/AccountId"
+    }
+  ],
+  "responses": {
+    "200": {
+      "description": "The account identity",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Envelope"
+              },
+              {
+                "properties": {
+                  "data": {
+                    "$ref": "#/components/schemas/AccountIdentity"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
+    }
+  ]
+}
+```
+
+## `PUT /v1/accounts/{accountId}/customer`
+
+Update account identity
+
+Save the workspace's identity: the person or company behind it (CPF or CNPJ, legal name, address and contact).
+
+The first call creates the identity and must send `name`, `taxpayer_id`, `phone_number`, `email` and `address` (`line1`, `house_number`, `neighborhood` and `postal_code`). Later calls can send only the fields that change.
+
+Only the workspace's owner can call it; other members get `403`. Not available to OAuth applications (`403`), whatever their scopes: call it with an API key or a signed-in user's access token.
+
+```json
+{
+  "parameters": [
+    {
+      "$ref": "#/components/parameters/AccountId"
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "properties": {
+            "name": {
+              "description": "Full name of the person, or the trading name of the company.",
+              "type": "string",
+              "example": "Clínica Sorriso"
+            },
+            "taxpayer_id": {
+              "description": "CPF (11 digits) or CNPJ (14 chars, may be alphanumeric: A-Z in positions 1–12, numeric check digits).",
+              "type": "string",
+              "example": "12.345.678/0001-95"
+            },
+            "phone_number": {
+              "type": "string",
+              "example": "48999999999"
+            },
+            "email": {
+              "type": "string",
+              "format": "email",
+              "example": "person@example.com"
+            },
+            "municipal_inscription": {
+              "description": "Municipal registration.",
+              "type": "string",
+              "example": "123456"
+            },
+            "state_inscription": {
+              "description": "State registration.",
+              "type": "string",
+              "example": "ISENTO"
+            },
+            "company": {
+              "description": "Legal name of the company.",
+              "type": "string",
+              "example": "Clínica Sorriso LTDA"
+            },
+            "address": {
+              "properties": {
+                "line1": {
+                  "type": "string",
+                  "example": "Rua das Flores"
+                },
+                "line2": {
+                  "type": "string",
+                  "example": "Sala 2"
+                },
+                "house_number": {
+                  "type": "string",
+                  "example": "123"
+                },
+                "neighborhood": {
+                  "type": "string",
+                  "example": "Centro"
+                },
+                "city": {
+                  "description": "",
+                  "type": "string",
+                  "example": "Criciúma"
+                },
+                "state": {
+                  "description": "",
+                  "type": "string",
+                  "example": "SC"
+                },
+                "postal_code": {
+                  "type": "string",
+                  "example": "88800-000"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "type": "object"
+        }
+      }
+    }
+  },
+  "responses": {
+    "200": {
+      "description": "The updated account identity",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Envelope"
+              },
+              {
+                "properties": {
+                  "data": {
+                    "$ref": "#/components/schemas/AccountIdentity"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "400": {
+      "$ref": "#/components/responses/ValidationError"
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -2610,8 +2852,6 @@ Change the authenticated user's password. The body's `email` must be their own a
 List contracts
 
 List the contract terms tracked on the workspace's documents, most recently updated first. Every filter is optional and only narrows the list. To catch up after a webhook that never arrived, page this list until the contracts are older than your last sync: every change to the terms, by a user or by the hourly run, moves `updated_at`. Each document's history of contract events is at `GET /v1/documents/{documentId}/activities`.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fcontracts) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fcontracts%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fcontracts%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -2787,8 +3027,6 @@ Get a document's contract terms
 
 The contract terms tracked on a document, with `amendments`: the documents that amend, renew or terminate it. For a document that is itself an amendment, its link and delta (`DocumentContractAmendment`) instead. Readable even after the workspace's plan stops including contract tracking.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Fcontract) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fcontract%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fcontract%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "parameters": [
@@ -2841,11 +3079,11 @@ The contract terms tracked on a document, with `amendments`: the documents that 
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "$ref": "#/components/responses/NoContractTerms"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -2867,8 +3105,6 @@ The contract terms tracked on a document, with `amendments`: the documents that 
 Set a document's contract terms
 
 Creates the document's contract terms, or changes only the attributes sent (see the request body for what `null` does). `external_references`, when sent, replaces the whole list. Records a `document_contract_updated` event when the terms change; a retry that changes nothing records none. The body must be a JSON object with at least one attribute. With `parent_document_id`, the document is instead linked as an amendment, renewal or termination of that contract (or of any document in its family, resolved to the root) and the other attributes are the terms it changes; a later `PUT` on a pending amendment merges into that delta (a `null` drops a key) and `parent_document_id: null` unlinks it; every change to the link records `document_contract_amendment_updated` on this document. The delta applies to the parent once the document is certificated (at once, if it already is), in signing order (the order the documents' certifications were recorded in, fixed for each once it is; a certificated document with none recorded waits, and is placed by its certification time an hour on): instruments signed earlier apply first, one that cannot holds the later ones back, and an instrument signed before one already applied is blocked instead of applied over it. Applying records `document_contract_amended`; an applied amendment is read-only. A cancelled, declined or expired document takes no new terms and no new link; terms or a link already on one stay and can still change. Send the `updated_at` you read with the write to have it refused (`409`) if the contract or link changed meanwhile. Contract tracking comes with every standard plan, the free plan too; `403` when the workspace's current subscription lacks it.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Fcontract) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fcontract%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fcontract%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -2952,11 +3188,11 @@ Creates the document's contract terms, or changes only the attributes sent (see 
     "400": {
       "$ref": "#/components/responses/ContractInputError"
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/ContractPlanRestricted"
+    },
+    "409": {
+      "$ref": "#/components/responses/ContractChanged"
     },
     "404": {
       "description": "The document is not in the workspace, the `parent_document_id` names a document outside it, or `parent_document_id: null` is sent for a document that is not an amendment.",
@@ -2990,8 +3226,8 @@ Creates the document's contract terms, or changes only the attributes sent (see 
         }
       }
     },
-    "409": {
-      "$ref": "#/components/responses/ContractChanged"
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -3013,8 +3249,6 @@ Creates the document's contract terms, or changes only the attributes sent (see 
 List the contracts related to a document
 
 The family the document belongs to, seen from its root: the contract terms with every amendment, renewal and termination document linked to them (`amendments`). Works from the contract document and from any of its amendments alike.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Fcontract%2Frelated) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fcontract%252Frelated%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fcontract%252Frelated%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -3073,11 +3307,11 @@ The family the document belongs to, seen from its root: the contract terms with 
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "$ref": "#/components/responses/NoContractTerms"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -3099,8 +3333,6 @@ The family the document belongs to, seen from its root: the contract terms with 
 Renew a contract
 
 Starts the contract's next term: `end_date` moves by `renewal_term_months` (12 when unset), or to the `end_date` sent, which must be after the current one. A `value` sent replaces the current one. Reopens an expired contract; a terminated one returns `400`. Steps `term`, so the lifecycle alerts run again for the new term. Records a `document_contract_renewed` event. Contract tracking comes with every standard plan, the free plan too; `403` when the workspace's current subscription lacks it. The body names the `term` the renewal starts from (the contract's current one) or the `end_date` it renews to, so a renewal answered with a `5xx` error, or whose answer was lost, is safe to send again: the repeat is refused with `400`, as the contract is then in its next term and that date is no longer after the current one (or with `409`, when it sends the `updated_at` it read).
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Fcontract%2Frenew) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fcontract%252Frenew%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fcontract%252Frenew%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -3198,17 +3430,17 @@ Starts the contract's next term: `end_date` moves by `renewal_term_months` (12 w
     "400": {
       "$ref": "#/components/responses/ContractInputError"
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/ContractPlanRestricted"
+    },
+    "409": {
+      "$ref": "#/components/responses/ContractChanged"
     },
     "404": {
       "$ref": "#/components/responses/NoContractTerms"
     },
-    "409": {
-      "$ref": "#/components/responses/ContractChanged"
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -3230,8 +3462,6 @@ Starts the contract's next term: `end_date` moves by `renewal_term_months` (12 w
 Terminate a contract
 
 Closes the contract: its status becomes `terminated` and the lifecycle job stops alerting on it. Records a `document_contract_terminated` event carrying the `reason`. Contract tracking comes with every standard plan, the free plan too; `403` when the workspace's current subscription lacks it.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Fcontract%2Fterminate) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fcontract%252Fterminate%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fcontract%252Fterminate%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -3313,17 +3543,17 @@ Closes the contract: its status becomes `terminated` and the lifecycle job stops
     "400": {
       "$ref": "#/components/responses/ContractInputError"
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/ContractPlanRestricted"
+    },
+    "409": {
+      "$ref": "#/components/responses/ContractChanged"
     },
     "404": {
       "$ref": "#/components/responses/NoContractTerms"
     },
-    "409": {
-      "$ref": "#/components/responses/ContractChanged"
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -3345,8 +3575,6 @@ Closes the contract: its status becomes `terminated` and the lifecycle job stops
 List documents
 
 List documents of the workspace, most recently updated first. Every row includes its `assignment` and `pages`; an `expand` parameter is ignored. For a lighter list without them, use `GET /v1/accounts/{accountId}/documents/search`.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -3466,9 +3694,6 @@ List documents of the workspace, most recently updated first. Every row includes
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden",
       "description": "With a user's token or key, a deactivated membership, a role or an OAuth scope refuses it."
@@ -3501,6 +3726,9 @@ List documents of the workspace, most recently updated first. Every row includes
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -3522,8 +3750,6 @@ Upload and create document
 
 Create a document from an uploaded file: PDF, or a Word or OpenDocument text file (`.doc`, `.docx`, `.odt`), which is converted to PDF. Maximum file size 25MB; maximum 2000 pages.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "parameters": [
@@ -3544,6 +3770,10 @@ Create a document from an uploaded file: PDF, or a Word or OpenDocument text fil
               "description": "The file to upload: PDF, DOC, DOCX or ODT.",
               "type": "string",
               "format": "binary"
+            },
+            "team_id": {
+              "description": "Files the document under a team you belong to (owners: any team of the workspace); its members see it, as the team is set up. Left out or `null`, no team: everyone in the workspace sees it, as before.",
+              "type": "string"
             }
           },
           "type": "object"
@@ -3601,8 +3831,6 @@ Create a document from an uploaded file: PDF, or a Word or OpenDocument text fil
 Search documents (lightweight)
 
 Search documents of the workspace, returning a compact representation (no expanded assignment/pages).
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2Fsearch) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252Fsearch%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252Fsearch%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -3696,9 +3924,6 @@ Search documents of the workspace, returning a compact representation (no expand
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden",
       "description": "With a user's token or key, a deactivated membership, a role or an OAuth scope refuses it."
@@ -3730,6 +3955,9 @@ Search documents of the workspace, returning a compact representation (no expand
           }
         }
       }
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -3766,8 +3994,6 @@ The supported document statuses and whether a document in each status can be del
 | `pending_identity_review` | yes | Every signer has signed; the document waits for the account to review a signer's identity before it is certificated. Deleting it cancels it and notifies the signers. |
 | `rejected_by_user` | yes | The signature process was cancelled by a user. |
 | `failed` | yes | The document processing has failed. |
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2Fstatuses) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252Fstatuses%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252Fstatuses%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -3822,8 +4048,6 @@ Get document
 
 Get a document by its ID. `decline_reason` is only present when the access token belongs to the document's creator. With a signer access code (`signer-access-code`), only documents the signer has been sent are found, and `assignment` holds only the signer's own items, without `signers`, `signing_urls`, `copy_receivers` or `summary`.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "parameters": [
@@ -3873,23 +4097,23 @@ Get a document by its ID. `decline_reason` is only present when the access token
         }
       }
     },
-    "400": {
-      "$ref": "#/components/responses/SignerStepPending",
-      "description": "The signer's step has not started yet (sequential signing)."
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
+    "404": {
+      "$ref": "#/components/responses/NotFound"
     },
     "403": {
       "$ref": "#/components/responses/Forbidden",
       "description": "With a user's token or key, a deactivated membership, a role or an OAuth scope refuses it."
     },
-    "404": {
-      "$ref": "#/components/responses/NotFound"
+    "400": {
+      "$ref": "#/components/responses/SignerStepPending",
+      "description": "The signer's step has not started yet (sequential signing)."
     },
     "410": {
       "$ref": "#/components/responses/SignerAccessClosed",
       "description": "With a signer's access code: the code is closed."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -3909,13 +4133,143 @@ Get a document by its ID. `decline_reason` is only present when the access token
 }
 ```
 
+## `DELETE /v1/documents/{documentId}`
+
+Delete document
+
+Delete a document by its ID. Only documents in a deletable status can be removed (see GET /v1/documents/statuses). A document out for signature (`pending_signature`) or held for an identity review (`pending_identity_review`) is cancelled first, as `PUT /v1/documents/{documentId}/cancel` cancels it: its signers and owner are told, and the cancellation is recorded. To cancel it and keep it, use that route instead. A document of an envelope, or one taken out of it, can't be deleted while any of the envelope's documents is open: cancel the envelope (`PUT /v1/accounts/{accountId}/envelopes/{envelopeId}/cancel`) first. With `unassigned_only=true`, a document with an assignment, whatever its status, is left as it is and answers `409` `DocumentAssigned`; the check and the deletion are one step, so an assignment created at the same moment is either found and the document kept, or refused because the document is gone.
+
+```json
+{
+  "parameters": [
+    {
+      "$ref": "#/components/parameters/DocumentId"
+    },
+    {
+      "name": "unassigned_only",
+      "in": "query",
+      "description": "`true` deletes the document only if it has no assignment, and never cancels one. A scheduled send that hasn't run yet is not an assignment: the document is deleted, and the send fails when it runs, as without the parameter. Absent or `false`: deleted as described above. `1`, `yes` and `on` read as `true`, `0`, `no` and `off` as `false`; any other value, an empty one included, answers `400`.",
+      "required": false,
+      "schema": {
+        "type": "boolean"
+      }
+    }
+  ],
+  "responses": {
+    "200": {
+      "description": "Document deleted",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Envelope"
+              },
+              {
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "items": [],
+                    "example": []
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "404": {
+      "$ref": "#/components/responses/NotFound"
+    },
+    "409": {
+      "description": "The document belongs to an envelope that is still open (`EnvelopeOpen`), or, with `unassigned_only=true`, has an assignment (`DocumentAssigned`).",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 409
+                  },
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "EnvelopeOpen",
+                      "DocumentAssigned"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "400": {
+      "description": "The document is certificated, or still being uploaded or processed, or `unassigned_only` is neither `true` nor `false`.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 400
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "Cannot delete a document with status: 'uploaded'."
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden",
+      "description": "With a user's token or key, a deactivated membership, a role or an OAuth scope refuses it."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
+    }
+  ]
+}
+```
+
 ## `PATCH /v1/documents/{documentId}`
 
 Rename document
 
 Update a document's name. Only allowed before any assignment is created (i.e. while the document is in `uploaded` or `metadata_ready` status and has no signers yet); once the signature process has started or the document is certificated, the name is locked. The name is normalized: diacritics are removed and unsupported characters are replaced with dashes.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=patch&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpatch%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpatch%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -3971,145 +4325,11 @@ Update a document's name. Only allowed before any assignment is created (i.e. wh
     "400": {
       "$ref": "#/components/responses/ValidationError"
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "$ref": "#/components/responses/NotFound"
     },
-    "500": {
-      "$ref": "#/components/responses/ServerError"
-    }
-  },
-  "security": [
-    {
-      "bearerAuth": []
-    },
-    {
-      "apiKeyAuth": []
-    }
-  ]
-}
-```
-
-## `DELETE /v1/documents/{documentId}`
-
-Delete document
-
-Delete a document by its ID. Only documents in a deletable status can be removed (see GET /v1/documents/statuses). A document out for signature (`pending_signature`) or held for an identity review (`pending_identity_review`) is cancelled first, as `PUT /v1/documents/{documentId}/cancel` cancels it: its signers and owner are told, and the cancellation is recorded. To cancel it and keep it, use that route instead. A document of an envelope, or one taken out of it, can't be deleted while any of the envelope's documents is open: cancel the envelope (`PUT /v1/accounts/{accountId}/envelopes/{envelopeId}/cancel`) first. With `unassigned_only=true`, a document with an assignment, whatever its status, is left as it is and answers `409` `DocumentAssigned`; the check and the deletion are one step, so an assignment created at the same moment is either found and the document kept, or refused because the document is gone.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
-
-```json
-{
-  "parameters": [
-    {
-      "$ref": "#/components/parameters/DocumentId"
-    },
-    {
-      "name": "unassigned_only",
-      "in": "query",
-      "description": "`true` deletes the document only if it has no assignment, and never cancels one. A scheduled send that hasn't run yet is not an assignment: the document is deleted, and the send fails when it runs, as without the parameter. Absent or `false`: deleted as described above. `1`, `yes` and `on` read as `true`, `0`, `no` and `off` as `false`; any other value, an empty one included, answers `400`.",
-      "required": false,
-      "schema": {
-        "type": "boolean"
-      }
-    }
-  ],
-  "responses": {
-    "200": {
-      "description": "Document deleted",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Envelope"
-              },
-              {
-                "properties": {
-                  "data": {
-                    "type": "array",
-                    "items": [],
-                    "example": []
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          }
-        }
-      }
-    },
-    "400": {
-      "description": "The document is certificated, or still being uploaded or processed, or `unassigned_only` is neither `true` nor `false`.",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ErrorEnvelope"
-              },
-              {
-                "properties": {
-                  "status": {
-                    "type": "integer",
-                    "example": 400
-                  },
-                  "message": {
-                    "type": "string",
-                    "example": "Cannot delete a document with status: 'uploaded'."
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          }
-        }
-      }
-    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
-    },
-    "403": {
-      "$ref": "#/components/responses/Forbidden",
-      "description": "With a user's token or key, a deactivated membership, a role or an OAuth scope refuses it."
-    },
-    "404": {
-      "$ref": "#/components/responses/NotFound"
-    },
-    "409": {
-      "description": "The document belongs to an envelope that is still open (`EnvelopeOpen`), or, with `unassigned_only=true`, has an assignment (`DocumentAssigned`).",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ErrorEnvelope"
-              },
-              {
-                "properties": {
-                  "status": {
-                    "type": "integer",
-                    "example": 409
-                  },
-                  "code": {
-                    "type": "string",
-                    "enum": [
-                      "EnvelopeOpen",
-                      "DocumentAssigned"
-                    ]
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          }
-        }
-      }
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -4131,8 +4351,6 @@ Delete a document by its ID. Only documents in a deletable status can be removed
 Cancel document
 
 Cancel a document out for signature (`pending_signature`) or held for an identity review (`pending_identity_review`), and keep it: it moves to `rejected_by_user`, its signers and owner are told, the cancellation is recorded, and the document, its files and its history stay. `DELETE /v1/documents/{documentId}` runs this same cancel before it deletes. A document every signer has already signed can't be cancelled by this route: its certification is underway, or it already closed. A document of an envelope can't be cancelled on its own while any of the envelope's documents is open: cancel the envelope (`PUT /v1/accounts/{accountId}/envelopes/{envelopeId}/cancel`), or take the document out of it (`DELETE /v1/accounts/{accountId}/envelopes/{envelopeId}/documents/{documentId}`), which cancels it and keeps it.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fcancel) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fcancel%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fcancel%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -4193,9 +4411,6 @@ Cancel a document out for signature (`pending_signature`) or held for an identit
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden",
       "description": "With a user's token or key, a deactivated membership, a role or an OAuth scope refuses it."
@@ -4234,6 +4449,9 @@ Cancel a document out for signature (`pending_signature`) or held for an identit
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -4254,8 +4472,6 @@ Cancel a document out for signature (`pending_signature`) or held for an identit
 Download document artifact
 
 Download a document artifact. With a signer access code only `original` is available (`403` otherwise): signers get the certified copy by e-mail or WhatsApp. Artifact types: original, certificated, certificate-page, pades, bundle. The pades artifact (signers' ICP-Brasil signatures + platform certification box) is only present on documents that had digital-certificate signers; `bundle` is a zip of the original, certificated and certificate-page artifacts, plus the pades artifact on documents that have one.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fdownload%2F%7BartifactName%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fdownload%252F%257BartifactName%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fdownload%252F%257BartifactName%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -4292,13 +4508,6 @@ Download a document artifact. With a signer access code only `original` is avail
         }
       }
     },
-    "400": {
-      "$ref": "#/components/responses/SignerStepPending",
-      "description": "The signer's step has not started yet (sequential signing)."
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "description": "A signer access code asked for an artifact other than `original`; or, with a user's token or key, a deactivated membership, a role or an OAuth scope refuses it.",
       "content": {
@@ -4334,6 +4543,13 @@ Download a document artifact. With a signer access code only `original` is avail
       "$ref": "#/components/responses/SignerAccessClosed",
       "description": "The signer access code is closed: the signer finished (for a document of an envelope, every document of it they are on) more than 30 minutes ago."
     },
+    "400": {
+      "$ref": "#/components/responses/SignerStepPending",
+      "description": "The signer's step has not started yet (sequential signing)."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -4357,8 +4573,6 @@ Download a document artifact. With a signer access code only `original` is avail
 Verify a signed document
 
 Verify a document by its signature hash (found on a signed document) and return its certification details. Always returns `200`: when the hash is not found or the document is not signed, `is_valid` is `false`, the other fields are `null`, and `message` explains why. Public endpoint.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentSignatureHash%7D%2Fverify) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentSignatureHash%257D%252Fverify%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentSignatureHash%257D%252Fverify%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -4405,33 +4619,43 @@ Verify a document by its signature hash (found on a signed document) and return 
 }
 ```
 
-## `GET /v1/accounts/{accountId}/documents/{documentId}/tags`
+## `PUT /v1/documents/{documentId}/team`
 
-List document tags
+Move a document to a team
 
-List the tags attached to a document.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Ftags) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Ftags%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Ftags%20and%20help%20me%20integrate%20this%20endpoint.)
+Files the document under a team (`team_id`), or under none (`null`, owners only). An owner moves any document; its sender moves it into a team they belong to. A document of an envelope moves with its envelope.
 
 ```json
 {
   "parameters": [
     {
-      "$ref": "#/components/parameters/AccountId"
-    },
-    {
-      "name": "documentId",
-      "in": "path",
-      "description": "The document ID.",
-      "required": true,
-      "schema": {
-        "type": "string"
-      }
+      "$ref": "#/components/parameters/DocumentId"
     }
   ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "required": [
+            "team_id"
+          ],
+          "properties": {
+            "team_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      }
+    }
+  },
   "responses": {
     "200": {
-      "description": "Attached tags",
+      "description": "The document",
       "content": {
         "application/json": {
           "schema": {
@@ -4443,10 +4667,7 @@ List the tags attached to a document.
               {
                 "properties": {
                   "data": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/components/schemas/Tag"
-                    }
+                    "$ref": "#/components/schemas/Document"
                   }
                 },
                 "type": "object"
@@ -4455,6 +4676,15 @@ List the tags attached to a document.
           }
         }
       }
+    },
+    "400": {
+      "$ref": "#/components/responses/ValidationError"
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
+    "404": {
+      "$ref": "#/components/responses/NotFound"
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
@@ -4474,13 +4704,11 @@ List the tags attached to a document.
 }
 ```
 
-## `POST /v1/accounts/{accountId}/documents/{documentId}/tags`
+## `GET /v1/accounts/{accountId}/documents/{documentId}/tags`
 
-Attach document tags
+List document tags
 
-Attach one or more tags to a document.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Ftags) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Ftags%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Ftags%20and%20help%20me%20integrate%20this%20endpoint.)
+List the tags attached to a document.
 
 ```json
 {
@@ -4498,25 +4726,6 @@ Attach one or more tags to a document.
       }
     }
   ],
-  "requestBody": {
-    "required": true,
-    "content": {
-      "application/json": {
-        "schema": {
-          "properties": {
-            "tags": {
-              "description": "Tag IDs.",
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "type": "object"
-        }
-      }
-    }
-  },
   "responses": {
     "200": {
       "description": "Attached tags",
@@ -4543,6 +4752,10 @@ Attach one or more tags to a document.
           }
         }
       }
+    },
+    "404": {
+      "$ref": "#/components/responses/NotFound",
+      "description": "The document is not found: not in the workspace, or of a team the member does not see."
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
@@ -4567,8 +4780,6 @@ Attach one or more tags to a document.
 Replace document tags
 
 Replace the full set of tags attached to a document.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Ftags) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Ftags%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Ftags%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -4632,6 +4843,100 @@ Replace the full set of tags attached to a document.
         }
       }
     },
+    "404": {
+      "$ref": "#/components/responses/NotFound",
+      "description": "The document is not found: not in the workspace, or of a team the member does not see."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
+    }
+  ]
+}
+```
+
+## `POST /v1/accounts/{accountId}/documents/{documentId}/tags`
+
+Attach document tags
+
+Attach one or more tags to a document.
+
+```json
+{
+  "parameters": [
+    {
+      "$ref": "#/components/parameters/AccountId"
+    },
+    {
+      "name": "documentId",
+      "in": "path",
+      "description": "The document ID.",
+      "required": true,
+      "schema": {
+        "type": "string"
+      }
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "properties": {
+            "tags": {
+              "description": "Tag IDs.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "type": "object"
+        }
+      }
+    }
+  },
+  "responses": {
+    "200": {
+      "description": "Attached tags",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Envelope"
+              },
+              {
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Tag"
+                    }
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "404": {
+      "$ref": "#/components/responses/NotFound",
+      "description": "The document is not found: not in the workspace, or of a team the member does not see."
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
@@ -4655,8 +4960,6 @@ Replace the full set of tags attached to a document.
 Detach document tag
 
 Detach a single tag from a document.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fdocuments%2F%7BdocumentId%7D%2Ftags%2F%7BtagId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Ftags%252F%257BtagId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fdocuments%252F%257BdocumentId%257D%252Ftags%252F%257BtagId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -4713,6 +5016,10 @@ Detach a single tag from a document.
         }
       }
     },
+    "404": {
+      "$ref": "#/components/responses/NotFound",
+      "description": "The document is not found: not in the workspace, or of a team the member does not see."
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
@@ -4736,8 +5043,6 @@ Detach a single tag from a document.
 List a document's watchers
 
 The contacts set with **Set a document's watchers**, in the order they were set. A deleted contact is left out.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fwatchers) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fwatchers%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fwatchers%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -4773,9 +5078,6 @@ The contacts set with **Set a document's watchers**, in the order they were set.
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden",
       "description": "An OAuth application token, a deactivated membership or a role refuses it."
@@ -4798,6 +5100,9 @@ The contacts set with **Set a document's watchers**, in the order they were set.
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -4818,8 +5123,6 @@ The contacts set with **Set a document's watchers**, in the order they were set.
 Set a document's watchers
 
 Replaces the document's watchers: up to 10 contacts of the workspace, each with an e-mail address, who follow the document without signing it. Each is e-mailed once the document ends: declined (naming who declined), expired or signed by all. The e-mail names the document and its sender, and nothing else of it: no link, no file. It is queued, so it goes out shortly after. Naming a contact here is what lets them receive it; the workspace's notification settings don't apply to them. A signer named as a watcher gets this e-mail besides their own. They can be set before the document is sent and changed until it ends; an empty list removes them all.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fwatchers) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fwatchers%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fwatchers%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -4900,9 +5203,6 @@ Replaces the document's watchers: up to 10 contacts of the workspace, each with 
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden",
       "description": "An OAuth application token, a deactivated membership or a role refuses it."
@@ -4925,6 +5225,9 @@ Replaces the document's watchers: up to 10 contacts of the workspace, each with 
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -4945,8 +5248,6 @@ Replaces the document's watchers: up to 10 contacts of the workspace, each with 
 List embed origins
 
 List the origins allowed to embed the workspace's signing pages, oldest first. Returns `403` with code `PlanRestricted` when the workspace's plan does not include embedded signing. Not available to OAuth applications.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fembed-origins) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fembed-origins%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fembed-origins%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -4982,11 +5283,11 @@ List the origins allowed to embed the workspace's signing pages, oldest first. R
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -5008,8 +5309,6 @@ List the origins allowed to embed the workspace's signing pages, oldest first. R
 Add embed origin
 
 Allow one more origin to embed the workspace's signing pages. An origin is an exact `scheme://host[:port]`: `https` (or `http` for `localhost` and `127.0.0.1` only), with no path, query, fragment, credentials or wildcard. The host is lowercased and a trailing `/` and the default port are dropped. Returns `400` when the origin is invalid, already registered, or the workspace already has 10 origins. Returns `403` with code `PlanRestricted` when the workspace's plan does not include embedded signing. Not available to OAuth applications.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fembed-origins) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fembed-origins%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fembed-origins%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -5065,11 +5364,11 @@ Allow one more origin to embed the workspace's signing pages. An origin is an ex
       "$ref": "#/components/responses/ValidationError",
       "description": "The origin is invalid or already registered, or the workspace has 10 origins."
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -5091,8 +5390,6 @@ Allow one more origin to embed the workspace's signing pages. An origin is an ex
 Update embed origin
 
 Replace one allowed origin with another, keeping its `id`. The same rules as **Add embed origin** apply. Returns `400` when the new origin is invalid or another entry already has it. Returns `403` with code `PlanRestricted` when the workspace's plan does not include embedded signing. Not available to OAuth applications.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fembed-origins%2F%7BoriginId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fembed-origins%252F%257BoriginId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fembed-origins%252F%257BoriginId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -5157,14 +5454,14 @@ Replace one allowed origin with another, keeping its `id`. The same rules as **A
       "$ref": "#/components/responses/ValidationError",
       "description": "The origin is invalid or already registered."
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden"
     },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -5186,8 +5483,6 @@ Replace one allowed origin with another, keeping its `id`. The same rules as **A
 Remove embed origin
 
 Stop allowing an origin to embed the workspace's signing pages. Removing the last origin disables embedding: new sessions return `409` with code `embed_origins_missing`. Returns `403` with code `PlanRestricted` when the workspace's plan does not include embedded signing. Not available to OAuth applications.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fembed-origins%2F%7BoriginId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fembed-origins%252F%257BoriginId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fembed-origins%252F%257BoriginId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -5231,14 +5526,14 @@ Stop allowing an origin to embed the workspace's signing pages. Removing the las
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden"
     },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -5260,8 +5555,6 @@ Stop allowing an origin to embed the workspace's signing pages. Removing the las
 Create an embed session
 
 Mint a single-use embed URL for a signer created with `embedded: true`. Load the URL in an iframe on one of the workspace's embed origins within 5 minutes; opening it spends the token, so mint a fresh one each time the signer opens the page. The signer's access code is never returned. Refused with `400` (`embed_not_enabled_for_signer`) for a signer that is not embedded, `409` when the signer already finished (`already_signed`), the document is still being uploaded or processed (`document_not_ready`: retry in a moment), the document can no longer be signed or the signer's step has not started (`document_unavailable`), or the workspace has no embed origin (`embed_origins_missing`), `403` with code `PlanRestricted` when the plan does not include embedded signing, and `429` after 30 sessions for one signer in an hour.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Fsigners%2F%7BsignerId%7D%2Fembed-sessions) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Fembed-sessions%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fsigners%252F%257BsignerId%257D%252Fembed-sessions%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -5315,9 +5608,6 @@ Mint a single-use embed URL for a signer created with `embedded: true`. Load the
     "400": {
       "$ref": "#/components/responses/BadRequest"
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden"
     },
@@ -5329,6 +5619,9 @@ Mint a single-use embed URL for a signer created with `embedded: true`. Load the
     },
     "429": {
       "description": "More than 30 sessions for this signer in the last hour."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -5350,8 +5643,6 @@ Mint a single-use embed URL for a signer created with `embedded: true`. Load the
 Exchange an embed session
 
 Called by Assinafy's embed page, not by integrations. Public: the token is the credential. Trades a session token for the signer's access code, once; the token is spent even when the call is refused with `409`. An unknown, expired or already used token returns `410` with code `embed_session_invalid`. Returns `409` when the signer or document can no longer sign.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fembed%2Fsessions%2F%7Btoken%7D%2Fexchange) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fembed%252Fsessions%252F%257Btoken%257D%252Fexchange%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fembed%252Fsessions%252F%257Btoken%257D%252Fexchange%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -5426,8 +5717,6 @@ Called by Assinafy's embed page, not by integrations. Public: the token is the c
 List envelopes
 
 The workspace's envelopes, the most recent first: each with its documents in order, their statuses and signers, and the counts by status.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -5517,15 +5806,15 @@ The workspace's envelopes, the most recent first: each with its documents in ord
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/DocumentsReadForbidden"
     },
     "404": {
       "$ref": "#/components/responses/NotFound",
       "description": "The workspace does not exist."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -5547,8 +5836,6 @@ The workspace's envelopes, the most recent first: each with its documents in ord
 Create envelope
 
 Send several documents to the same signers at once. Each document gets its own assignment and keeps its own status, certificate and downloads; one invitation goes to each signer, through the methods sent for them, for all the documents they are on, from the first of them. A send that fails is recorded on that signer's request (`notification_history`) and doesn't undo the envelope: `200` means the envelope was created, not that every invitation was delivered. The envelope is charged as one document, whatever its documents, each signer's notifications and identity check once for the whole envelope, and each digital-certificate signature on every document it is made on. Every document must be uploaded and processed (`metadata_ready`) with no assignment, and every listed signer must be on at least one document. Each document is signed on its virtual page or, with `collect`, on the fields placed on its pages, as on an assignment; a digital-certificate signer signs only virtual documents, alone on each. Needs the Envelopes feature on the workspace's plan (`403` with code `PlanRestricted` otherwise). Free workspaces can use up to three distinct signers across the envelope by default (`403 FreePlanSignerLimit` when the workspace exceeds its limit). A refused request creates and charges nothing; `errors` names every field at fault.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -5626,9 +5913,6 @@ Send several documents to the same signers at once. Each document gets its own a
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/EnvelopesFeatureForbidden"
     },
@@ -5676,6 +5960,9 @@ Send several documents to the same signers at once. Each document gets its own a
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -5696,8 +5983,6 @@ Send several documents to the same signers at once. Each document gets its own a
 Estimate envelope cost
 
 What creating the envelope would cost, creating and charging nothing. Takes the creation body and checks it as creation does (`max_total_credits` aside); answers as an assignment's estimate: the envelope counts as one document (`documents` is 1, an extra one when the plan's allowance doesn't cover it), each signer's notifications and identity check count once for the whole envelope, and each digital-certificate signature on every document it is made on, as creation charges them.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2Festimate-cost) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252Festimate-cost%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252Festimate-cost%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -5765,15 +6050,15 @@ What creating the envelope would cost, creating and charging nothing. Takes the 
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/EnvelopesFeatureForbidden"
     },
     "404": {
       "$ref": "#/components/responses/NotFound",
       "description": "The workspace does not exist."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -5795,8 +6080,6 @@ What creating the envelope would cost, creating and charging nothing. Takes the 
 Get envelope
 
 One envelope of the workspace: its documents in order, each with its status and signers, and the counts by status.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2F%7BenvelopeId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -5832,14 +6115,110 @@ One envelope of the workspace: its documents in order, each with its status and 
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/DocumentsReadForbidden"
     },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
+    }
+  ]
+}
+```
+
+## `DELETE /v1/accounts/{accountId}/envelopes/{envelopeId}`
+
+Delete envelope
+
+Delete an envelope once every document of it is closed: certificated, declined, cancelled, expired or failed. Before that it answers `409` with code `EnvelopeOpen`: cancel it first. The envelope is gone: it is no longer listed and reads `404`, and a create retried with its `Idempotency-Key` no longer answers it. Its documents stay as ordinary documents, with their certificates, downloads and webhooks; `GET /v1/documents/{documentId}?expand=envelope_id` reads null for them.
+
+```json
+{
+  "parameters": [
+    {
+      "$ref": "#/components/parameters/AccountId"
+    },
+    {
+      "$ref": "#/components/parameters/EnvelopeId"
+    }
+  ],
+  "responses": {
+    "200": {
+      "description": "Envelope deleted",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Envelope"
+              },
+              {
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "items": [],
+                    "example": []
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "403": {
+      "$ref": "#/components/responses/DocumentsWriteForbidden"
+    },
+    "404": {
+      "$ref": "#/components/responses/NotFound"
+    },
+    "409": {
+      "description": "A document of the envelope is still open (`EnvelopeOpen`).",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 409
+                  },
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "EnvelopeOpen"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -5861,8 +6240,6 @@ One envelope of the workspace: its documents in order, each with its status and 
 Update envelope
 
 Rename the envelope, change its message or put its documents in a new order; send only what changes. Nothing is sent to anyone: the reads and every notice sent from then on (a reminder, a cancel, a document added) use the new name, message and order. The message is also each document's assignment `message`. Works on a closed envelope too. A refused request changes nothing; `errors` names every field at fault.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=patch&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2F%7BenvelopeId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpatch%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpatch%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -5962,112 +6339,14 @@ Rename the envelope, change its message or put its documents in a new order; sen
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/DocumentsWriteForbidden"
     },
     "404": {
       "$ref": "#/components/responses/NotFound"
     },
-    "500": {
-      "$ref": "#/components/responses/ServerError"
-    }
-  },
-  "security": [
-    {
-      "bearerAuth": []
-    },
-    {
-      "apiKeyAuth": []
-    }
-  ]
-}
-```
-
-## `DELETE /v1/accounts/{accountId}/envelopes/{envelopeId}`
-
-Delete envelope
-
-Delete an envelope once every document of it is closed: certificated, declined, cancelled, expired or failed. Before that it answers `409` with code `EnvelopeOpen`: cancel it first. The envelope is gone: it is no longer listed and reads `404`, and a create retried with its `Idempotency-Key` no longer answers it. Its documents stay as ordinary documents, with their certificates, downloads and webhooks; `GET /v1/documents/{documentId}?expand=envelope_id` reads null for them.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2F%7BenvelopeId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
-
-```json
-{
-  "parameters": [
-    {
-      "$ref": "#/components/parameters/AccountId"
-    },
-    {
-      "$ref": "#/components/parameters/EnvelopeId"
-    }
-  ],
-  "responses": {
-    "200": {
-      "description": "Envelope deleted",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Envelope"
-              },
-              {
-                "properties": {
-                  "data": {
-                    "type": "array",
-                    "items": [],
-                    "example": []
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          }
-        }
-      }
-    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
-    },
-    "403": {
-      "$ref": "#/components/responses/DocumentsWriteForbidden"
-    },
-    "404": {
-      "$ref": "#/components/responses/NotFound"
-    },
-    "409": {
-      "description": "A document of the envelope is still open (`EnvelopeOpen`).",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ErrorEnvelope"
-              },
-              {
-                "properties": {
-                  "status": {
-                    "type": "integer",
-                    "example": 409
-                  },
-                  "code": {
-                    "type": "string",
-                    "enum": [
-                      "EnvelopeOpen"
-                    ]
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          }
-        }
-      }
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -6088,9 +6367,7 @@ Delete an envelope once every document of it is closed: certificated, declined, 
 
 List envelope activities
 
-The envelope's trail: the activities of every document it has had, one taken out included (not one deleted, whose own list answers 404), newest first (`sort=id` for oldest first), each naming its document (`document_id`, `document_name`). Each entry is otherwise a document activity, as `GET /v1/documents/{documentId}/activities` answers it. Paged: 20 per page by default; the `X-Pagination-Total-Count`, `X-Pagination-Page-Count`, `X-Pagination-Current-Page` and `X-Pagination-Per-Page` headers describe the full list, and a page past the end returns an empty `data`.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2F%7BenvelopeId%7D%2Factivities) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Factivities%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Factivities%20and%20help%20me%20integrate%20this%20endpoint.)
+The envelope's trail: the activities of every document it has had, one taken out included (not one deleted, whose own list answers 404), newest first (`sort=id` for oldest first), each naming its document (`document_id`, `document_name`). Each entry is otherwise a document activity, as `GET /v1/documents/{documentId}/activities` answers it, and the e-mail delivery events (`signature_request_delivered`, `signature_request_opened`) are left out as there. Paged: 20 per page by default; the `X-Pagination-Total-Count`, `X-Pagination-Page-Count`, `X-Pagination-Current-Page` and `X-Pagination-Per-Page` headers describe the full list, and a page past the end returns an empty `data`.
 
 ```json
 {
@@ -6104,7 +6381,7 @@ The envelope's trail: the activities of every document it has had, one taken out
     {
       "name": "sort",
       "in": "query",
-      "description": "`-id` (default, newest first) or `id`.",
+      "description": "`-id` (default, newest first) or `id`; `event` or `-event` orders by event name.",
       "schema": {
         "type": "string"
       }
@@ -6143,14 +6420,14 @@ The envelope's trail: the activities of every document it has had, one taken out
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/DocumentsReadForbidden"
     },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -6172,8 +6449,6 @@ The envelope's trail: the activities of every document it has had, one taken out
 Download envelope artifacts
 
 One zip, named after the envelope, of the chosen artifact of every document of it, in order. Each file is named after its document's position (`1 - contract.pdf`); `bundle` gives each document a folder of its bundle's files (`1 - contract/`). `certificated`, `certificate-page`, `pades` and `bundle` include only the documents certified so far, and `pades` only those that have one; `404` when no document has the artifact. The artifacts are those of `GET /v1/documents/{documentId}/download/{artifactName}`.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2F%7BenvelopeId%7D%2Fdownload%2F%7BartifactName%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fdownload%252F%257BartifactName%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fdownload%252F%257BartifactName%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -6213,14 +6488,14 @@ One zip, named after the envelope, of the chosen artifact of every document of i
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/DocumentsReadForbidden"
     },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -6242,8 +6517,6 @@ One zip, named after the envelope, of the chosen artifact of every document of i
 Cancel envelope
 
 Cancels every document of the envelope that can still be cancelled, the way deleting a pending document cancels it: the owner, its signers and its copy receivers are told. A document already closed, one every signer has signed (its certification queued), or one being certificated, is left as it is. A notice that fails doesn't stop the other documents. Safe to repeat: a second call cancels nothing and answers each document's status.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2F%7BenvelopeId%7D%2Fcancel) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fcancel%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fcancel%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -6303,14 +6576,14 @@ Cancels every document of the envelope that can still be cancelled, the way dele
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/DocumentsWriteForbidden"
     },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -6332,8 +6605,6 @@ Cancels every document of the envelope that can still be cancelled, the way dele
 Remind envelope signer
 
 Reminds a signer of the whole envelope at once: one message, the envelope's invitation sent again from their first link, listing the documents they still have to sign and, by e-mail, those they already signed. Paid notification methods are charged once for it, for each message that goes out. Each document they still have to sign records a `signature_requested` event, as the invitation does.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2F%7BenvelopeId%7D%2Fsigners%2F%7BsignerId%7D%2Fresend) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fsigners%252F%257BsignerId%257D%252Fresend%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fsigners%252F%257BsignerId%257D%252Fresend%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -6413,9 +6684,6 @@ Reminds a signer of the whole envelope at once: one message, the envelope's invi
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/DocumentsWriteForbidden"
     },
@@ -6467,6 +6735,9 @@ Reminds a signer of the whole envelope at once: one message, the envelope's invi
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -6487,8 +6758,6 @@ Reminds a signer of the whole envelope at once: one message, the envelope's invi
 Estimate envelope reminder cost
 
 What reminding a signer of the whole envelope would cost, sending and charging nothing. The reminder is one message per notification method for all of the envelope's documents, so it costs what one document's reminder costs, whatever the number of documents, at the workspace's reminder prices: nothing by e-mail and the WhatsApp resend price by WhatsApp, unless its plan prices them otherwise. Answers as a document's reminder estimate. It does not check whether a reminder would be accepted now: the reminder itself refuses a closed envelope (`409`), and a signer with nothing left to sign or one reminded too recently or too often (`400`).
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2F%7BenvelopeId%7D%2Fsigners%2F%7BsignerId%7D%2Festimate-resend-cost) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fsigners%252F%257BsignerId%257D%252Festimate-resend-cost%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fsigners%252F%257BsignerId%257D%252Festimate-resend-cost%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -6533,9 +6802,6 @@ What reminding a signer of the whole envelope would cost, sending and charging n
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/DocumentsWriteForbidden"
     },
@@ -6557,6 +6823,9 @@ What reminding a signer of the whole envelope would cost, sending and charging n
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -6577,8 +6846,6 @@ What reminding a signer of the whole envelope would cost, sending and charging n
 Add document to envelope
 
 Add a document to an open envelope for some of its signers. The document is checked as on creation: a `metadata_ready` document of the workspace with no assignment, signed on its virtual page or, with `collect`, on the fields placed in `entries`, with its own `expires_at` and `copy_receiver_ids`. An envelope holds up to 20 documents, and 60 over its life, ones taken out included: past that, adding answers `400` and sends nothing. It charges only its digital-certificate signatures, the envelope having paid for its document and its signers' notifications and identity checks when it was sent, and goes last in the envelope's order; a signer whose identity check the envelope approved is verified on it too. Each chosen signer is sent the envelope's invitation again, through the methods and with the link of their first invitation, now listing the new document, even once the document that invitation was sent from is taken out; the other signers hear nothing. The signers are the envelope's own: no one new joins once it was sent. Needs the Envelopes feature on the workspace's plan, as creating does. A refused request creates and charges nothing; `errors` names every field at fault.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2F%7BenvelopeId%7D%2Fdocuments) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fdocuments%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fdocuments%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -6665,9 +6932,6 @@ Add a document to an open envelope for some of its signers. The document is chec
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/EnvelopesFeatureForbidden"
     },
@@ -6715,6 +6979,9 @@ Add a document to an open envelope for some of its signers. The document is chec
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -6735,8 +7002,6 @@ Add a document to an open envelope for some of its signers. The document is chec
 Take document out of envelope
 
 Take an open document out of the envelope: it is cancelled as cancelling the envelope cancels it, its owner, signers and copy receivers told in a notice naming the envelope, and it is no longer listed; the other documents carry on. Out of the envelope, `GET /v1/documents/{documentId}?expand=envelope_id` reads null for it; a signer whose invitation link was sent from it keeps reaching the envelope's other documents with that link, so it can't be deleted on its own (`409` with code `EnvelopeOpen`) until every document of the envelope is closed. A document that is not in the envelope, or was taken out already, answers `404`.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fenvelopes%2F%7BenvelopeId%7D%2Fdocuments%2F%7BdocumentId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fdocuments%252F%257BdocumentId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fenvelopes%252F%257BenvelopeId%257D%252Fdocuments%252F%257BdocumentId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -6775,9 +7040,6 @@ Take an open document out of the envelope: it is cancelled as cancelling the env
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/DocumentsWriteForbidden"
     },
@@ -6814,6 +7076,97 @@ Take an open document out of the envelope: it is cancelled as cancelling the env
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
+    }
+  ]
+}
+```
+
+## `PUT /v1/accounts/{accountId}/envelopes/{envelopeId}/team`
+
+Move an envelope to a team
+
+Files the envelope and its documents under a team (`team_id`), or under none (`null`, owners only). An owner moves any envelope; its sender moves it into a team they belong to when every document it has held, taken-out ones included, is theirs (`403` otherwise).
+
+```json
+{
+  "parameters": [
+    {
+      "$ref": "#/components/parameters/AccountId"
+    },
+    {
+      "$ref": "#/components/parameters/EnvelopeId"
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "required": [
+            "team_id"
+          ],
+          "properties": {
+            "team_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      }
+    }
+  },
+  "responses": {
+    "200": {
+      "description": "The envelope",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Envelope"
+              },
+              {
+                "properties": {
+                  "data": {
+                    "$ref": "#/components/schemas/DocumentEnvelope"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "400": {
+      "$ref": "#/components/responses/ValidationError"
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
+    "404": {
+      "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -6838,8 +7191,6 @@ List the field definitions of a workspace.
 When `include_standard` is enabled, records of type `signature`, `initial` and `signatureDate` are also returned. Every workspace has one of each, created with it; they cannot be created, and a field can't be placed on the `Editor` role with them.
 
 To find the fields a sender can place on a document or template, list with `include_standard=true`: the result is every active field definition, signature fields included, and each one's `id` is the `field_id` to place.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -6914,8 +7265,6 @@ To find the fields a sender can place on a document or template, list with `incl
 Create field
 
 Create a field definition in the workspace.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -7008,8 +7357,6 @@ Get field
 
 Retrieve a single field definition.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields%2F%7BfieldId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%252F%257BfieldId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%252F%257BfieldId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "parameters": [
@@ -7050,11 +7397,11 @@ Retrieve a single field definition.
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -7076,8 +7423,6 @@ Retrieve a single field definition.
 Update field
 
 Update a field definition.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields%2F%7BfieldId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%252F%257BfieldId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%252F%257BfieldId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -7144,11 +7489,11 @@ Update a field definition.
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -7170,8 +7515,6 @@ Update a field definition.
 Delete field
 
 Delete a field definition.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields%2F%7BfieldId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%252F%257BfieldId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%252F%257BfieldId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -7215,11 +7558,11 @@ Delete a field definition.
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -7241,8 +7584,6 @@ Delete a field definition.
 Validate field value
 
 Validate an input value against a field definition. Typically called with a signer access code during the signing flow.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields%2F%7BfieldId%7D%2Fvalidate) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%252F%257BfieldId%257D%252Fvalidate%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%252F%257BfieldId%257D%252Fvalidate%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -7307,9 +7648,6 @@ Validate an input value against a field definition. Typically called with a sign
       "$ref": "#/components/responses/BadRequest",
       "description": "`value` is missing, or the signer's step has not started yet (sequential signing)."
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden",
       "description": "With a user's token or key, a deactivated membership, a role or an OAuth scope refuses it."
@@ -7346,6 +7684,9 @@ Validate an input value against a field definition. Typically called with a sign
       "$ref": "#/components/responses/SignerAccessClosed",
       "description": "With a signer's access code: the code is closed."
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -7369,8 +7710,6 @@ Validate an input value against a field definition. Typically called with a sign
 Validate multiple field values
 
 Validate multiple input values at once. The request body is a JSON array of `{field_id, value}` objects.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ffields%2Fvalidate-multiple) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%252Fvalidate-multiple%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ffields%252Fvalidate-multiple%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -7438,9 +7777,6 @@ Validate multiple input values at once. The request body is a JSON array of `{fi
       "$ref": "#/components/responses/BadRequest",
       "description": "`value` is missing, or the signer's step has not started yet (sequential signing)."
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden",
       "description": "With a user's token or key, a deactivated membership, a role or an OAuth scope refuses it."
@@ -7477,6 +7813,9 @@ Validate multiple input values at once. The request body is a JSON array of `{fi
       "$ref": "#/components/responses/SignerAccessClosed",
       "description": "With a signer's access code: the code is closed."
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -7500,8 +7839,6 @@ Validate multiple input values at once. The request body is a JSON array of `{fi
 List field types
 
 List the types a workspace can create field definitions with (`POST /v1/accounts/{accountId}/fields`). The built-in `signature`, `initial` and `signatureDate` types are not listed: they can't be created, and their definitions come from `GET /v1/accounts/{accountId}/fields?include_standard=true`. `cpf` expects 11 digits; `cnpj` accepts 14-char values (letters A-Z allowed in positions 1–12 per the CNPJ Alfanumérico rule; check digits 13–14 stay numeric). Punctuation is ignored during validation.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Ffield-types) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Ffield-types%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Ffield-types%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -7555,8 +7892,6 @@ List the types a workspace can create field definitions with (`POST /v1/accounts
 Get notification history with delivery times
 
 Each signer of the document's assignment, in the order **Get document** lists them, with its `notification_history` as **Get document** gives it, each entry adding `delivered_at` and `opened_at`, `null` until then: an e-mail's first delivery and its first open or click; a WhatsApp message's delivery and read as WhatsApp last reported them. `opened_at` is a hint, not proof: a mail app or a link scanner can open a message before anyone reads it, and blocked images or WhatsApp read receipts turned off hide an open. An empty list for a document not sent yet. Reachable with the `documents:read` OAuth scope.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fnotification-history) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fnotification-history%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fnotification-history%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -7638,9 +7973,6 @@ Each signer of the document's assignment, in the order **Get document** lists th
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden"
     },
@@ -7662,6 +7994,9 @@ Each signer of the document's assignment, in the order **Get document** lists th
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -7682,8 +8017,6 @@ Each signer of the document's assignment, in the order **Get document** lists th
 Get the workspace notification policy
 
 Which document alerts this workspace sends, set by its owners. Every member can read it; `editable` says whether the requesting user can change it. Not available to third-party OAuth applications (`403`), whatever their scopes. Assinafy's own apps can reach it.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fnotification-policy) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fnotification-policy%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fnotification-policy%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -7739,8 +8072,6 @@ Which document alerts this workspace sends, set by its owners. Every member can 
 Update the workspace notification policy
 
 Owners only (`403` for other members). Merges the supplied fields: send only `events` keys you want to change, and/or `owners_receive_all`. An event set to `false` reaches nobody in this workspace, on any channel, whatever each member's own preferences; the identity review e-mail is the exception and is always sent, because the signer cannot continue without it. An unknown field or code, a non-boolean value or an empty body is rejected with `400` and nothing is written. Returns the full policy.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fnotification-policy) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fnotification-policy%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fnotification-policy%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -7819,8 +8150,6 @@ Get my notification preferences
 
 Which owner-facing document notifications the authenticated user receives by e-mail. All thirteen keys are always returned; everything defaults to `true`. Account and security e-mail (welcome, password reset, invitations, account deletion) is not configurable and never appears here. Not available to third-party OAuth applications (`403`), whatever their scopes: these are the user's personal settings. Assinafy's own apps can reach it.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fusers%2Fself%2Fnotification-preferences) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fusers%252Fself%252Fnotification-preferences%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fusers%252Fself%252Fnotification-preferences%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "responses": {
@@ -7870,8 +8199,6 @@ Which owner-facing document notifications the authenticated user receives by e-m
 Update my notification preferences
 
 Merges the supplied map into the authenticated user's preferences. Send only the keys you want to change — omitted keys keep their current value. Setting a key to `false` stops that e-mail for this user in every account they belong to. Returns the full map. An unknown code, a non-boolean value, or an empty body is rejected with 400 and nothing is written. Not available to third-party OAuth applications (`403`), whatever their scopes: these are the user's personal settings. Assinafy's own apps can reach it.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fusers%2Fself%2Fnotification-preferences) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fusers%252Fself%252Fnotification-preferences%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fusers%252Fself%252Fnotification-preferences%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -7952,8 +8279,6 @@ Implements the RFC 6749 §5.1/§5.2 token-endpoint body contract in
      *         the user's own token instead of holding unattended API access.
 
 Replaying a refresh token already rotated ends the whole authorization. For Assinafy's own apps it ends that device's session.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Foauth%2Ftoken) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Foauth%252Ftoken%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Foauth%252Ftoken%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -8083,8 +8408,6 @@ Revoke a token
 
 Revokes an access or refresh token. A refresh token ends the whole authorization; for Assinafy's own apps, it ends that device's session, and the authorization stays. Every token outcome always returns 200 — including a token that does not exist, is already revoked, or is malformed — so the endpoint can never be used to probe whether a token exists. The one exception is failed client authentication, which returns 401.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Foauth%2Frevoke) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Foauth%252Frevoke%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Foauth%252Frevoke%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "requestBody": {
@@ -8140,8 +8463,6 @@ OpenID Connect userinfo
 
 Claims about the user who authorized this token. Requires the openid scope; name requires profile and email requires email. Per OIDC Core §5.3.2, the response is a flat JSON object of claims — never this API's usual `{status, data, message}` envelope.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Foauth%2Fuserinfo) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Foauth%252Fuserinfo%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Foauth%252Fuserinfo%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "responses": {
@@ -8181,11 +8502,11 @@ Claims about the user who authorized this token. Requires the openid scope; name
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -8207,8 +8528,6 @@ Claims about the user who authorized this token. Requires the openid scope; name
 Download document thumbnail
 
 Download the thumbnail image of a document's first page.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fthumbnail) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fthumbnail%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fthumbnail%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -8232,32 +8551,32 @@ Download the thumbnail image of a document's first page.
         }
       }
     },
+    "404": {
+      "$ref": "#/components/responses/NotFound"
+    },
+    "503": {
+      "$ref": "#/components/responses/SignedRenderPending"
+    },
     "304": {
       "description": "Not modified: the `If-None-Match` or `If-Modified-Since` sent matches the page. No body."
-    },
-    "400": {
-      "$ref": "#/components/responses/SignerStepPending",
-      "description": "The signer's step has not started yet (sequential signing)."
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
     },
     "403": {
       "$ref": "#/components/responses/Forbidden",
       "description": "With a user's token or key, a deactivated membership, a role or an OAuth scope refuses it."
     },
-    "404": {
-      "$ref": "#/components/responses/NotFound"
+    "400": {
+      "$ref": "#/components/responses/SignerStepPending",
+      "description": "The signer's step has not started yet (sequential signing)."
     },
     "410": {
       "$ref": "#/components/responses/SignerAccessClosed",
       "description": "With a signer's access code: the code is closed."
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
-    },
-    "503": {
-      "$ref": "#/components/responses/SignedRenderPending"
     }
   },
   "security": [
@@ -8279,8 +8598,6 @@ Download the thumbnail image of a document's first page.
 Download document page
 
 Download the rendered image of a specific document page.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fpages%2F%7BpageId%7D%2Fdownload) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fpages%252F%257BpageId%257D%252Fdownload%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fpages%252F%257BpageId%257D%252Fdownload%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -8313,32 +8630,32 @@ Download the rendered image of a specific document page.
         }
       }
     },
+    "404": {
+      "$ref": "#/components/responses/NotFound"
+    },
+    "503": {
+      "$ref": "#/components/responses/SignedRenderPending"
+    },
     "304": {
       "description": "Not modified: the `If-None-Match` or `If-Modified-Since` sent matches the page. No body."
-    },
-    "400": {
-      "$ref": "#/components/responses/SignerStepPending",
-      "description": "The signer's step has not started yet (sequential signing)."
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
     },
     "403": {
       "$ref": "#/components/responses/Forbidden",
       "description": "With a user's token or key, a deactivated membership, a role or an OAuth scope refuses it."
     },
-    "404": {
-      "$ref": "#/components/responses/NotFound"
+    "400": {
+      "$ref": "#/components/responses/SignerStepPending",
+      "description": "The signer's step has not started yet (sequential signing)."
     },
     "410": {
       "$ref": "#/components/responses/SignerAccessClosed",
       "description": "With a signer's access code: the code is closed."
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
-    },
-    "503": {
-      "$ref": "#/components/responses/SignedRenderPending"
     }
   },
   "security": [
@@ -8360,8 +8677,6 @@ Download the rendered image of a specific document page.
 View public document
 
 Retrieve a publicly shared document by ID. Public endpoint.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fpublic%2Fdocuments%2F%7BdocumentId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fpublic%252Fdocuments%252F%257BdocumentId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fpublic%252Fdocuments%252F%257BdocumentId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -8416,8 +8731,6 @@ Retrieve a publicly shared document by ID. Public endpoint.
 Send access token for public document
 
 Sends the signer this document's signature request again, by e-mail, with its existing link, and its verification code when the signer's verification method uses one: nothing is renewed. A `200` means the request was accepted, not that the e-mail was delivered. The document must be pending signature and within its deadline, and `recipient` must be the e-mail address of a signer of the document who has not signed yet and whose turn has come. A signer gets it through this route at most once every two minutes, whoever asks; an envelope's documents share the signer's one interval. A send that failed may still have gone out, so it counts, unless it was refused before sending. Public endpoint.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fpublic%2Fdocuments%2F%7BdocumentId%7D%2Fsend-token) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fpublic%252Fdocuments%252F%257BdocumentId%257D%252Fsend-token%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fpublic%252Fdocuments%252F%257BdocumentId%257D%252Fsend-token%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -8618,8 +8931,6 @@ Get my push notification preferences
 
 Which document alerts the authenticated user receives as push notifications on their phones, separate from the e-mail preferences. Every key is always returned; everything defaults to `true`. New keys may be added. Not available to third-party OAuth applications (`403`), whatever their scopes: these are the user's personal settings. Assinafy's own apps can reach it.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fusers%2Fself%2Fpush-preferences) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fusers%252Fself%252Fpush-preferences%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fusers%252Fself%252Fpush-preferences%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "responses": {
@@ -8669,8 +8980,6 @@ Which document alerts the authenticated user receives as push notifications on t
 Update my push notification preferences
 
 Merges the supplied map into the authenticated user's push preferences. Send only the keys you want to change — omitted keys keep their current value. Setting a key to `false` stops that push for this user in every account they belong to; e-mail is not affected. Returns the full map. An unknown code, a non-boolean value, or an empty body is rejected with 400 and nothing is written. Not available to third-party OAuth applications (`403`), whatever their scopes: these are the user's personal settings. Assinafy's own apps can reach it.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fusers%2Fself%2Fpush-preferences) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fusers%252Fself%252Fpush-preferences%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fusers%252Fself%252Fpush-preferences%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -8733,9 +9042,7 @@ Merges the supplied map into the authenticated user's push preferences. Send onl
 
 Schedule an assignment
 
-Keeps a **Create assignment** request and makes it at `send_at`, as the member who scheduled it, through the same checks and charges as **Create assignment** then. Nothing is sent or charged now, and nothing changes for the document: it can still be sent at once, and the scheduled send then fails when it goes. A document takes one pending scheduled send at a time, counting one being sent. The request is checked now as **Estimate assignment cost** checks it (the method, each signer's methods, the plan's features), and each signer named must be a contact of the workspace; the balance is checked when it is sent. A job checks every five minutes and makes the sends that are due. On a free plan whose daily signer email limit has no room for its invitations then, it is not failed: it stays `pending` with `next_attempt_at` set to when the room is there, the workspace's other due sends waiting behind it in `send_at` order, for up to 7 days after `send_at`, after which it fails. Any other send that can't be made then becomes `failed` with the reason, nothing is charged, and the member who scheduled it is e-mailed; if that member has left the workspace, it is not made as anyone else: it fails and the workspace's active owners are e-mailed. **List scheduled sends**, **Cancel a scheduled send** and **Send a scheduled send now** follow it. Free workspaces can schedule assignments for up to three signers by default (`403 FreePlanSignerLimit` when the workspace exceeds its limit).
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fscheduled-sends) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fscheduled-sends%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fscheduled-sends%20and%20help%20me%20integrate%20this%20endpoint.)
+Keeps a **Create assignment** request and makes it at `send_at`, as the member who scheduled it, through the same checks and charges as **Create assignment** then. Nothing is sent or charged now, and nothing changes for the document: it can still be sent at once, and the scheduled send then fails when it goes. A document takes one pending scheduled send at a time, counting one being sent. The request is checked now as **Estimate assignment cost** checks it (the method, each signer's methods, the plan's features), and each signer named must be a contact of the workspace; the balance is checked when it is sent. A job checks every five minutes and makes the sends that are due. On a free plan whose daily signer email limit has no room for its invitations then, it is not failed: it stays `pending` with `next_attempt_at` set to when the room is there, the workspace's other due sends waiting behind it in `send_at` order, for up to 7 days after `send_at`, after which it fails. Any other send that can't be made then becomes `failed` with the reason, nothing is charged, and the member who scheduled it is e-mailed; if that member has left the workspace, it is not made as anyone else: it fails and the workspace's active owners are e-mailed. **List scheduled sends**, **Cancel a scheduled send** and **Send a scheduled send now** follow it. Only an active paid plan or a contract schedules: any other workspace gets `403 PlanRestricted` once the request passes the checks above. A send kept before the workspace left its plan still goes, and can still be listed, cancelled or sent now.
 
 ```json
 {
@@ -8848,11 +9155,8 @@ Keeps a **Create assignment** request and makes it at `send_at`, as the member w
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
-      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent, or automatic reminders (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or a role.",
+      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the workspace is on no active paid plan or contract, or the plan lacks a verification or notification method sent, embedded signing, or automatic reminders (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership, a role, or the workspace's deletion pending.",
       "content": {
         "application/json": {
           "schema": {
@@ -8888,7 +9192,7 @@ Keeps a **Create assignment** request and makes it at `send_at`, as the member w
       }
     },
     "404": {
-      "description": "The document is not in the workspace, or a signer named is not a contact of it.",
+      "description": "The document is not in the workspace or is filed under a team the member does not reach on their own (scheduling takes its member's own reach, regardless of the app's; once scheduled, a send goes at its time whatever changes in teams since), or a signer named is not a contact of it.",
       "content": {
         "application/json": {
           "schema": {
@@ -8904,6 +9208,9 @@ Keeps a **Create assignment** request and makes it at `send_at`, as the member w
           }
         }
       }
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -8925,8 +9232,6 @@ Keeps a **Create assignment** request and makes it at `send_at`, as the member w
 List scheduled sends
 
 The workspace's scheduled sends, assignments and envelopes, newest first, whatever their status. Paged: 20 per page by default; the `X-Pagination-Total-Count`, `X-Pagination-Page-Count`, `X-Pagination-Current-Page` and `X-Pagination-Per-Page` headers describe the full list. An OAuth app needs `documents:write` here, not only `documents:read`: a failed send's `failure_reason` can say the workspace's balance ran out or a member left, which an app learns only from a request it can make.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fscheduled-sends) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fscheduled-sends%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fscheduled-sends%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -9003,15 +9308,15 @@ The workspace's scheduled sends, assignments and envelopes, newest first, whatev
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/DocumentsWriteForbidden"
     },
     "404": {
       "$ref": "#/components/responses/NotFound",
       "description": "The workspace does not exist."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -9032,9 +9337,7 @@ The workspace's scheduled sends, assignments and envelopes, newest first, whatev
 
 Schedule an envelope
 
-Keeps a **Create envelope** request and makes it at `send_at`, as the member who scheduled it, through the same checks and charges as **Create envelope** then. Nothing is created, sent or charged now, and nothing changes for its documents: each can still be sent at once, and the scheduled send then fails when it goes. A document takes one pending scheduled send at a time, counting one being sent. The request is checked now as **Estimate envelope cost** checks it (`403 PlanRestricted` without the Envelopes feature, `403 FreePlanSignerLimit` above the free workspace’s signer limit, `400` with `errors` on the same fields); the balance is checked when it is sent. A job checks every five minutes and makes the sends that are due; failures go as for **Schedule an assignment**: `failed` with the reason, nothing charged, the member who scheduled it e-mailed, or the workspace's active owners if that member has left. An `Idempotency-Key` is not read here: each call keeps one send. An assignment is scheduled on its document (**Schedule an assignment**).
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fscheduled-sends) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fscheduled-sends%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fscheduled-sends%20and%20help%20me%20integrate%20this%20endpoint.)
+Keeps a **Create envelope** request and makes it at `send_at`, as the member who scheduled it, through the same checks and charges as **Create envelope** then. Nothing is created, sent or charged now, and nothing changes for its documents: each can still be sent at once, and the scheduled send then fails when it goes. One of several moves to another team only with the others (moving everything its team holds), not alone. A document takes one pending scheduled send at a time, counting one being sent. The request is checked now as **Estimate envelope cost** checks it (`403 PlanRestricted` without the Envelopes feature, `403 FreePlanSignerLimit` above the free workspace’s signer limit, `400` with `errors` on the same fields); the balance is checked when it is sent. A job checks every five minutes and makes the sends that are due; failures go as for **Schedule an assignment**: `failed` with the reason, nothing charged, the member who scheduled it e-mailed, or the workspace's active owners if that member has left. An `Idempotency-Key` is not read here: each call keeps one send. An assignment is scheduled on its document (**Schedule an assignment**). Only an active paid plan or a contract schedules, as for **Schedule an assignment**.
 
 ```json
 {
@@ -9121,14 +9424,62 @@ Keeps a **Create envelope** request and makes it at `send_at`, as the member who
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
-      "$ref": "#/components/responses/EnvelopesFeatureForbidden"
+      "description": "The workspace is on no active paid plan or contract, its plan lacks the Envelopes feature, or a signer's method or embedded signing the plan lacks (`PlanRestricted`); a free workspace exceeds its signer limit (`FreePlanSignerLimit`); or an OAuth app's token lacks `documents:write` (`InsufficientScope`). Also a member deactivated in the workspace, a role, a workspace scheduled for deletion, or an OAuth token of another workspace.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 403
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "Scheduled sends are not available for your current plan."
+                  },
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "PlanRestricted",
+                      "FreePlanSignerLimit",
+                      "InsufficientScope"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
     },
     "404": {
-      "$ref": "#/components/responses/NotFound"
+      "description": "The workspace does not exist, or a document is filed under a team the member does not reach on their own though the app does: scheduling takes its member's own reach, regardless of the app's. Once scheduled, a send goes at its time whatever changes in teams since.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              }
+            ]
+          },
+          "example": {
+            "status": 404,
+            "message": "Document not found."
+          }
+        }
+      }
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -9150,8 +9501,6 @@ Keeps a **Create envelope** request and makes it at `send_at`, as the member who
 Cancel a scheduled send
 
 Cancels a `pending` scheduled send; nothing is sent or charged. A send already being sent, sent, failed or cancelled answers `409`.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fscheduled-sends%2F%7BscheduledSendId%7D%2Fcancel) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fscheduled-sends%252F%257BscheduledSendId%257D%252Fcancel%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fscheduled-sends%252F%257BscheduledSendId%257D%252Fcancel%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -9193,9 +9542,6 @@ Cancels a `pending` scheduled send; nothing is sent or charged. A send already b
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/DocumentsWriteForbidden"
     },
@@ -9235,6 +9581,9 @@ Cancels a `pending` scheduled send; nothing is sent or charged. A send already b
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -9255,8 +9604,6 @@ Cancels a `pending` scheduled send; nothing is sent or charged. A send already b
 Send a scheduled send now
 
 Makes a `pending` scheduled send's request now rather than at `send_at`: as **Create assignment** or **Create envelope** would make it then, as the member who scheduled it, with the same checks and charges. A refusal answers as that route would answer the member who scheduled it: no documents or credits left, a signer removed, the document already sent, the plan without Envelopes, a `max_total_credits` below the cost now (`409` `CreditCeilingExceeded`), the free plan's daily signer email limit with no room now (`429` `FreePlanEmailLimit`, with `Retry-After`), that member gone from the workspace (`400`) or the workspace's deletion pending (`403`); the send then stays `pending`, to go at `send_at` unless cancelled, and no one is e-mailed. A send already being sent, sent, failed or cancelled answers `409`.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fscheduled-sends%2F%7BscheduledSendId%7D%2Fsend) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fscheduled-sends%252F%257BscheduledSendId%257D%252Fsend%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fscheduled-sends%252F%257BscheduledSendId%257D%252Fsend%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -9315,9 +9662,6 @@ Makes a `pending` scheduled send's request now rather than at `send_at`: as **Cr
           }
         }
       }
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
     },
     "403": {
       "description": "The workspace's plan lacks a feature the request uses (`PlanRestricted`), the free workspace exceeds its signer limit (`FreePlanSignerLimit`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership, a role, or the workspace's deletion pending. The send stays `pending`.",
@@ -9448,6 +9792,9 @@ Makes a `pending` scheduled send's request now rather than at `send_at`: as **Cr
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -9468,8 +9815,6 @@ Makes a `pending` scheduled send's request now rather than at `send_at`: as **Cr
 List signers
 
 List the signers of a workspace.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fsigners) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fsigners%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fsigners%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -9542,8 +9887,6 @@ List the signers of a workspace.
 Create signer
 
 Create a signer in the workspace. An undeliverable e-mail returns `400` with code `InvalidEmail`.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fsigners) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fsigners%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fsigners%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -9637,8 +9980,6 @@ Get signer
 
 Retrieve a signer's information.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fsigners%2F%7BsignerId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fsigners%252F%257BsignerId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fsigners%252F%257BsignerId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "parameters": [
@@ -9679,11 +10020,11 @@ Retrieve a signer's information.
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -9709,8 +10050,6 @@ Update a signer's information. Only the fields sent change; send just the ones y
 **Clearing a field:** `null` or `"` clears `email`, `whatsapp_phone_number` and `government_id` (`whatsapp_phone_number` is stored as `null` either way; the other two keep the value sent). `full_name` cannot be cleared.
 
 **Verification integrity:** `email` / `whatsapp_phone_number` cannot be changed while the signer has verified that channel on an in-flight (not yet certificated) document — the response is `400` naming the offending document(s). Already-certificated documents do not block updates, except a document of an envelope while another of the signer's documents of it is in flight. Changing a channel that has *unverified* in-flight requests, or unverified requests on a document of an envelope while another of the signer's documents of it is in flight, rotates their access/verification codes (invalidating previously sent links/OTPs); use the resend endpoint to redeliver. `full_name` can always be updated.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fsigners%2F%7BsignerId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fsigners%252F%257BsignerId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fsigners%252F%257BsignerId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -9788,15 +10127,15 @@ Update a signer's information. Only the fields sent change; send just the ones y
       "$ref": "#/components/responses/BadRequest",
       "description": "A field is invalid (with `errors`, e.g. `Full Name cannot be blank.`), or the change would replace an e-mail or WhatsApp number the signer has verified on an active document."
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
+    "404": {
+      "$ref": "#/components/responses/NotFound"
     },
     "403": {
       "$ref": "#/components/responses/Forbidden",
       "description": "With a user's token or key, a deactivated membership, a role or an OAuth scope refuses it."
     },
-    "404": {
-      "$ref": "#/components/responses/NotFound"
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -9818,8 +10157,6 @@ Update a signer's information. Only the fields sent change; send just the ones y
 Delete signer
 
 Delete a signer.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fsigners%2F%7BsignerId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fsigners%252F%257BsignerId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fsigners%252F%257BsignerId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -9863,11 +10200,11 @@ Delete a signer.
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -9890,11 +10227,12 @@ Get current signer
 
 Return the signer identified by the signer access code, including the `has_signature`/`has_initial`/`is_signature_reusable` flags and the `verification_method` of this signature request. Available before verification, so the signing page can pick the right first step.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2Fself) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252Fself%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252Fself%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "responses": {
+    "410": {
+      "$ref": "#/components/responses/SignerAccessClosed"
+    },
     "200": {
       "description": "The signer",
       "content": {
@@ -9921,9 +10259,6 @@ Return the signer identified by the signer access code, including the `has_signa
     "400": {
       "$ref": "#/components/responses/SignerStepPending",
       "description": "The signer's step has not started yet (sequential signing)."
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
     },
     "403": {
       "description": "Called with an OAuth application token instead of the access code.",
@@ -9953,8 +10288,8 @@ Return the signer identified by the signer access code, including the `has_signa
         }
       }
     },
-    "410": {
-      "$ref": "#/components/responses/SignerAccessClosed"
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -9973,8 +10308,6 @@ Return the signer identified by the signer access code, including the `has_signa
 Workspace brand for the signing page
 
 The brand of the workspace that sent the document: its name, its colors (`primary_color` is the button background, `secondary_color` the button text, 6-digit hex without `#`) and the address of its logo, or `null` when it has none. The logo address carries no access code: append `signer-access-code` to it, as to every signer call. Available before verification and after the document is deleted, so every screen of the signing page can carry the brand. Uses the signer access code.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsign%2Ftheme) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsign%252Ftheme%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsign%252Ftheme%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -10027,8 +10360,6 @@ The brand of the workspace that sent the document: its name, its colors (`primar
 Workspace logo for the signing page
 
 The logo image of the workspace that sent the document. Available before verification and after the document is deleted. Uses the signer access code.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsign%2Flogo) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsign%252Flogo%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsign%252Flogo%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -10102,11 +10433,12 @@ Current state of the signer's identity document verification. Backfills a pendin
 
 **In review:** the signer continues -- views, confirms their data and signs -- while the account reviews the result. The document is certificated only after the account approves every signer under review; if it rejects one, the document is cancelled and every signer receives the cancellation notice.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2Fidentity-verification) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252Fidentity-verification%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252Fidentity-verification%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "responses": {
+    "410": {
+      "$ref": "#/components/responses/SignerAccessClosed"
+    },
     "200": {
       "description": "Verification state",
       "content": {
@@ -10176,9 +10508,6 @@ Current state of the signer's identity document verification. Backfills a pendin
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
-    "410": {
-      "$ref": "#/components/responses/SignerAccessClosed"
-    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -10198,8 +10527,6 @@ Start identity document verification
 Records the signer's biometric-processing consent and opens a provider session. Returns the hosted verification URL to redirect to. Uses the signer access code.
 
 **One live session per signer:** this succeeds when no session exists yet, or when the last one Expired (the capture link lapsed before anything was submitted); the expired session is replaced by a new one. Otherwise -- Pending, In Review, Approved, Declined or Abandoned -- it returns `400`. A resend never destroys or replaces a live provider session, and the account is billed once per signer at assignment creation, never again on a restart. Recovering from a Declined or Abandoned verification means the account must start a whole new process (new document, new assignment). With the code of a document of an envelope, it starts the signer's one check for the whole envelope: one session, whichever of their codes of it is used, billed once with the envelope.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fsigners%2Fidentity-verification) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fsigners%252Fidentity-verification%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fsigners%252Fidentity-verification%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -10224,6 +10551,9 @@ Records the signer's biometric-processing consent and opens a provider session. 
     }
   },
   "responses": {
+    "410": {
+      "$ref": "#/components/responses/SignerAccessClosed"
+    },
     "200": {
       "description": "Session created",
       "content": {
@@ -10297,9 +10627,6 @@ Records the signer's biometric-processing consent and opens a provider session. 
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
-    "410": {
-      "$ref": "#/components/responses/SignerAccessClosed"
-    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -10317,8 +10644,6 @@ Records the signer's biometric-processing consent and opens a provider session. 
 Get signer's document
 
 Return the document and the signer's assignment items, scoped to the signer access code. The response adds `current_signer`: this signer, with their `verification_method`, `notification_methods` and `completed` (whether they have already signed). Once the signer is done (signed, or the document was declined, cancelled, expired or failed; for a document of an envelope, with every document of the envelope they are on) for more than 30 minutes, or the workspace was deleted, the code is closed: this returns only `id`, `name`, `status`, `current_signer` and `certified_copy`, with `is_signer_access_closed: true` (and `envelope`, when asked for), and the signer's other endpoints answer `410`. `certified_copy` says whether the signer can ask for the certified copy again (`POST /v1/sign/certified-copy`): `available`, the `notification_method` it goes on and, for WhatsApp, `resends_left`. Unlike `GET /v1/sign`, this answers before a certificate or identity-check signer confirms their data, so their link learns its envelope here.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2F%7BsignerId%7D%2Fdocument) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252F%257BsignerId%257D%252Fdocument%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252F%257BsignerId%257D%252Fdocument%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -10374,16 +10699,16 @@ Return the document and the signer's assignment items, scoped to the signer acce
         }
       }
     },
+    "404": {
+      "$ref": "#/components/responses/NotFound",
+      "description": "The signer is not the code's, or the document was deleted."
+    },
     "400": {
       "$ref": "#/components/responses/SignerStepPending",
       "description": "The signer's step has not started yet (sequential signing)."
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
-    },
-    "404": {
-      "$ref": "#/components/responses/NotFound",
-      "description": "The signer is not the code's, or the document was deleted."
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -10404,8 +10729,6 @@ View document to sign
 Retrieve the document a signer has been invited to sign, using the signer access code. Marks the document as viewed. The assignment carries only this signer's items, and leaves out the other signers, their signing links (`signing_urls`), the copy receivers and the signing `summary`. The response adds `current_signer`: this signer, with their `verification_method`, `notification_methods` and `completed` (whether they have already signed). Returns 409 `DocumentNotReady` while the document is still being prepared (retry with backoff), and 409 `DocumentClosed` once it was declined, cancelled, expired or failed, until the code closes (don't retry). Once the signer is done (signed, or the document was declined, cancelled, expired or failed; for a document of an envelope, with every document of the envelope they are on) for more than 30 minutes, or the workspace was deleted, the code is closed: this returns only `id`, `name`, `status`, `current_signer` and `certified_copy`, with `is_signer_access_closed: true` (and `envelope`, when asked for), and the signer's other endpoints answer `410`. `certified_copy` says whether the signer can ask for the certified copy again (`POST /v1/sign/certified-copy`): `available`, the `notification_method` it goes on and, for WhatsApp, `resends_left`.
 
 **Signers whose verification method is `DigitalCertificate`** must have confirmed their data *and* accepted the terms before this returns the document; otherwise it is `400`. Both are satisfied in one call to `PUT /v1/documents/{documentId}/signers/confirm-data` with `has_accepted_terms: true`, so send that before this endpoint — the `has_accepted_terms` query parameter here is too late to open the gate. `PUT /v1/signers/accept-terms` also works and is never gated.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsign) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsign%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsign%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -10508,9 +10831,6 @@ Retrieve the document a signer has been invited to sign, using the signer access
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "description": "`document_id` names a document outside the code's envelope, or one the signer is not on; or the workspace deleted the document while the code is still open.",
       "content": {
@@ -10575,6 +10895,9 @@ Retrieve the document a signer has been invited to sign, using the signer access
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -10592,8 +10915,6 @@ Retrieve the document a signer has been invited to sign, using the signer access
 Sign assignment items
 
 Sign a document with input fields (collect method): submit the signer's item values, completing their items. An item left out is filled when it can be: a read-only field (the signature date) takes its own value and an optional one stays empty; one the signer must give is refused. Signing again after the signer has signed changes nothing and returns `200` with the current assignment, even once that signature closed the document. For **virtual** assignments the signer must first confirm their data via `PUT /v1/documents/{documentId}/signers/confirm-data`, otherwise this returns `400` (Signer data must be confirmed before signing). On a `collect` assignment the signer must have both a `signature` and an `initial` image stored (`POST /v1/signature`), even when the document has no `initial` field; otherwise this returns `400`. Signers whose verification method is `DigitalCertificate` cannot use this endpoint — their signature must be produced through `POST /v1/signers/certificate/start` + `/complete`, and this returns `400`. The request body is a JSON array of item entries; on a `virtual` assignment it is ignored, so send an empty array. Uses the signer access code. With the code of a document of an envelope, it acts on the signer's request on the document the route names, if that document is in the same envelope, carrying the code's e-mail or WhatsApp verification there.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -10653,6 +10974,9 @@ Sign a document with input fields (collect method): submit the signer's item val
     }
   },
   "responses": {
+    "410": {
+      "$ref": "#/components/responses/SignerAccessClosed"
+    },
     "200": {
       "description": "Signing result: the assignment as the signer reads it in their list of documents, with no `signing_urls`, only their own `items`, and the other parties' contact details and ID number null.",
       "content": {
@@ -10715,9 +11039,6 @@ Sign a document with input fields (collect method): submit the signer's item val
           }
         }
       }
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
     },
     "404": {
       "description": "The assignment is not the one of the signer's request: the access code's own or, with the code of a document of an envelope, the one on the document the route names; or the route names a document outside the code's envelope, or one the signer is not on.",
@@ -10783,8 +11104,8 @@ Sign a document with input fields (collect method): submit the signer's item val
         }
       }
     },
-    "410": {
-      "$ref": "#/components/responses/SignerAccessClosed"
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -10803,8 +11124,6 @@ Sign a document with input fields (collect method): submit the signer's item val
 Reject (decline) assignment
 
 The signer declines to sign the document, giving a reason. Uses the signer access code. With the code of a document of an envelope, it acts on the signer's request on the document the route names, if that document is in the same envelope, carrying the code's e-mail or WhatsApp verification there.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Freject) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Freject%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Freject%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -10844,6 +11163,9 @@ The signer declines to sign the document, giving a reason. Uses the signer acces
     }
   },
   "responses": {
+    "410": {
+      "$ref": "#/components/responses/SignerAccessClosed"
+    },
     "200": {
       "description": "Assignment declined",
       "content": {
@@ -10897,9 +11219,6 @@ The signer declines to sign the document, giving a reason. Uses the signer acces
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "description": "The assignment is not the one of the signer's request: the access code's own or, with the code of a document of an envelope, the one on the document the route names; or the route names a document outside the code's envelope, or one the signer is not on.",
       "content": {
@@ -10928,8 +11247,8 @@ The signer declines to sign the document, giving a reason. Uses the signer acces
         }
       }
     },
-    "410": {
-      "$ref": "#/components/responses/SignerAccessClosed"
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -10948,8 +11267,6 @@ The signer declines to sign the document, giving a reason. Uses the signer acces
 Sign multiple documents
 
 Sign several documents in one request, for a signer with multiple pending documents. Each document must be prepared for the **virtual** signature method. A listed document the signer already signed is left as it is. Uses the signer access code.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fsigners%2Fdocuments%2Fsign-multiple) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fsigners%252Fdocuments%252Fsign-multiple%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fsigners%252Fdocuments%252Fsign-multiple%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -10980,6 +11297,9 @@ Sign several documents in one request, for a signer with multiple pending docume
     }
   },
   "responses": {
+    "410": {
+      "$ref": "#/components/responses/SignerAccessClosed"
+    },
     "200": {
       "description": "Signing result",
       "content": {
@@ -11045,9 +11365,6 @@ Sign several documents in one request, for a signer with multiple pending docume
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "description": "A listed document ID does not exist in the workspace. The message names the unknown IDs.",
       "content": {
@@ -11076,8 +11393,8 @@ Sign several documents in one request, for a signer with multiple pending docume
         }
       }
     },
-    "410": {
-      "$ref": "#/components/responses/SignerAccessClosed"
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -11096,8 +11413,6 @@ Sign several documents in one request, for a signer with multiple pending docume
 Decline multiple documents
 
 Decline several documents in one request. Uses the signer access code.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fsigners%2Fdocuments%2Fdecline-multiple) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fsigners%252Fdocuments%252Fdecline-multiple%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fsigners%252Fdocuments%252Fdecline-multiple%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -11135,6 +11450,9 @@ Decline several documents in one request. Uses the signer access code.
     }
   },
   "responses": {
+    "410": {
+      "$ref": "#/components/responses/SignerAccessClosed"
+    },
     "200": {
       "description": "Decline result",
       "content": {
@@ -11188,9 +11506,6 @@ Decline several documents in one request. Uses the signer access code.
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "description": "A listed document ID does not exist in the workspace. The message names the unknown IDs.",
       "content": {
@@ -11219,8 +11534,8 @@ Decline several documents in one request. Uses the signer access code.
         }
       }
     },
-    "410": {
-      "$ref": "#/components/responses/SignerAccessClosed"
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -11239,8 +11554,6 @@ Decline several documents in one request. Uses the signer access code.
 Verify signer code (OTP)
 
 Submit the verification code (OTP) sent to the signer to unlock the signing flow. Uses the signer access code. 5 wrong codes within 15 minutes of the first one lock the request until those 15 minutes end: every attempt, the right code included, returns `429`. A right code clears the count. With the code of a document of an envelope, the code of the signer's envelope invitation is accepted too, and wrong codes on any of their documents of the envelope count together.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fverify) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fverify%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fverify%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -11264,6 +11577,9 @@ Submit the verification code (OTP) sent to the signer to unlock the signing flow
     }
   },
   "responses": {
+    "410": {
+      "$ref": "#/components/responses/SignerAccessClosed"
+    },
     "200": {
       "description": "Code verified. `data` is an empty list.",
       "content": {
@@ -11317,12 +11633,6 @@ Submit the verification code (OTP) sent to the signer to unlock the signing flow
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
-    "410": {
-      "$ref": "#/components/responses/SignerAccessClosed"
-    },
     "429": {
       "description": "Too many wrong codes. Try again once 15 minutes have passed since the first one.",
       "content": {
@@ -11351,6 +11661,9 @@ Submit the verification code (OTP) sent to the signer to unlock the signing flow
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -11368,8 +11681,6 @@ Submit the verification code (OTP) sent to the signer to unlock the signing flow
 Confirm signer data
 
 The signer confirms or updates their data before signing. Only `email`, `whatsapp_phone_number` and `has_accepted_terms` are read; other keys are ignored. Uses the signer access code. With the code of a document of an envelope, it acts on the signer's request on the document the route names, if that document is in the same envelope, carrying the code's e-mail or WhatsApp verification there. The code's own document, taken out of its envelope, takes the confirmation too while a document of the envelope still awaits signatures: it signs nothing (that document stays cancelled) and opens the reads a certificate or identity-check signer's method gates, so the signer reaches the documents left.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fsigners%2Fconfirm-data) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fsigners%252Fconfirm-data%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fsigners%252Fconfirm-data%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -11405,6 +11716,37 @@ The signer confirms or updates their data before signing. Only `email`, `whatsap
     }
   },
   "responses": {
+    "410": {
+      "$ref": "#/components/responses/SignerAccessClosed"
+    },
+    "404": {
+      "description": "The route names a document the code doesn't reach: outside the code's envelope, or one the signer is not on.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 404
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "Document not found."
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
     "200": {
       "description": "Data confirmed. `data` is an empty list.",
       "content": {
@@ -11461,37 +11803,6 @@ The signer confirms or updates their data before signing. Only `email`, `whatsap
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
-    "404": {
-      "description": "The route names a document the code doesn't reach: outside the code's envelope, or one the signer is not on.",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ErrorEnvelope"
-              },
-              {
-                "properties": {
-                  "status": {
-                    "type": "integer",
-                    "example": 404
-                  },
-                  "message": {
-                    "type": "string",
-                    "example": "Document not found."
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          }
-        }
-      }
-    },
-    "410": {
-      "$ref": "#/components/responses/SignerAccessClosed"
-    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -11510,11 +11821,12 @@ Accept terms (signer)
 
 Record that the signer accepted the terms of use. Uses the signer access code.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fsigners%2Faccept-terms) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fsigners%252Faccept-terms%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fsigners%252Faccept-terms%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "responses": {
+    "410": {
+      "$ref": "#/components/responses/SignerAccessClosed"
+    },
     "200": {
       "description": "Terms accepted",
       "content": {
@@ -11602,9 +11914,6 @@ Record that the signer accepted the terms of use. Uses the signer access code.
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
-    "410": {
-      "$ref": "#/components/responses/SignerAccessClosed"
-    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -11617,54 +11926,44 @@ Record that the signer accepted the terms of use. Uses the signer access code.
 }
 ```
 
-## `POST /v1/signature`
+## `PUT /v1/signers/language`
 
-Upload signature image
+Choose the signer's language
 
-Upload the signer's signature (or initials) image as the raw request body, a PNG or JPEG file. Uses the signer access code. The image is stored on the signer, one per `type`, and serves all of their documents: an upload replaces the previous image of its type for what is signed next. A signature keeps the images stored when it is completed, and its document is stamped with those, so a later upload does not change documents already signed (signatures completed before this behaviour use the image stored when their document is certificated). An image larger than 1000 px on a side is scaled down to fit; transparency is kept.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fsignature) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fsignature%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fsignature%20and%20help%20me%20integrate%20this%20endpoint.)
+Save the language the signer reads the signing page and their messages in. It stays on the signer, so their later signature requests in the same workspace use it too. Uses the signer access code. Available before verification, so the signer can choose it on the first screen.
 
 ```json
 {
-  "parameters": [
-    {
-      "name": "type",
-      "in": "query",
-      "description": "Image type, e.g. `signature` or `initial`.",
-      "schema": {
-        "type": "string"
-      }
-    },
-    {
-      "name": "reuse",
-      "in": "query",
-      "description": "Whether the signer opted to reuse this signature in future processes. When set, updates the signer's `is_signature_reusable` flag; when omitted, the flag is left unchanged.",
-      "schema": {
-        "type": "boolean"
-      }
-    }
-  ],
   "requestBody": {
     "required": true,
     "content": {
-      "image/png": {
+      "application/json": {
         "schema": {
-          "type": "string",
-          "format": "binary"
-        }
-      },
-      "image/jpeg": {
-        "schema": {
-          "type": "string",
-          "format": "binary"
+          "required": [
+            "language"
+          ],
+          "properties": {
+            "language": {
+              "description": "Regional variants are accepted (`en-US` is saved as `en`).",
+              "type": "string",
+              "enum": [
+                "pt-BR",
+                "en"
+              ],
+              "example": "en"
+            }
+          },
+          "type": "object"
         }
       }
     }
   },
   "responses": {
+    "410": {
+      "$ref": "#/components/responses/SignerAccessClosed"
+    },
     "200": {
-      "description": "Signature stored. `data` is an empty list.",
+      "description": "The saved language",
       "content": {
         "application/json": {
           "schema": {
@@ -11676,9 +11975,20 @@ Upload the signer's signature (or initials) image as the raw request body, a PNG
               {
                 "properties": {
                   "data": {
-                    "type": "array",
-                    "items": [],
-                    "example": []
+                    "required": [
+                      "language"
+                    ],
+                    "properties": {
+                      "language": {
+                        "type": "string",
+                        "enum": [
+                          "pt-BR",
+                          "en"
+                        ],
+                        "example": "en"
+                      }
+                    },
+                    "type": "object"
                   }
                 },
                 "type": "object"
@@ -11689,96 +11999,10 @@ Upload the signer's signature (or initials) image as the raw request body, a PNG
       }
     },
     "400": {
-      "description": "The image is not a PNG or JPEG file (`code` `SignatureImageInvalid`), or it is blank (`SignatureImageBlank`); the signer's code or identity check is not done yet (`EmailVerificationRequired`, `WhatsappVerificationRequired`, `IdentityVerificationRequired`), a digital-certificate signer has not confirmed their data (`SignerDataUnconfirmed`) or accepted the terms (`TermsNotAccepted`); or the signer's step has not started yet (sequential signing).",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ErrorEnvelope"
-              },
-              {
-                "properties": {
-                  "status": {
-                    "type": "integer",
-                    "example": 400
-                  },
-                  "message": {
-                    "type": "string",
-                    "example": "The signature image must be a PNG or JPEG file."
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          }
-        }
-      }
+      "$ref": "#/components/responses/ValidationError"
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
-    },
-    "410": {
-      "$ref": "#/components/responses/SignerAccessClosed"
-    },
-    "500": {
-      "$ref": "#/components/responses/ServerError"
-    }
-  },
-  "security": [
-    {
-      "signerAccessCode": []
-    }
-  ]
-}
-```
-
-## `GET /v1/signature/{signatureType}`
-
-Download signature image
-
-Download the signer's stored signature/initials image. Uses the signer access code.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsignature%2F%7BsignatureType%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsignature%252F%257BsignatureType%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsignature%252F%257BsignatureType%257D%20and%20help%20me%20integrate%20this%20endpoint.)
-
-```json
-{
-  "parameters": [
-    {
-      "name": "signatureType",
-      "in": "path",
-      "description": "Image type (e.g. `signature`, `initial`).",
-      "required": true,
-      "schema": {
-        "type": "string"
-      }
-    }
-  ],
-  "responses": {
-    "200": {
-      "description": "The signature image",
-      "content": {
-        "image/*": {
-          "schema": {
-            "type": "string",
-            "format": "binary"
-          }
-        }
-      }
-    },
-    "400": {
-      "$ref": "#/components/responses/SignerStepPending",
-      "description": "The signer's step has not started yet (sequential signing), or the signer's code or identity check is not done yet (`EmailVerificationRequired`, `WhatsappVerificationRequired`, `IdentityVerificationRequired`), a digital-certificate signer has not confirmed their data (`SignerDataUnconfirmed`) or accepted the terms (`TermsNotAccepted`)."
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
-    "404": {
-      "$ref": "#/components/responses/NotFound"
-    },
-    "410": {
-      "$ref": "#/components/responses/SignerAccessClosed"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -11797,8 +12021,6 @@ Download the signer's stored signature/initials image. Uses the signer access co
 Stop automatic reminders (signer)
 
 The signer stops the automatic reminders of their request (Create assignment's `reminder`): for a document of an envelope, those of the whole envelope. Manual reminders and the notice before the deadline still go out. Uses the signer access code, the one in the reminder's link, and needs no verification code first. Calling it again changes nothing.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Fsigners%2Fstop-reminders) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fsigners%252Fstop-reminders%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Fsigners%252Fstop-reminders%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -11863,13 +12085,182 @@ The signer stops the automatic reminders of their request (Create assignment's `
 }
 ```
 
+## `POST /v1/signature`
+
+Upload signature image
+
+Upload the signer's signature (or initials) image as the raw request body, a PNG or JPEG file. Uses the signer access code. The image is stored on the signer, one per `type`, and serves all of their documents: an upload replaces the previous image of its type for what is signed next. A signature keeps the images stored when it is completed, and its document is stamped with those, so a later upload does not change documents already signed (signatures completed before this behaviour use the image stored when their document is certificated). An image larger than 1000 px on a side is scaled down to fit; transparency is kept.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "type",
+      "in": "query",
+      "description": "Image type, e.g. `signature` or `initial`.",
+      "schema": {
+        "type": "string"
+      }
+    },
+    {
+      "name": "reuse",
+      "in": "query",
+      "description": "Whether the signer opted to reuse this signature in future processes. When set, updates the signer's `is_signature_reusable` flag; when omitted, the flag is left unchanged.",
+      "schema": {
+        "type": "boolean"
+      }
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "image/png": {
+        "schema": {
+          "type": "string",
+          "format": "binary"
+        }
+      },
+      "image/jpeg": {
+        "schema": {
+          "type": "string",
+          "format": "binary"
+        }
+      }
+    }
+  },
+  "responses": {
+    "410": {
+      "$ref": "#/components/responses/SignerAccessClosed"
+    },
+    "200": {
+      "description": "Signature stored. `data` is an empty list.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Envelope"
+              },
+              {
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "items": [],
+                    "example": []
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "400": {
+      "description": "The image is not a PNG or JPEG file (`code` `SignatureImageInvalid`), or it is blank (`SignatureImageBlank`); the signer's code or identity check is not done yet (`EmailVerificationRequired`, `WhatsappVerificationRequired`, `IdentityVerificationRequired`), a digital-certificate signer has not confirmed their data (`SignerDataUnconfirmed`) or accepted the terms (`TermsNotAccepted`); or the signer's step has not started yet (sequential signing).",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 400
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "The signature image must be a PNG or JPEG file."
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "signerAccessCode": []
+    }
+  ]
+}
+```
+
+## `GET /v1/signature/{signatureType}`
+
+Download signature image
+
+Download the signer's stored signature/initials image. Uses the signer access code.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "signatureType",
+      "in": "path",
+      "description": "Image type (e.g. `signature`, `initial`).",
+      "required": true,
+      "schema": {
+        "type": "string"
+      }
+    }
+  ],
+  "responses": {
+    "410": {
+      "$ref": "#/components/responses/SignerAccessClosed"
+    },
+    "200": {
+      "description": "The signature image",
+      "content": {
+        "image/*": {
+          "schema": {
+            "type": "string",
+            "format": "binary"
+          }
+        }
+      }
+    },
+    "404": {
+      "$ref": "#/components/responses/NotFound"
+    },
+    "400": {
+      "$ref": "#/components/responses/SignerStepPending",
+      "description": "The signer's step has not started yet (sequential signing), or the signer's code or identity check is not done yet (`EmailVerificationRequired`, `WhatsappVerificationRequired`, `IdentityVerificationRequired`), a digital-certificate signer has not confirmed their data (`SignerDataUnconfirmed`) or accepted the terms (`TermsNotAccepted`)."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "signerAccessCode": []
+    }
+  ]
+}
+```
+
 ## `GET /v1/signers/{signerId}/documents`
 
 List signer's documents
 
 List the documents a signer is party to. Accepts either the signer access code or the account's own credentials (API key or bearer token) — with account credentials, the signer must belong to that account's workspace. With the signer access code, `signerId` must be the code's own signer (otherwise `403`), only documents whose signing step has been reached are listed (for the code of a document of an envelope, only that envelope's documents), and each assignment leaves out `signing_urls`, has only the signer's own `items`, and gives every other signer and copy receiver, in `signers`, `copy_receivers` and `summary.signers`, with `email`, `whatsapp_phone_number` and `government_id` null, `notification_history` empty, and `identity_verification_status` null where present.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2F%7BsignerId%7D%2Fdocuments) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252F%257BsignerId%257D%252Fdocuments%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252F%257BsignerId%257D%252Fdocuments%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -11899,6 +12290,9 @@ List the documents a signer is party to. Accepts either the signer access code o
     }
   ],
   "responses": {
+    "410": {
+      "$ref": "#/components/responses/SignerAccessClosed"
+    },
     "200": {
       "description": "The signer's documents",
       "content": {
@@ -11925,44 +12319,6 @@ List the documents a signer is party to. Accepts either the signer access code o
         }
       }
     },
-    "400": {
-      "description": "With a signer access code, the signer's step has not started yet (sequential signing), the signer's code or identity check is not done yet (`EmailVerificationRequired`, `WhatsappVerificationRequired`, `IdentityVerificationRequired`), or a digital-certificate signer has not yet confirmed their data (`SignerDataUnconfirmed`) or accepted the terms (`TermsNotAccepted`); or `envelope_id` is not text, an entry of `errors`.",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ErrorEnvelope"
-              },
-              {
-                "properties": {
-                  "code": {
-                    "type": "string",
-                    "enum": [
-                      "SignerDataUnconfirmed",
-                      "EmailVerificationRequired",
-                      "WhatsappVerificationRequired",
-                      "IdentityVerificationRequired",
-                      "TermsNotAccepted"
-                    ],
-                    "example": "SignerDataUnconfirmed"
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          },
-          "example": {
-            "status": 400,
-            "message": "This signer is in a pending step and has not been notified yet."
-          }
-        }
-      }
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "description": "The access code belongs to another signer; or, with a user's token or key, a role, a membership or an OAuth scope refuses it.",
       "content": {
@@ -12019,8 +12375,43 @@ List the documents a signer is party to. Accepts either the signer access code o
         }
       }
     },
-    "410": {
-      "$ref": "#/components/responses/SignerAccessClosed"
+    "400": {
+      "description": "With a signer access code, the signer's step has not started yet (sequential signing), the signer's code or identity check is not done yet (`EmailVerificationRequired`, `WhatsappVerificationRequired`, `IdentityVerificationRequired`), or a digital-certificate signer has not yet confirmed their data (`SignerDataUnconfirmed`) or accepted the terms (`TermsNotAccepted`); or `envelope_id` is not text, an entry of `errors`.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "SignerDataUnconfirmed",
+                      "EmailVerificationRequired",
+                      "WhatsappVerificationRequired",
+                      "IdentityVerificationRequired",
+                      "TermsNotAccepted"
+                    ],
+                    "example": "SignerDataUnconfirmed"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "example": {
+            "status": 400,
+            "message": "This signer is in a pending step and has not been notified yet."
+          }
+        }
+      }
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -12045,8 +12436,6 @@ List the documents a signer is party to. Accepts either the signer access code o
 Search signer's documents
 
 Search the documents a signer is party to (compact representation). Accepts either the signer access code or the account's own credentials (API key or bearer token) — with account credentials, the signer must belong to that account's workspace. With the signer access code, `signerId` must be the code's own signer (otherwise `403`), only documents whose signing step has been reached are listed (for the code of a document of an envelope, only that envelope's documents), and each assignment leaves out `signing_urls`.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2F%7BsignerId%7D%2Fdocuments%2Fsearch) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252F%257BsignerId%257D%252Fdocuments%252Fsearch%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252F%257BsignerId%257D%252Fdocuments%252Fsearch%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -12073,6 +12462,9 @@ Search the documents a signer is party to (compact representation). Accepts eith
     }
   ],
   "responses": {
+    "410": {
+      "$ref": "#/components/responses/SignerAccessClosed"
+    },
     "200": {
       "description": "Matching documents",
       "content": {
@@ -12098,44 +12490,6 @@ Search the documents a signer is party to (compact representation). Accepts eith
           }
         }
       }
-    },
-    "400": {
-      "description": "With a signer access code, the signer's step has not started yet (sequential signing), the signer's code or identity check is not done yet (`EmailVerificationRequired`, `WhatsappVerificationRequired`, `IdentityVerificationRequired`), or a digital-certificate signer has not yet confirmed their data (`SignerDataUnconfirmed`) or accepted the terms (`TermsNotAccepted`); or `envelope_id` is not text, an entry of `errors`.",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ErrorEnvelope"
-              },
-              {
-                "properties": {
-                  "code": {
-                    "type": "string",
-                    "enum": [
-                      "SignerDataUnconfirmed",
-                      "EmailVerificationRequired",
-                      "WhatsappVerificationRequired",
-                      "IdentityVerificationRequired",
-                      "TermsNotAccepted"
-                    ],
-                    "example": "SignerDataUnconfirmed"
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          },
-          "example": {
-            "status": 400,
-            "message": "This signer is in a pending step and has not been notified yet."
-          }
-        }
-      }
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
     },
     "403": {
       "description": "The access code belongs to another signer; or, with a user's token or key, a role, a membership or an OAuth scope refuses it.",
@@ -12193,8 +12547,43 @@ Search the documents a signer is party to (compact representation). Accepts eith
         }
       }
     },
-    "410": {
-      "$ref": "#/components/responses/SignerAccessClosed"
+    "400": {
+      "description": "With a signer access code, the signer's step has not started yet (sequential signing), the signer's code or identity check is not done yet (`EmailVerificationRequired`, `WhatsappVerificationRequired`, `IdentityVerificationRequired`), or a digital-certificate signer has not yet confirmed their data (`SignerDataUnconfirmed`) or accepted the terms (`TermsNotAccepted`); or `envelope_id` is not text, an entry of `errors`.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "SignerDataUnconfirmed",
+                      "EmailVerificationRequired",
+                      "WhatsappVerificationRequired",
+                      "IdentityVerificationRequired",
+                      "TermsNotAccepted"
+                    ],
+                    "example": "SignerDataUnconfirmed"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "example": {
+            "status": 400,
+            "message": "This signer is in a pending step and has not been notified yet."
+          }
+        }
+      }
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -12219,8 +12608,6 @@ Search the documents a signer is party to (compact representation). Accepts eith
 Download the document to sign
 
 The original of a document the signer still has to sign, with their access code (`signer-access-code`). Only `original` is available (`403` otherwise): the certified copy is sent to the signer by e-mail or WhatsApp. A request without an access code, such as a link from an older completion e-mail, is redirected (`302`) to the expired-link page, with a `?token=` the page can ask for the certified copy with when the signer and document match a completed signature request.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2F%7BsignerId%7D%2Fdocuments%2F%7BdocumentId%7D%2Fdownload%2F%7BartifactName%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252F%257BsignerId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fdownload%252F%257BartifactName%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252F%257BsignerId%257D%252Fdocuments%252F%257BdocumentId%257D%252Fdownload%252F%257BartifactName%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -12264,13 +12651,6 @@ The original of a document the signer still has to sign, with their access code 
     },
     "302": {
       "description": "No access code: redirected to the expired-link page."
-    },
-    "400": {
-      "$ref": "#/components/responses/SignerStepPending",
-      "description": "The signer's step has not started yet (sequential signing)."
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
     },
     "403": {
       "description": "An artifact other than `original`.",
@@ -12332,6 +12712,13 @@ The original of a document the signer still has to sign, with their access code 
       "$ref": "#/components/responses/SignerAccessClosed",
       "description": "The signer finished (for a document of an envelope, every document of it they are on) more than 30 minutes ago; the code no longer opens the document."
     },
+    "400": {
+      "$ref": "#/components/responses/SignerStepPending",
+      "description": "The signer's step has not started yet (sequential signing)."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -12349,8 +12736,6 @@ The original of a document the signer still has to sign, with their access code 
 Send the certified copy again
 
 Sends the signer their certified document again, with a download link valid for 30 minutes. It goes on the channel of the signature request (e-mail when the request used e-mail, otherwise WhatsApp) and only to the e-mail or number the signing messages went to, never to a changed signer record. Works with the signer's access code after they signed, including once the code is closed and after the workspace is deleted. E-mail: once every 2 minutes and 10 times in 24 hours. WhatsApp: once per signature request; after that the signer must ask the sender. `certified_copy` on `GET /v1/sign` says whether it is available.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fsign%2Fcertified-copy) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fsign%252Fcertified-copy%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fsign%252Fcertified-copy%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -12419,33 +12804,6 @@ Sends the signer their certified document again, with a download link valid for 
           }
         }
       }
-    },
-    "400": {
-      "description": "The signer's step has not started yet (sequential signing), the signer's code or identity check is not done yet (`EmailVerificationRequired`, `WhatsappVerificationRequired`, `IdentityVerificationRequired`), a digital-certificate signer has not confirmed their data (`SignerDataUnconfirmed`) or accepted the terms (`TermsNotAccepted`), or, with the code of a document of an envelope, `document_id` is no document id.",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ErrorEnvelope"
-              },
-              {
-                "properties": {
-                  "status": {
-                    "type": "integer",
-                    "example": 400
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          }
-        }
-      }
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
     },
     "404": {
       "description": "`document_id` names a document outside the code's envelope, or one the signer is not on.",
@@ -12558,6 +12916,33 @@ Sends the signer their certified document again, with a download link valid for 
           }
         }
       }
+    },
+    "400": {
+      "description": "The signer's step has not started yet (sequential signing), the signer's code or identity check is not done yet (`EmailVerificationRequired`, `WhatsappVerificationRequired`, `IdentityVerificationRequired`), a digital-certificate signer has not confirmed their data (`SignerDataUnconfirmed`) or accepted the terms (`TermsNotAccepted`), or, with the code of a document of an envelope, `document_id` is no document id.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 400
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     }
   },
   "security": [
@@ -12573,8 +12958,6 @@ Sends the signer their certified document again, with a download link valid for 
 Download the certified copy from a sent link
 
 The link in the completion and re-send messages. Valid 7 days in the completion message and 30 minutes when re-sent. Add `/pades` for the PAdES version on documents that have one. An expired or unknown link is redirected (`302`) to the expired-link page; for a known link the redirect carries `?token=`, with which the page can ask for a new one (`POST /v1/signers/downloads/{token}/resend`).
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fsigners%2Fdownloads%2F%7Btoken%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252Fdownloads%252F%257Btoken%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fsigners%252Fdownloads%252F%257Btoken%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -12645,8 +13028,6 @@ The link in the completion and re-send messages. Valid 7 days in the completion 
 Send the certified copy again from an expired link
 
 Used by the page an expired download link leads to. Works with the link's token even after it expired, and on the same terms as `POST /v1/sign/certified-copy`: the request's channel, only the e-mail or number of the signing, the same limits. Copy receivers' links have no signature request (`409`).
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Fsigners%2Fdownloads%2F%7Btoken%7D%2Fresend) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fsigners%252Fdownloads%252F%257Btoken%257D%252Fresend%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Fsigners%252Fdownloads%252F%257Btoken%257D%252Fresend%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -12728,9 +13109,7 @@ Used by the page an expired download link leads to. Works with the link's token 
 
 Account document KPIs
 
-Precomputed per-account document-funnel KPIs. `granularity=monthly` (default) returns the last 12 months, most recent first; `granularity=daily` with `month=YYYY-MM` returns that month's days. Series are zero-filled. Requires the `account:read` OAuth scope.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fstats) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fstats%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fstats%20and%20help%20me%20integrate%20this%20endpoint.)
+Precomputed per-account document-funnel KPIs. `granularity=monthly` (default) returns the last 12 months, most recent first; `granularity=daily` with `month=YYYY-MM` returns that month's days. Series are zero-filled. In a workspace with teams, only a member who sees every team reads them (an owner, or a credential an owner made workspace-wide); anyone else gets `403`. Requires the `account:read` OAuth scope.
 
 ```json
 {
@@ -12791,6 +13170,10 @@ Precomputed per-account document-funnel KPIs. `granularity=monthly` (default) re
       "$ref": "#/components/responses/ValidationError",
       "description": "Invalid month"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden",
+      "description": "A workspace with teams, for a member who does not see every team."
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
@@ -12813,9 +13196,7 @@ Precomputed per-account document-funnel KPIs. `granularity=monthly` (default) re
 
 My cross-account document KPIs
 
-The authenticated user's document-funnel KPIs summed across all accounts they currently belong to. `granularity=monthly` (default) returns the last 12 months, most recent first; `granularity=daily` with `month=YYYY-MM` returns that month's days. Series are zero-filled. Not available to OAuth access tokens (`403`): a token is bound to one workspace, so an OAuth app reads that workspace's figures from **Account document KPIs** instead.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fusers%2Fself%2Fstats) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fusers%252Fself%252Fstats%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fusers%252Fself%252Fstats%20and%20help%20me%20integrate%20this%20endpoint.)
+The authenticated user's document-funnel KPIs summed across all accounts they currently belong to, but those with teams where they do not see every team. `granularity=monthly` (default) returns the last 12 months, most recent first; `granularity=daily` with `month=YYYY-MM` returns that month's days. Series are zero-filled. Not available to OAuth access tokens (`403`): a token is bound to one workspace, so an OAuth app reads that workspace's figures from **Account document KPIs** instead.
 
 ```json
 {
@@ -12897,8 +13278,6 @@ List tags
 
 List the tags of a workspace.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftags) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftags%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftags%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "parameters": [
@@ -12959,8 +13338,6 @@ List the tags of a workspace.
 Create tag
 
 Create a tag in the workspace. Names are unique per workspace (case-insensitive); a collision returns 409.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftags) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftags%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftags%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -13024,9 +13401,6 @@ Create a tag in the workspace. Names are unique per workspace (case-insensitive)
     "400": {
       "$ref": "#/components/responses/ValidationError"
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "409": {
       "description": "A tag with the same name already exists.",
       "content": {
@@ -13051,6 +13425,9 @@ Create a tag in the workspace. Names are unique per workspace (case-insensitive)
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -13071,8 +13448,6 @@ Create a tag in the workspace. Names are unique per workspace (case-insensitive)
 Update tag
 
 Update a tag's name or color.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftags%2F%7BtagId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftags%252F%257BtagId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftags%252F%257BtagId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -13140,11 +13515,11 @@ Update a tag's name or color.
     "400": {
       "$ref": "#/components/responses/ValidationError"
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -13165,9 +13540,7 @@ Update a tag's name or color.
 
 Delete tag
 
-Delete a tag. Pass `?force=true` to detach it from any documents/templates it is attached to.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftags%2F%7BtagId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftags%252F%257BtagId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftags%252F%257BtagId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
+Delete a tag. Pass `?force=true` to detach it from any documents/templates it is attached to. In a workspace with teams, only a member who sees every team deletes a tag (`403` otherwise); a tag's `documents_count` and `in_use` (`expand`) are read the same way on every tag route.
 
 ```json
 {
@@ -13223,11 +13596,810 @@ Delete a tag. Pass `?force=true` to detach it from any documents/templates it is
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
+    "403": {
+      "$ref": "#/components/responses/Forbidden",
+      "description": "A workspace with teams, for a member who does not see every team; or a role refuses it."
     },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
+    }
+  ]
+}
+```
+
+## `GET /v1/accounts/{accountId}/teams`
+
+List teams
+
+The workspace's teams, by name. A document or envelope filed under a team is seen by its members (or only by its sender, as the team is set up) and by owners. Requires the `teams:read` OAuth scope.
+
+```json
+{
+  "parameters": [
+    {
+      "$ref": "#/components/parameters/AccountId"
+    }
+  ],
+  "responses": {
+    "200": {
+      "description": "The teams",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Envelope"
+              },
+              {
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Team"
+                    }
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden",
+      "description": "Not a member of the workspace."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
+    }
+  ]
+}
+```
+
+## `POST /v1/accounts/{accountId}/teams`
+
+Create team
+
+Owners only. Requires the `teams:write` OAuth scope.
+
+```json
+{
+  "parameters": [
+    {
+      "$ref": "#/components/parameters/AccountId"
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 64,
+              "example": "Legal"
+            },
+            "visibility": {
+              "description": "`team` (default): its members see its documents; `sender`: each document is seen by its sender only (and by owners).",
+              "type": "string",
+              "enum": [
+                "team",
+                "sender"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      }
+    }
+  },
+  "responses": {
+    "200": {
+      "description": "The created team",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Envelope"
+              },
+              {
+                "properties": {
+                  "data": {
+                    "$ref": "#/components/schemas/Team"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "400": {
+      "$ref": "#/components/responses/ValidationError"
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden",
+      "description": "Not an owner, or the plan does not include Teams (`PlanRestricted`)."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
+    }
+  ]
+}
+```
+
+## `PUT /v1/accounts/{accountId}/teams/{teamId}`
+
+Update team
+
+Owners only. Requires the `teams:write` OAuth scope.
+
+```json
+{
+  "parameters": [
+    {
+      "$ref": "#/components/parameters/AccountId"
+    },
+    {
+      "name": "teamId",
+      "in": "path",
+      "required": true,
+      "schema": {
+        "type": "string"
+      }
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "visibility": {
+              "type": "string",
+              "enum": [
+                "team",
+                "sender"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      }
+    }
+  },
+  "responses": {
+    "200": {
+      "description": "The updated team",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Envelope"
+              },
+              {
+                "properties": {
+                  "data": {
+                    "$ref": "#/components/schemas/Team"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "400": {
+      "$ref": "#/components/responses/ValidationError"
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden",
+      "description": "Not an owner, or the plan does not include Teams (`PlanRestricted`)."
+    },
+    "404": {
+      "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
+    }
+  ]
+}
+```
+
+## `DELETE /v1/accounts/{accountId}/teams/{teamId}`
+
+Delete team
+
+Owners only. A team that still has documents or envelopes answers 409: move them first, or give `team_id` to move them in the same call. Requires the `teams:write` OAuth scope.
+
+```json
+{
+  "parameters": [
+    {
+      "$ref": "#/components/parameters/AccountId"
+    },
+    {
+      "name": "teamId",
+      "in": "path",
+      "required": true,
+      "schema": {
+        "type": "string"
+      }
+    },
+    {
+      "name": "team_id",
+      "in": "query",
+      "description": "Where everything the team holds goes before it is deleted: another team's id, or empty for none (the whole workspace sees them). Moving into a team needs the plan's Teams.",
+      "required": false,
+      "allowEmptyValue": true,
+      "schema": {
+        "type": "string"
+      }
+    }
+  ],
+  "responses": {
+    "200": {
+      "description": "Team deleted",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Envelope"
+              },
+              {
+                "properties": {
+                  "data": {
+                    "properties": {
+                      "deleted": {
+                        "type": "boolean",
+                        "example": true
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "400": {
+      "$ref": "#/components/responses/ValidationError",
+      "description": "`team_id` names no team of the workspace, or this team."
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden",
+      "description": "Not an owner, or `team_id` names a team and the plan does not include Teams (`PlanRestricted`)."
+    },
+    "404": {
+      "$ref": "#/components/responses/NotFound"
+    },
+    "409": {
+      "description": "The team still has documents or envelopes, and no `team_id` was given."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
+    }
+  ]
+}
+```
+
+## `PUT /v1/accounts/{accountId}/teams/{teamId}/move`
+
+Move everything a team holds
+
+Owners only. Files every document and envelope of the team under another team (`team_id`), or under none (`null`, never an empty string), where the whole workspace sees them. Moving into a team needs the plan's Teams; taking them out does not. Scheduled sends of the moved documents still go at their time. Requires the `teams:write` OAuth scope.
+
+```json
+{
+  "parameters": [
+    {
+      "$ref": "#/components/parameters/AccountId"
+    },
+    {
+      "name": "teamId",
+      "in": "path",
+      "required": true,
+      "schema": {
+        "type": "string"
+      }
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "required": [
+            "team_id"
+          ],
+          "properties": {
+            "team_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      }
+    }
+  },
+  "responses": {
+    "200": {
+      "description": "How many moved",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Envelope"
+              },
+              {
+                "properties": {
+                  "data": {
+                    "properties": {
+                      "documents": {
+                        "type": "integer",
+                        "example": 12
+                      },
+                      "envelopes": {
+                        "type": "integer",
+                        "example": 2
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "400": {
+      "$ref": "#/components/responses/ValidationError",
+      "description": "`team_id` missing, or naming no team of the workspace, or this team."
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden",
+      "description": "Not an owner, or `team_id` names a team and the plan does not include Teams (`PlanRestricted`)."
+    },
+    "404": {
+      "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
+    }
+  ]
+}
+```
+
+## `POST /v1/accounts/{accountId}/teams/{teamId}/members`
+
+Add team members
+
+Owners only. Answers the team and, for each member added, their credentials and whether each sees every team (their API key in this workspace, their integrations' OAuth grants to it), to widen or narrow with Set a member's credential reach. Requires the `teams:write` OAuth scope; an OAuth application gets an empty `credentials` list.
+
+```json
+{
+  "parameters": [
+    {
+      "$ref": "#/components/parameters/AccountId"
+    },
+    {
+      "name": "teamId",
+      "in": "path",
+      "required": true,
+      "schema": {
+        "type": "string"
+      }
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "required": [
+            "user_ids"
+          ],
+          "properties": {
+            "user_ids": {
+              "description": "Member ids, as the member list gives them.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "type": "object"
+        }
+      }
+    }
+  },
+  "responses": {
+    "200": {
+      "description": "The team and the added members' credentials",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Envelope"
+              },
+              {
+                "properties": {
+                  "data": {
+                    "properties": {
+                      "team": {
+                        "$ref": "#/components/schemas/Team"
+                      },
+                      "credentials": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/TeamCredentialReach"
+                        }
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "400": {
+      "$ref": "#/components/responses/ValidationError"
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden",
+      "description": "Not an owner, or the plan does not include Teams (`PlanRestricted`)."
+    },
+    "404": {
+      "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
+    }
+  ]
+}
+```
+
+## `DELETE /v1/accounts/{accountId}/teams/{teamId}/members/{userId}`
+
+Remove a team member
+
+Owners only. Requires the `teams:write` OAuth scope.
+
+```json
+{
+  "parameters": [
+    {
+      "$ref": "#/components/parameters/AccountId"
+    },
+    {
+      "name": "teamId",
+      "in": "path",
+      "required": true,
+      "schema": {
+        "type": "string"
+      }
+    },
+    {
+      "name": "userId",
+      "in": "path",
+      "required": true,
+      "schema": {
+        "type": "string"
+      }
+    }
+  ],
+  "responses": {
+    "200": {
+      "description": "The team",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Envelope"
+              },
+              {
+                "properties": {
+                  "data": {
+                    "$ref": "#/components/schemas/Team"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden",
+      "description": "Not an owner."
+    },
+    "404": {
+      "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
+    }
+  ]
+}
+```
+
+## `GET /v1/accounts/{accountId}/members/{userId}/credentials`
+
+Get a member's credential reach
+
+Owners only. The member's API key in this workspace and their integrations' active OAuth grants to it, each with whether it sees every team. Not available to OAuth applications (`403`), whatever their scopes.
+
+```json
+{
+  "parameters": [
+    {
+      "$ref": "#/components/parameters/AccountId"
+    },
+    {
+      "name": "userId",
+      "in": "path",
+      "required": true,
+      "schema": {
+        "type": "string"
+      }
+    }
+  ],
+  "responses": {
+    "200": {
+      "description": "The reach",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Envelope"
+              },
+              {
+                "properties": {
+                  "data": {
+                    "$ref": "#/components/schemas/TeamCredentialReach"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden",
+      "description": "Not an owner."
+    },
+    "404": {
+      "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
+    }
+  ]
+}
+```
+
+## `PUT /v1/accounts/{accountId}/members/{userId}/credentials`
+
+Set a member's credential reach
+
+Owners only. `true` lets the credential see every team; `false` narrows it to what the member sees. An API key keeps its reach when its member rotates it; a member who leaves the workspace has their apps' grants narrowed again. Widening (`true`) needs the Teams plan feature; narrowing never does. Not available to OAuth applications (`403`), whatever their scopes.
+
+```json
+{
+  "parameters": [
+    {
+      "$ref": "#/components/parameters/AccountId"
+    },
+    {
+      "name": "userId",
+      "in": "path",
+      "required": true,
+      "schema": {
+        "type": "string"
+      }
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "properties": {
+            "api_key": {
+              "type": "boolean"
+            },
+            "oauth_grants": {
+              "description": "Grant id to `true` or `false`.",
+              "type": "object",
+              "additionalProperties": {
+                "type": "boolean"
+              }
+            }
+          },
+          "type": "object"
+        }
+      }
+    }
+  },
+  "responses": {
+    "200": {
+      "description": "The reach",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Envelope"
+              },
+              {
+                "properties": {
+                  "data": {
+                    "$ref": "#/components/schemas/TeamCredentialReach"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "400": {
+      "$ref": "#/components/responses/ValidationError"
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden",
+      "description": "Not an owner, or widening without the Teams plan feature (`PlanRestricted`)."
+    },
+    "404": {
+      "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -13259,8 +14431,6 @@ The `status` field of a template is one of:
 | `processing` | The template is being processed. |
 | `ready` | The template is ready to use. |
 | `failed` | The template processing has failed. |
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftemplates) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftemplates%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftemplates%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -13328,8 +14498,6 @@ The `status` field of a template is one of:
 Create document from template
 
 Generate a new document from a template. The request is checked (roles, fields, balance) before it returns, but the assignment is created in the background, so the response has `status: uploaded` and `assignment: null`. Follow the outcome on `GET /v1/documents/{documentId}` or through webhooks: when the send succeeds the status moves to `pending_signature` and `assignment_created` is sent; when it fails the status becomes `failed`, `document_processing_failed` is sent with the reason, and nothing is charged. When the template has fields, every signing role used must have at least one field; otherwise `400`. A template with placed signer fields sends a `collect` assignment, so it cannot take a `DigitalCertificate` signer (`400`); certificate signing needs a template without placed signer fields. Provide one signer entry per template role. An entry with `id` uses that existing signer; an entry with `email` reuses the account's signer with that email or creates one. A signer whose address was recorded as typed by them while confirming their data is not reused: the first such entry creates a separate signer for the address, which later entries reuse.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftemplates%2F%7BtemplateId%7D%2Fdocuments) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftemplates%252F%257BtemplateId%257D%252Fdocuments%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftemplates%252F%257BtemplateId%257D%252Fdocuments%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -13480,6 +14648,13 @@ Generate a new document from a template. The request is checked (roles, fields, 
                 "type": "string"
               }
             },
+            "team_id": {
+              "description": "Files the document under a team you belong to (owners: any team of the workspace); its members see it, as the team is set up. Left out or `null`, no team: everyone in the workspace sees it, as before.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "max_total_credits": {
               "description": "Optional ceiling on what this request may spend: refused with `409` and code `CreditCeilingExceeded`, nothing charged, when its `total_credits` is above this. Send the `total_credits` of the last estimate. A value that is not a number of credits, zero or more, answers `400`; numeric text counts, as a form-encoded body sends it. If the cost rises after the request is accepted, as when the plan's documents run out, nothing is charged, the document ends `failed` and `document_processing_failed` carries the reason in `error_message`.",
               "type": "number",
@@ -13518,46 +14693,6 @@ Generate a new document from a template. The request is checked (roles, fields, 
     "400": {
       "$ref": "#/components/responses/BadRequest",
       "description": "The roles, signers, methods or editor fields sent cannot make a document, or the workspace lacks the documents or credits it needs (e.g. `Signer id or email is required.`). A field error comes with `errors`; a refused CPF is named in `message`."
-    },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
-    "403": {
-      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or a role.",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ErrorEnvelope"
-              },
-              {
-                "properties": {
-                  "status": {
-                    "type": "integer",
-                    "example": 403
-                  },
-                  "message": {
-                    "type": "string",
-                    "example": "WhatsApp notification is not available for your current plan."
-                  },
-                  "code": {
-                    "type": "string",
-                    "enum": [
-                      "PlanRestricted",
-                      "FreePlanSignerLimit",
-                      "InsufficientScope"
-                    ],
-                    "example": "PlanRestricted"
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          }
-        }
-      }
     },
     "404": {
       "$ref": "#/components/responses/NotFound"
@@ -13603,6 +14738,46 @@ Generate a new document from a template. The request is checked (roles, fields, 
         }
       }
     },
+    "403": {
+      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or a role.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 403
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "WhatsApp notification is not available for your current plan."
+                  },
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "PlanRestricted",
+                      "FreePlanSignerLimit",
+                      "InsufficientScope"
+                    ],
+                    "example": "PlanRestricted"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -13623,8 +14798,6 @@ Generate a new document from a template. The request is checked (roles, fields, 
 Estimate document-from-template cost
 
 Estimate the cost of creating a document from a template without creating it. Contact information is not required — only the role_id and optionally a verification or notification method are needed. Each document always consumes 1 document from the plan's monthly allowance; if exhausted, the ExtraDocument cost is charged from credits (needs_extra_document = true). blocking_reason may be PendingPayment, InsufficientDocuments, or InsufficientCredits.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Ftemplates%2F%7BtemplateId%7D%2Fdocuments%2Festimate-cost) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftemplates%252F%257BtemplateId%257D%252Fdocuments%252Festimate-cost%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Ftemplates%252F%257BtemplateId%257D%252Fdocuments%252Festimate-cost%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -13747,9 +14920,6 @@ Estimate the cost of creating a document from a template without creating it. Co
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or a role.",
       "content": {
@@ -13815,6 +14985,9 @@ Estimate the cost of creating a document from a template without creating it. Co
         }
       }
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -13835,8 +15008,6 @@ Estimate the cost of creating a document from a template without creating it. Co
 Get the authenticated user
 
 Returns the profile of the user owning the access token. Not available to OAuth access tokens (`403`); an OAuth app reads the user's identity from `GET /v1/oauth/userinfo`.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fusers%2Fself) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fusers%252Fself%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fusers%252Fself%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -13887,8 +15058,6 @@ Returns the profile of the user owning the access token. Not available to OAuth 
 Get webhook subscription
 
 Retrieve the account's oldest webhook endpoint — which events it is subscribed to and the delivery configuration. Accounts with several endpoints should use **List webhook endpoints**. Requires the `account:read` OAuth scope.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fsubscriptions) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fsubscriptions%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fsubscriptions%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -13944,8 +15113,6 @@ Retrieve the account's oldest webhook endpoint — which events it is subscribed
 Update webhook subscription
 
 Update the account's oldest webhook endpoint (creating it if the account has none) — which events are monitored, whether delivery is enabled, and the delivery/contact details. Accounts with several endpoints should use **Update webhook endpoint**. Requires the `webhooks:write` OAuth scope.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fsubscriptions) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fsubscriptions%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fsubscriptions%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -14051,8 +15218,6 @@ Inactivate webhook subscription
 
 Deactivate the account's oldest webhook endpoint. While inactive, no events are sent to it; other endpoints are unaffected. Requires the `webhooks:write` OAuth scope.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Finactivate) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Finactivate%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Finactivate%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "parameters": [
@@ -14108,8 +15273,6 @@ List webhook event types
 
 List all available event types that can be subscribed to via webhooks. Requires the `documents:read` OAuth scope.
 
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fwebhooks%2Fevent-types) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fwebhooks%252Fevent-types%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fwebhooks%252Fevent-types%20and%20help%20me%20integrate%20this%20endpoint.)
-
 ```json
 {
   "responses": {
@@ -14162,8 +15325,6 @@ List all available event types that can be subscribed to via webhooks. Requires 
 List webhook deliveries
 
 Retrieve the delivery history for webhooks sent to the account's endpoints — use it to monitor status, debug failures, and verify payloads. Pagination is returned in the `X-Pagination-*` response headers. Requires the `documents:read` OAuth scope.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -14255,6 +15416,10 @@ Retrieve the delivery history for webhooks sent to the account's endpoints — u
         }
       }
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden",
+      "description": "A workspace with teams, for a member who does not see every team; or a role refuses it."
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
@@ -14278,8 +15443,6 @@ Retrieve the delivery history for webhooks sent to the account's endpoints — u
 Retry webhook delivery
 
 Sends the entry's event to the entry's endpoint once, now, even while the endpoint is paused, and returns the dispatch entry of that attempt; a delivery that gets through lifts the pause. Requires the `webhooks:write` OAuth scope.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2F%7BhistoryId%7D%2Fretry) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252F%257BhistoryId%257D%252Fretry%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252F%257BhistoryId%257D%252Fretry%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -14325,12 +15488,12 @@ Sends the entry's event to the entry's endpoint once, now, even while the endpoi
       "$ref": "#/components/responses/ValidationError",
       "description": "The webhook subscription is inactive or the event type is not subscribed; a failed `webhook_test` entry is never retried: send another test."
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "$ref": "#/components/responses/NotFound",
       "description": "The webhook entry was not found or does not belong to this account."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -14352,8 +15515,6 @@ Sends the entry's event to the entry's endpoint once, now, even while the endpoi
 List webhook endpoints
 
 List the account's webhook endpoints, oldest first. Requires the `account:read` OAuth scope.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -14423,8 +15584,6 @@ List the account's webhook endpoints, oldest first. Requires the `account:read` 
 Create webhook endpoint
 
 Register a URL to receive the account's webhook events. An account can have 1 endpoint, or up to 3 on paid plans; creating one past the limit returns `403`. Each endpoint of a workspace must have a different `url` (`400` otherwise). When `signing_enabled` is `true`, a signing secret is generated and returned once, as `secret` in this response — store it, since it is never shown in list or view responses. It can be read again later with **Get webhook endpoint signing secret**, except by OAuth applications: an OAuth application that loses the secret gets a new one with **Rotate webhook endpoint signing secret**. Requires the `webhooks:write` OAuth scope.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -14530,12 +15689,12 @@ Register a URL to receive the account's webhook events. An account can have 1 en
     "400": {
       "$ref": "#/components/responses/ValidationError"
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "403": {
       "$ref": "#/components/responses/Forbidden",
       "description": "The account already has as many endpoints as its plan allows."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -14557,8 +15716,6 @@ Register a URL to receive the account's webhook events. An account can have 1 en
 Delete webhook endpoint by URL
 
 Stop delivering events to the endpoint registered with `url` and free its slot, for integrations that keep the URL they registered rather than the endpoint ID. The URL must match exactly as it was registered. Returns `404` when no endpoint of the workspace uses it. Requires the `webhooks:write` OAuth scope.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -14608,11 +15765,11 @@ Stop delivering events to the endpoint registered with `url` and free its slot, 
       "$ref": "#/components/responses/ValidationError",
       "description": "`url` is missing."
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -14634,8 +15791,6 @@ Stop delivering events to the endpoint registered with `url` and free its slot, 
 Get webhook endpoint
 
 Retrieve one webhook endpoint. Requires the `account:read` OAuth scope.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints%2F%7BendpointId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -14677,11 +15832,11 @@ Retrieve one webhook endpoint. Requires the `account:read` OAuth scope.
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -14703,8 +15858,6 @@ Retrieve one webhook endpoint. Requires the `account:read` OAuth scope.
 Update webhook endpoint
 
 Change a webhook endpoint. Only the fields sent are updated; `url` cannot be one another endpoint of the workspace already uses, nor point to a private or reserved address (`400`). Setting `signing_enabled` to `true` generates a secret if the endpoint has none and keeps the current one otherwise; setting it to `false` discards the secret. When this request turns signing on, the new secret is returned once, as `secret` in this response, as on create; otherwise `secret` is absent. Requires the `webhooks:write` OAuth scope.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=put&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints%2F%7BendpointId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dput%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -14807,11 +15960,11 @@ Change a webhook endpoint. Only the fields sent are updated; `url` cannot be one
     "400": {
       "$ref": "#/components/responses/ValidationError"
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -14833,8 +15986,6 @@ Change a webhook endpoint. Only the fields sent are updated; `url` cannot be one
 Delete webhook endpoint
 
 Stop delivering events to an endpoint and free its slot. Requires the `webhooks:write` OAuth scope.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=delete&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints%2F%7BendpointId%7D) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Ddelete%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -14878,11 +16029,11 @@ Stop delivering events to an endpoint and free its slot. Requires the `webhooks:
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -14904,8 +16055,6 @@ Stop delivering events to an endpoint and free its slot. Requires the `webhooks:
 Get webhook endpoint signing secret
 
 Return the secret used to sign deliveries to this endpoint (see **Webhook Payloads → Verifying signatures**). Returns `400` when signing is disabled. Not available to OAuth applications: they receive a secret only when one is generated, in the **Create webhook endpoint** or **Update webhook endpoint** response (when that request turns signing on) or from **Rotate webhook endpoint signing secret**.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints%2F%7BendpointId%7D%2Fsecret) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%252Fsecret%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%252Fsecret%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -14951,11 +16100,11 @@ Return the secret used to sign deliveries to this endpoint (see **Webhook Payloa
       "$ref": "#/components/responses/ValidationError",
       "description": "Signing is not enabled for this endpoint."
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -14977,8 +16126,6 @@ Return the secret used to sign deliveries to this endpoint (see **Webhook Payloa
 Rotate webhook endpoint signing secret
 
 Replace the endpoint's signing secret and return the new one. The old secret stops working immediately, so update your receiver right away; or send `keep_previous: true` to keep it signing deliveries beside the new one for 24 hours (`previous_secret_expires_at`): during that time `webhook-signature` carries both signatures, so your receiver can switch to the new secret without failing verification. Only the secret just replaced is kept: rotating again within those 24 hours stops the one kept before. Two rotations sent at once take effect one after the other, each answering the secret it set. Returns `400` when signing is disabled or `keep_previous` is not a boolean. Requires the `webhooks:write` OAuth scope.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints%2F%7BendpointId%7D%2Fsecret%2Frotate) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%252Fsecret%252Frotate%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%252Fsecret%252Frotate%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -15057,11 +16204,11 @@ Replace the endpoint's signing secret and return the new one. The old secret sto
       "$ref": "#/components/responses/ValidationError",
       "description": "Signing is not enabled for this endpoint, or `keep_previous` is not a boolean."
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -15083,8 +16230,6 @@ Replace the endpoint's signing secret and return the new one. The old secret sto
 Send a test delivery
 
 Sends the endpoint one `webhook_test` event now, signed and sent like any delivery, and returns the entry of that attempt (`kind: manual`, also listed in the delivery history). It goes to this endpoint only, whatever events it subscribes to, and also while the endpoint is paused or inactive; it neither lifts a pause nor counts toward one. The endpoint has 10 seconds to answer. Its `payload` and `origin` are `null`; the endpoint object carries its id, name, url, events and status, never its secret. No endpoint can subscribe to `webhook_test`, and it is not listed in `GET /webhooks/event-types`. Its `payload` and `origin` are `null`; the endpoint object carries its id, name, url, events and status, never its secret. No endpoint can subscribe to `webhook_test`, and it is not listed in `GET /webhooks/event-types`. The event names the endpoint as its `subject` and `object` and carries nothing about the workspace beyond `account_id`: no billing and no members. Up to 10 tests per user every 10 minutes. Requires the `webhooks:write` OAuth scope.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=post&path=%2Fv1%2Faccounts%2F%7BaccountId%7D%2Fwebhooks%2Fendpoints%2F%7BendpointId%7D%2Ftest) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%252Ftest%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dpost%26path%3D%252Fv1%252Faccounts%252F%257BaccountId%257D%252Fwebhooks%252Fendpoints%252F%257BendpointId%257D%252Ftest%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -15126,14 +16271,14 @@ Sends the endpoint one `webhook_test` event now, signed and sent like any delive
         }
       }
     },
-    "401": {
-      "$ref": "#/components/responses/Unauthorized"
-    },
     "404": {
       "$ref": "#/components/responses/NotFound"
     },
     "429": {
       "description": "Rate limit exceeded."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -15162,8 +16307,6 @@ RFC 9728. Identifies this API as a protected resource, the
      *         `WWW-Authenticate: Bearer resource_metadata="..."` challenge on a 401/403.
      *         Per RFC 8615, the response is the bare metadata object itself — never this
      *         API's usual `{status, data, message}` envelope. The `authorization_servers` entry names the host that owns the browser-facing flow — start every integration by fetching `{authorization_servers[0]}/.well-known/oauth-authorization-server` (RFC 8414) from there, not from this API.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2F.well-known%2Foauth-protected-resource) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252F.well-known%252Foauth-protected-resource%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252F.well-known%252Foauth-protected-resource%20and%20help%20me%20integrate%20this%20endpoint.)
 
 ```json
 {
@@ -15216,9 +16359,7 @@ RFC 9728. Identifies this API as a protected resource, the
 
 List WhatsApp notifications
 
-List all WhatsApp notification messages sent for an assignment. The response includes the rendered template text split into `header`, `body` and `buttons` — exactly what the signer would see. In sandbox/stage, WhatsApp messages are simulated (no real delivery) and button URLs include access/verification codes you can use to simulate the signing flow; in production the button URLs are stripped. Requires the `documents:read` OAuth scope.
-
-[Copy as Markdown](https://api.assinafy.com.br/v1/docs/markdown?method=get&path=%2Fv1%2Fdocuments%2F%7BdocumentId%7D%2Fassignments%2F%7BassignmentId%7D%2Fwhatsapp-notifications) [Open in ChatGPT](https://chatgpt.com/?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fwhatsapp-notifications%20and%20help%20me%20integrate%20this%20endpoint.) [Open in Claude](https://claude.ai/new?q=Read%20the%20API%20documentation%20at%20https%3A%2F%2Fapi.assinafy.com.br%2Fv1%2Fdocs%2Fmarkdown%3Fmethod%3Dget%26path%3D%252Fv1%252Fdocuments%252F%257BdocumentId%257D%252Fassignments%252F%257BassignmentId%257D%252Fwhatsapp-notifications%20and%20help%20me%20integrate%20this%20endpoint.)
+List all WhatsApp notification messages sent for an assignment. The response includes the rendered template text split into `header`, `body` and `buttons` — exactly what the signer would see. Production responses omit button URLs. Requires the `documents:read` OAuth scope.
 
 ```json
 {
@@ -15263,6 +16404,10 @@ List all WhatsApp notification messages sent for an assignment. The response inc
         }
       }
     },
+    "404": {
+      "$ref": "#/components/responses/NotFound",
+      "description": "The document is not found: not in the workspace, or of a team the member does not see."
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
@@ -15280,10 +16425,6 @@ List all WhatsApp notification messages sent for an assignment. The response inc
   ]
 }
 ```
-
-## Webhook payloads
-
-These are outbound `POST` requests sent by Assinafy to registered webhook endpoints. The event name is the subscription value; each JSON block is the complete delivery request and expected receiver response contract.
 
 ## `WEBHOOK document_uploaded`
 
@@ -15361,6 +16502,7 @@ A user uploaded a document. **Subject:** User · **Object:** Document · **Paylo
             "is_email_verified": true,
             "is_mfa_enabled": false,
             "has_accepted_terms": true,
+            "language": null,
             "is_password_set": true,
             "created_at": 1772720000,
             "to_be_deleted_at": null,
@@ -15370,6 +16512,7 @@ A user uploaded a document. **Subject:** User · **Object:** Document · **Paylo
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "uploaded",
             "artifacts": {
@@ -15474,6 +16617,7 @@ The document was normalized to PDF and its pages are available, so it can be pre
             "is_email_verified": true,
             "is_mfa_enabled": false,
             "has_accepted_terms": true,
+            "language": null,
             "is_password_set": true,
             "created_at": 1772720000,
             "to_be_deleted_at": null,
@@ -15483,6 +16627,7 @@ The document was normalized to PDF and its pages are available, so it can be pre
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "metadata_ready",
             "artifacts": {
@@ -15603,6 +16748,7 @@ A user prepared the document (assigned its fields to signers). **Subject:** User
             "is_email_verified": true,
             "is_mfa_enabled": false,
             "has_accepted_terms": true,
+            "language": null,
             "is_password_set": true,
             "created_at": 1772720000,
             "to_be_deleted_at": null,
@@ -15612,6 +16758,7 @@ A user prepared the document (assigned its fields to signers). **Subject:** User
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "pending_signature",
             "artifacts": {
@@ -15816,6 +16963,7 @@ A user created an assignment (a signature request) for the document. The payload
             "is_email_verified": true,
             "is_mfa_enabled": false,
             "has_accepted_terms": true,
+            "language": null,
             "is_password_set": true,
             "created_at": 1772720000,
             "to_be_deleted_at": null,
@@ -15825,6 +16973,7 @@ A user created an assignment (a signature request) for the document. The payload
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "pending_signature",
             "artifacts": {
@@ -16027,6 +17176,7 @@ A signer was invited to sign the document: when the assignment is created, or fo
             "is_email_verified": true,
             "is_mfa_enabled": false,
             "has_accepted_terms": true,
+            "language": null,
             "is_password_set": true,
             "created_at": 1772720000,
             "to_be_deleted_at": null,
@@ -16036,6 +17186,7 @@ A signer was invited to sign the document: when the assignment is created, or fo
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "pending_signature",
             "artifacts": {
@@ -16233,6 +17384,7 @@ A reminder went out to a signer with `PUT /v1/documents/{documentId}/assignments
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "pending_signature",
             "artifacts": {
@@ -16254,6 +17406,7 @@ A reminder went out to a signer with `PUT /v1/documents/{documentId}/assignments
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "pending_signature",
             "artifacts": {
@@ -16382,7 +17535,381 @@ A reminder went out to a signer with `PUT /v1/documents/{documentId}/assignments
 
 signature_request_delivery_failed
 
-WhatsApp reported that an invitation or a reminder to the signer could not be delivered; sent once per message, with the number it went to. For an envelope, it is sent on the document the invitation went from. E-mail bounces, and a send WhatsApp refuses at once (the notification history shows it), are not reported. **Subject:** Signer · **Object:** Document · **Payload:** `signer_full_name`, `signer_email`, `signer_whatsapp_phone_number`, `notification_method` (`whatsapp`).
+WhatsApp or the e-mail service reported that an invitation or a reminder to the signer could not be delivered: an e-mail bounced or was rejected, or was marked as spam once delivered (so it can follow the message's `signature_request_delivered`). Sent once per message, with the number or address it went to; the signer's `notification_history` in the object gives the reason as an `error_code`. For an envelope, it is sent on the document the invitation went from. A send refused at once, before it left (the notification history shows it), is not reported. **Subject:** Signer · **Object:** Document · **Payload:** `signer_full_name`, `signer_email`, `signer_whatsapp_phone_number`, `notification_method` (`whatsapp` or `email`).
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "examples": {
+          "default": {
+            "summary": "Default",
+            "value": {
+              "id": 184421,
+              "event": "signature_request_delivery_failed",
+              "message": null,
+              "payload": {
+                "signer_full_name": "João da Silva",
+                "signer_email": "person@example.com",
+                "signer_whatsapp_phone_number": "+5548999990000",
+                "notification_method": "whatsapp"
+              },
+              "origin": null,
+              "created_at": 1790000362,
+              "subject": {
+                "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                "full_name": "João da Silva",
+                "email": "person@example.com",
+                "whatsapp_phone_number": "+5548999990000",
+                "government_id": null,
+                "has_accepted_terms": false,
+                "language": null,
+                "type": "Signer"
+              },
+              "object": {
+                "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+                "account_id": "65f1c2a9b3e4d5f6",
+                "template_id": null,
+                "team_id": null,
+                "name": "Contrato de Prestação de Serviços.pdf",
+                "status": "pending_signature",
+                "artifacts": {
+                  "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+                  "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+                },
+                "is_closed": false,
+                "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+                "verification_code": null,
+                "verification_url": null,
+                "decline_reason": null,
+                "declined_by": null,
+                "tags": [],
+                "created_at": 1790000000,
+                "updated_at": 1790000300,
+                "assignment": {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+                  "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+                  "created_at": 1790000301,
+                  "sender_email": "person@example.com",
+                  "method": "virtual",
+                  "expires_at": 1792592000,
+                  "message": "Olá João, segue o contrato para assinatura.",
+                  "signers": [
+                    {
+                      "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                      "full_name": "João da Silva",
+                      "email": "person@example.com",
+                      "whatsapp_phone_number": "+5548999990000",
+                      "government_id": null,
+                      "has_accepted_terms": false,
+                      "completed": false,
+                      "notification_history": [
+                        {
+                          "event": "signature_request",
+                          "status": "failed",
+                          "error_code": "NotOnWhatsapp",
+                          "error_message": "The phone number is not on WhatsApp or cannot receive messages.",
+                          "sent_at": 1790000301,
+                          "failed_at": 1790000362
+                        }
+                      ],
+                      "verification_method": "Whatsapp",
+                      "notification_methods": [
+                        "Whatsapp"
+                      ],
+                      "step": 1,
+                      "notified": true
+                    }
+                  ],
+                  "copy_receivers": [],
+                  "items": [
+                    {
+                      "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                      "page": null,
+                      "signer": {
+                        "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                        "full_name": "João da Silva",
+                        "email": "person@example.com",
+                        "whatsapp_phone_number": "+5548999990000",
+                        "government_id": null,
+                        "has_accepted_terms": false
+                      },
+                      "field": {
+                        "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                        "name": "Virtual",
+                        "type": "virtual",
+                        "regex": null,
+                        "is_pre_defined": false,
+                        "is_active": true,
+                        "is_required": false,
+                        "is_standard": false,
+                        "is_read_only": false,
+                        "is_visible": false
+                      },
+                      "display_settings": [],
+                      "value": null,
+                      "completed": false
+                    }
+                  ],
+                  "summary": {
+                    "signer_count": 1,
+                    "completed_count": 0,
+                    "signers": [
+                      {
+                        "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                        "full_name": "João da Silva",
+                        "email": "person@example.com",
+                        "whatsapp_phone_number": "+5548999990000",
+                        "government_id": null,
+                        "has_accepted_terms": false,
+                        "completed": false
+                      }
+                    ]
+                  },
+                  "signing_urls": [
+                    {
+                      "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                      "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                    }
+                  ]
+                },
+                "pages": [
+                  {
+                    "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                    "number": 1,
+                    "height": 2200,
+                    "width": 1700,
+                    "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+                  },
+                  {
+                    "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                    "number": 2,
+                    "height": 2200,
+                    "width": 1700,
+                    "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+                  }
+                ],
+                "type": "Document"
+              },
+              "account_id": "65f1c2a9b3e4d5f6"
+            }
+          },
+          "email": {
+            "summary": "Email",
+            "value": {
+              "id": 184424,
+              "event": "signature_request_delivery_failed",
+              "message": null,
+              "payload": {
+                "signer_full_name": "João da Silva",
+                "signer_email": "person@example.com",
+                "signer_whatsapp_phone_number": "+5548999990000",
+                "notification_method": "email"
+              },
+              "origin": null,
+              "created_at": 1790000308,
+              "subject": {
+                "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                "full_name": "João da Silva",
+                "email": "person@example.com",
+                "whatsapp_phone_number": "+5548999990000",
+                "government_id": null,
+                "has_accepted_terms": false,
+                "language": null,
+                "type": "Signer"
+              },
+              "object": {
+                "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+                "account_id": "65f1c2a9b3e4d5f6",
+                "template_id": null,
+                "team_id": null,
+                "name": "Contrato de Prestação de Serviços.pdf",
+                "status": "pending_signature",
+                "artifacts": {
+                  "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+                  "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+                },
+                "is_closed": false,
+                "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+                "verification_code": null,
+                "verification_url": null,
+                "decline_reason": null,
+                "declined_by": null,
+                "tags": [],
+                "created_at": 1790000000,
+                "updated_at": 1790000300,
+                "assignment": {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+                  "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+                  "created_at": 1790000301,
+                  "sender_email": "person@example.com",
+                  "method": "virtual",
+                  "expires_at": 1792592000,
+                  "message": "Olá João, segue o contrato para assinatura.",
+                  "signers": [
+                    {
+                      "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                      "full_name": "João da Silva",
+                      "email": "person@example.com",
+                      "whatsapp_phone_number": "+5548999990000",
+                      "government_id": null,
+                      "has_accepted_terms": false,
+                      "completed": false,
+                      "notification_history": [
+                        {
+                          "event": "signature_request",
+                          "status": "failed",
+                          "error_code": "AddressNotFound",
+                          "error_message": "The email address does not exist. Check that it is spelled correctly.",
+                          "sent_at": 1790000301,
+                          "failed_at": 1790000307
+                        }
+                      ],
+                      "verification_method": "Email",
+                      "notification_methods": [
+                        "Email"
+                      ],
+                      "step": 1,
+                      "notified": true
+                    }
+                  ],
+                  "copy_receivers": [],
+                  "items": [
+                    {
+                      "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                      "page": null,
+                      "signer": {
+                        "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                        "full_name": "João da Silva",
+                        "email": "person@example.com",
+                        "whatsapp_phone_number": "+5548999990000",
+                        "government_id": null,
+                        "has_accepted_terms": false
+                      },
+                      "field": {
+                        "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                        "name": "Virtual",
+                        "type": "virtual",
+                        "regex": null,
+                        "is_pre_defined": false,
+                        "is_active": true,
+                        "is_required": false,
+                        "is_standard": false,
+                        "is_read_only": false,
+                        "is_visible": false
+                      },
+                      "display_settings": [],
+                      "value": null,
+                      "completed": false
+                    }
+                  ],
+                  "summary": {
+                    "signer_count": 1,
+                    "completed_count": 0,
+                    "signers": [
+                      {
+                        "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                        "full_name": "João da Silva",
+                        "email": "person@example.com",
+                        "whatsapp_phone_number": "+5548999990000",
+                        "government_id": null,
+                        "has_accepted_terms": false,
+                        "completed": false
+                      }
+                    ]
+                  },
+                  "signing_urls": [
+                    {
+                      "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                      "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                    }
+                  ]
+                },
+                "pages": [
+                  {
+                    "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                    "number": 1,
+                    "height": 2200,
+                    "width": 1700,
+                    "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+                  },
+                  {
+                    "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                    "number": 2,
+                    "height": 2200,
+                    "width": 1700,
+                    "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+                  }
+                ],
+                "type": "Document"
+              },
+              "account_id": "65f1c2a9b3e4d5f6"
+            }
+          }
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK signature_request_delivered`
+
+signature_request_delivered
+
+The e-mail service reported an e-mailed invitation or reminder delivered to the signer's mailbox. Sent once per message, with the address it went to; for an envelope, on the document the invitation went from. Not listed in the document's activities. **Subject:** Signer · **Object:** Document · **Payload:** `signer_full_name`, `signer_email`, `signer_whatsapp_phone_number`, `notification_method` (`email`).
 
 ```json
 {
@@ -16436,17 +17963,17 @@ WhatsApp reported that an invitation or a reminder to the signer could not be de
           "$ref": "#/components/schemas/WebhookEvent"
         },
         "example": {
-          "id": 184421,
-          "event": "signature_request_delivery_failed",
+          "id": 184422,
+          "event": "signature_request_delivered",
           "message": null,
           "payload": {
             "signer_full_name": "João da Silva",
             "signer_email": "person@example.com",
             "signer_whatsapp_phone_number": "+5548999990000",
-            "notification_method": "whatsapp"
+            "notification_method": "email"
           },
           "origin": null,
-          "created_at": 1790000362,
+          "created_at": 1790000305,
           "subject": {
             "id": "66b2f0c9a1b2c3d4e5f6a7b8",
             "full_name": "João da Silva",
@@ -16454,12 +17981,14 @@ WhatsApp reported that an invitation or a reminder to the signer could not be de
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": false,
+            "language": null,
             "type": "Signer"
           },
           "object": {
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "pending_signature",
             "artifacts": {
@@ -16495,16 +18024,233 @@ WhatsApp reported that an invitation or a reminder to the signer could not be de
                   "notification_history": [
                     {
                       "event": "signature_request",
-                      "status": "failed",
-                      "error_code": "NotOnWhatsapp",
-                      "error_message": "The phone number is not on WhatsApp or cannot receive messages.",
+                      "status": "delivered",
+                      "error_code": null,
+                      "error_message": null,
                       "sent_at": 1790000301,
-                      "failed_at": 1790000362
+                      "failed_at": null
                     }
                   ],
-                  "verification_method": "Whatsapp",
+                  "verification_method": "Email",
                   "notification_methods": [
-                    "Whatsapp"
+                    "Email"
+                  ],
+                  "step": 1,
+                  "notified": true
+                }
+              ],
+              "copy_receivers": [],
+              "items": [
+                {
+                  "id": "66b2f2b3c4d5e6f7a8b9c0d2",
+                  "page": null,
+                  "signer": {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false
+                  },
+                  "field": {
+                    "id": "65f1c2aa0b1c2d3e4f5a6b7c",
+                    "name": "Virtual",
+                    "type": "virtual",
+                    "regex": null,
+                    "is_pre_defined": false,
+                    "is_active": true,
+                    "is_required": false,
+                    "is_standard": false,
+                    "is_read_only": false,
+                    "is_visible": false
+                  },
+                  "display_settings": [],
+                  "value": null,
+                  "completed": false
+                }
+              ],
+              "summary": {
+                "signer_count": 1,
+                "completed_count": 0,
+                "signers": [
+                  {
+                    "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                    "full_name": "João da Silva",
+                    "email": "person@example.com",
+                    "whatsapp_phone_number": "+5548999990000",
+                    "government_id": null,
+                    "has_accepted_terms": false,
+                    "completed": false
+                  }
+                ]
+              },
+              "signing_urls": [
+                {
+                  "signer_id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0?email=joao.silva%40example.com"
+                }
+              ]
+            },
+            "pages": [
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e1",
+                "number": 1,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e1/download"
+              },
+              {
+                "id": "66b2f12ad4e5f6a7b8c9d0e2",
+                "number": 2,
+                "height": 2200,
+                "width": 1700,
+                "download_url": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/pages/66b2f12ad4e5f6a7b8c9d0e2/download"
+              }
+            ],
+            "type": "Document"
+          },
+          "account_id": "65f1c2a9b3e4d5f6"
+        }
+      }
+    }
+  },
+  "responses": {
+    "2XX": {
+      "description": "Any `2xx` response acknowledges the delivery. Any other status, a connection error or a timeout counts as a failed attempt."
+    }
+  }
+}
+```
+
+## `WEBHOOK signature_request_opened`
+
+signature_request_opened
+
+An e-mailed invitation or reminder to the signer was opened, or a link in it clicked when the opening went unseen. Approximate: images loaded ahead of time or a link scanner can count as an opening, and blocked images hide one. Sent once per message, with the address it went to; for an envelope, on the document the invitation went from. Not listed in the document's activities, and never on the certificate. **Subject:** Signer · **Object:** Document · **Payload:** `signer_full_name`, `signer_email`, `signer_whatsapp_phone_number`, `notification_method` (`email`).
+
+```json
+{
+  "parameters": [
+    {
+      "name": "User-Agent",
+      "in": "header",
+      "required": true,
+      "description": "Always `Assinafy-Webhooks/1.0`.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "Assinafy-Webhooks/1.0"
+    },
+    {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Message ID: the same on every attempt of this event to this endpoint. Use it to deduplicate retries.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "9f86d081884c7d659a2feaa0c55ad015"
+    },
+    {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "Unix timestamp (seconds) of this attempt.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "1790000000"
+    },
+    {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": false,
+      "description": "Sent only when signing is enabled on the endpoint: `v1,<base64 HMAC-SHA256>`; for 24 hours after a rotation with `keep_previous`, one such entry per secret, space-separated. See **Verifying signatures**.",
+      "schema": {
+        "type": "string"
+      },
+      "example": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        },
+        "example": {
+          "id": 184423,
+          "event": "signature_request_opened",
+          "message": null,
+          "payload": {
+            "signer_full_name": "João da Silva",
+            "signer_email": "person@example.com",
+            "signer_whatsapp_phone_number": "+5548999990000",
+            "notification_method": "email"
+          },
+          "origin": null,
+          "created_at": 1790003600,
+          "subject": {
+            "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+            "full_name": "João da Silva",
+            "email": "person@example.com",
+            "whatsapp_phone_number": "+5548999990000",
+            "government_id": null,
+            "has_accepted_terms": false,
+            "language": null,
+            "type": "Signer"
+          },
+          "object": {
+            "id": "66b2f0e1c3a4d5e6f7a8b9c0",
+            "account_id": "65f1c2a9b3e4d5f6",
+            "template_id": null,
+            "team_id": null,
+            "name": "Contrato de Prestação de Serviços.pdf",
+            "status": "pending_signature",
+            "artifacts": {
+              "original": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/download/original",
+              "thumbnail": "https://api.assinafy.com.br/v1/documents/66b2f0e1c3a4d5e6f7a8b9c0/thumbnail"
+            },
+            "is_closed": false,
+            "signing_url": "https://app.assinafy.com.br/sign/66b2f0e1c3a4d5e6f7a8b9c0",
+            "verification_code": null,
+            "verification_url": null,
+            "decline_reason": null,
+            "declined_by": null,
+            "tags": [],
+            "created_at": 1790000000,
+            "updated_at": 1790000300,
+            "assignment": {
+              "id": "66b2f2b3c4d5e6f7a8b9c0d1",
+              "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
+              "created_at": 1790000301,
+              "sender_email": "person@example.com",
+              "method": "virtual",
+              "expires_at": 1792592000,
+              "message": "Olá João, segue o contrato para assinatura.",
+              "signers": [
+                {
+                  "id": "66b2f0c9a1b2c3d4e5f6a7b8",
+                  "full_name": "João da Silva",
+                  "email": "person@example.com",
+                  "whatsapp_phone_number": "+5548999990000",
+                  "government_id": null,
+                  "has_accepted_terms": false,
+                  "completed": false,
+                  "notification_history": [
+                    {
+                      "event": "signature_request",
+                      "status": "opened",
+                      "error_code": null,
+                      "error_message": null,
+                      "sent_at": 1790000301,
+                      "failed_at": null
+                    }
+                  ],
+                  "verification_method": "Email",
+                  "notification_methods": [
+                    "Email"
                   ],
                   "step": 1,
                   "notified": true
@@ -16671,6 +18417,7 @@ A user created a signer. **Subject:** User · **Object:** Signer · **Payload:**
             "is_email_verified": true,
             "is_mfa_enabled": false,
             "has_accepted_terms": true,
+            "language": null,
             "is_password_set": true,
             "created_at": 1772720000,
             "to_be_deleted_at": null,
@@ -16683,6 +18430,7 @@ A user created a signer. **Subject:** User · **Object:** Signer · **Payload:**
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": false,
+            "language": null,
             "has_signature": false,
             "has_initial": false,
             "is_signature_reusable": false,
@@ -16778,12 +18526,14 @@ The signer confirmed their email with the verification code sent for this docume
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
+            "language": null,
             "type": "Signer"
           },
           "object": {
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "pending_signature",
             "artifacts": {
@@ -16985,12 +18735,14 @@ The signer confirmed their WhatsApp number with the verification code sent for t
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
+            "language": null,
             "type": "Signer"
           },
           "object": {
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "pending_signature",
             "artifacts": {
@@ -17194,12 +18946,14 @@ The signer confirmed their data before signing. **Subject:** Signer · **Object:
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
+            "language": null,
             "type": "Signer"
           },
           "object": {
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "pending_signature",
             "artifacts": {
@@ -17400,12 +19154,14 @@ The signer opened the document for the first time. **Subject:** Signer · **Obje
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
+            "language": null,
             "type": "Signer"
           },
           "object": {
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "pending_signature",
             "artifacts": {
@@ -17627,12 +19383,14 @@ The signer passed identity-document verification (directly, or approved by the a
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
+            "language": null,
             "type": "Signer"
           },
           "object": {
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "pending_signature",
             "artifacts": {
@@ -17831,12 +19589,14 @@ The signer's identity-document verification ended without approval. **Subject:**
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
+            "language": null,
             "type": "Signer"
           },
           "object": {
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "pending_signature",
             "artifacts": {
@@ -18038,12 +19798,14 @@ The provider could not decide the signer's identity verification and it awaits t
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
+            "language": null,
             "type": "Signer"
           },
           "object": {
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "pending_signature",
             "artifacts": {
@@ -18247,12 +20009,14 @@ A user of the account approved the signer's identity after review. `reason_codes
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
+            "language": null,
             "type": "Signer"
           },
           "object": {
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "pending_signature",
             "artifacts": {
@@ -18453,12 +20217,14 @@ A user of the account rejected the signer's identity after review. The document 
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
+            "language": null,
             "type": "Signer"
           },
           "object": {
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "rejected_by_user",
             "artifacts": {
@@ -18659,12 +20425,14 @@ The signer signed the document. **Subject:** Signer · **Object:** Document · *
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
+            "language": null,
             "type": "Signer"
           },
           "object": {
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "certificating",
             "artifacts": {
@@ -18865,12 +20633,14 @@ The signer declined to sign the document. **Subject:** Signer · **Object:** Doc
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
+            "language": null,
             "type": "Signer"
           },
           "object": {
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "rejected_by_signer",
             "artifacts": {
@@ -19073,6 +20843,7 @@ A user of the account cancelled the document. **Subject:** User · **Object:** D
             "is_email_verified": true,
             "is_mfa_enabled": false,
             "has_accepted_terms": true,
+            "language": null,
             "is_password_set": true,
             "created_at": 1772720000,
             "to_be_deleted_at": null,
@@ -19082,6 +20853,7 @@ A user of the account cancelled the document. **Subject:** User · **Object:** D
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "rejected_by_user",
             "artifacts": {
@@ -19274,6 +21046,7 @@ The signing deadline is less than 24 hours away and the signers still to sign we
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "pending_signature",
             "artifacts": {
@@ -19295,6 +21068,7 @@ The signing deadline is less than 24 hours away and the signers still to sign we
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "pending_signature",
             "artifacts": {
@@ -19487,6 +21261,7 @@ The signing deadline passed with signatures missing; the document's status is no
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "expired",
             "artifacts": {
@@ -19508,6 +21283,7 @@ The signing deadline passed with signatures missing; the document's status is no
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "expired",
             "artifacts": {
@@ -19703,26 +21479,13 @@ The last signer signed and the signed document is available: its status is `cert
             "secondary_color": null,
             "notification_sender_type": "User",
             "created_at": 1772720000,
-            "users": [
-              {
-                "id": "d6zqpbyog2v3xvxerwn8la94",
-                "name": "Mariana Costa",
-                "email": "person@example.com",
-                "telephone": "+5511987654321",
-                "government_id": "12345678909",
-                "is_email_verified": true,
-                "has_accepted_terms": true,
-                "is_password_set": true,
-                "created_at": 1772720000,
-                "to_be_deleted_at": null
-              }
-            ],
             "type": "Account"
           },
           "object": {
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "certificated",
             "artifacts": {
@@ -19912,7 +21675,7 @@ The document could not be processed: an invalid or unreadable file, or a templat
           "event": "document_processing_failed",
           "message": null,
           "payload": {
-            "error_message": "The file could not be converted to PDF."
+            "error_message": "The file could not be processed."
           },
           "origin": null,
           "created_at": 1790000015,
@@ -19923,26 +21686,13 @@ The document could not be processed: an invalid or unreadable file, or a templat
             "secondary_color": null,
             "notification_sender_type": "User",
             "created_at": 1772720000,
-            "users": [
-              {
-                "id": "d6zqpbyog2v3xvxerwn8la94",
-                "name": "Mariana Costa",
-                "email": "person@example.com",
-                "telephone": "+5511987654321",
-                "government_id": "12345678909",
-                "is_email_verified": true,
-                "has_accepted_terms": true,
-                "is_password_set": true,
-                "created_at": 1772720000,
-                "to_be_deleted_at": null
-              }
-            ],
             "type": "Account"
           },
           "object": {
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "failed",
             "artifacts": {
@@ -20050,6 +21800,7 @@ A user created a template. **Subject:** User · **Object:** Template · **Payloa
             "is_email_verified": true,
             "is_mfa_enabled": false,
             "has_accepted_terms": true,
+            "language": null,
             "is_password_set": true,
             "created_at": 1772720000,
             "to_be_deleted_at": null,
@@ -20155,6 +21906,7 @@ The template was processed and is ready to use. **Subject:** User · **Object:**
             "is_email_verified": true,
             "is_mfa_enabled": false,
             "has_accepted_terms": true,
+            "language": null,
             "is_password_set": true,
             "created_at": 1772720000,
             "to_be_deleted_at": null,
@@ -20266,7 +22018,7 @@ The template could not be processed. **Subject:** Account · **Object:** Templat
           "event": "template_processing_failed",
           "message": null,
           "payload": {
-            "error_message": "The file could not be converted to PDF."
+            "error_message": "The file could not be processed."
           },
           "origin": null,
           "created_at": 1790000060,
@@ -20277,20 +22029,6 @@ The template could not be processed. **Subject:** Account · **Object:** Templat
             "secondary_color": null,
             "notification_sender_type": "User",
             "created_at": 1772720000,
-            "users": [
-              {
-                "id": "d6zqpbyog2v3xvxerwn8la94",
-                "name": "Mariana Costa",
-                "email": "person@example.com",
-                "telephone": "+5511987654321",
-                "government_id": "12345678909",
-                "is_email_verified": true,
-                "has_accepted_terms": true,
-                "is_password_set": true,
-                "created_at": 1772720000,
-                "to_be_deleted_at": null
-              }
-            ],
             "type": "Account"
           },
           "object": {
@@ -20407,6 +22145,7 @@ A user created or changed the contract terms of the document. Read them with `GE
                 "is_email_verified": true,
                 "is_mfa_enabled": false,
                 "has_accepted_terms": true,
+                "language": null,
                 "is_password_set": true,
                 "created_at": 1772720000,
                 "to_be_deleted_at": null,
@@ -20416,6 +22155,7 @@ A user created or changed the contract terms of the document. Read them with `GE
                 "id": "66b2f0e1c3a4d5e6f7a8b9c0",
                 "account_id": "65f1c2a9b3e4d5f6",
                 "template_id": null,
+                "team_id": null,
                 "name": "Contrato de Prestação de Serviços.pdf",
                 "status": "certificated",
                 "artifacts": {
@@ -20552,27 +22292,13 @@ A user created or changed the contract terms of the document. Read them with `GE
                 "secondary_color": null,
                 "notification_sender_type": "User",
                 "created_at": 1772720000,
-                "users": [
-                  {
-                    "id": "d6zqpbyog2v3xvxerwn8la94",
-                    "name": "Mariana Costa",
-                    "email": "person@example.com",
-                    "telephone": "+5511987654321",
-                    "government_id": "12345678909",
-                    "is_email_verified": true,
-                    "is_mfa_enabled": false,
-                    "has_accepted_terms": true,
-                    "is_password_set": true,
-                    "created_at": 1772720000,
-                    "to_be_deleted_at": null
-                  }
-                ],
                 "type": "Account"
               },
               "object": {
                 "id": "66b2f0e1c3a4d5e6f7a8b9c0",
                 "account_id": "65f1c2a9b3e4d5f6",
                 "template_id": null,
+                "team_id": null,
                 "name": "Contrato de Prestação de Serviços.pdf",
                 "status": "certificated",
                 "artifacts": {
@@ -20772,27 +22498,13 @@ The contract's notice period started: its end date minus its notice period is to
             "secondary_color": null,
             "notification_sender_type": "User",
             "created_at": 1772720000,
-            "users": [
-              {
-                "id": "d6zqpbyog2v3xvxerwn8la94",
-                "name": "Mariana Costa",
-                "email": "person@example.com",
-                "telephone": "+5511987654321",
-                "government_id": "12345678909",
-                "is_email_verified": true,
-                "is_mfa_enabled": false,
-                "has_accepted_terms": true,
-                "is_password_set": true,
-                "created_at": 1772720000,
-                "to_be_deleted_at": null
-              }
-            ],
             "type": "Account"
           },
           "object": {
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "certificated",
             "artifacts": {
@@ -20994,27 +22706,13 @@ The contract ends within `days_before` days: 45 and 30. Each is sent once per te
             "secondary_color": null,
             "notification_sender_type": "User",
             "created_at": 1772720000,
-            "users": [
-              {
-                "id": "d6zqpbyog2v3xvxerwn8la94",
-                "name": "Mariana Costa",
-                "email": "person@example.com",
-                "telephone": "+5511987654321",
-                "government_id": "12345678909",
-                "is_email_verified": true,
-                "is_mfa_enabled": false,
-                "has_accepted_terms": true,
-                "is_password_set": true,
-                "created_at": 1772720000,
-                "to_be_deleted_at": null
-              }
-            ],
             "type": "Account"
           },
           "object": {
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "certificated",
             "artifacts": {
@@ -21218,27 +22916,13 @@ The contract ended without auto-renew; its status is now `expired`. Sent on the 
             "secondary_color": null,
             "notification_sender_type": "User",
             "created_at": 1772720000,
-            "users": [
-              {
-                "id": "d6zqpbyog2v3xvxerwn8la94",
-                "name": "Mariana Costa",
-                "email": "person@example.com",
-                "telephone": "+5511987654321",
-                "government_id": "12345678909",
-                "is_email_verified": true,
-                "is_mfa_enabled": false,
-                "has_accepted_terms": true,
-                "is_password_set": true,
-                "created_at": 1772720000,
-                "to_be_deleted_at": null
-              }
-            ],
             "type": "Account"
           },
           "object": {
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "certificated",
             "artifacts": {
@@ -21452,6 +23136,7 @@ The contract started its next term: by auto-renew on the run after it ended (sub
                 "is_email_verified": true,
                 "is_mfa_enabled": false,
                 "has_accepted_terms": true,
+                "language": null,
                 "is_password_set": true,
                 "created_at": 1772720000,
                 "to_be_deleted_at": null,
@@ -21461,6 +23146,7 @@ The contract started its next term: by auto-renew on the run after it ended (sub
                 "id": "66b2f0e1c3a4d5e6f7a8b9c0",
                 "account_id": "65f1c2a9b3e4d5f6",
                 "template_id": null,
+                "team_id": null,
                 "name": "Contrato de Prestação de Serviços.pdf",
                 "status": "certificated",
                 "artifacts": {
@@ -21597,27 +23283,13 @@ The contract started its next term: by auto-renew on the run after it ended (sub
                 "secondary_color": null,
                 "notification_sender_type": "User",
                 "created_at": 1772720000,
-                "users": [
-                  {
-                    "id": "d6zqpbyog2v3xvxerwn8la94",
-                    "name": "Mariana Costa",
-                    "email": "person@example.com",
-                    "telephone": "+5511987654321",
-                    "government_id": "12345678909",
-                    "is_email_verified": true,
-                    "is_mfa_enabled": false,
-                    "has_accepted_terms": true,
-                    "is_password_set": true,
-                    "created_at": 1772720000,
-                    "to_be_deleted_at": null
-                  }
-                ],
                 "type": "Account"
               },
               "object": {
                 "id": "66b2f0e1c3a4d5e6f7a8b9c0",
                 "account_id": "65f1c2a9b3e4d5f6",
                 "template_id": null,
+                "team_id": null,
                 "name": "Contrato de Prestação de Serviços.pdf",
                 "status": "certificated",
                 "artifacts": {
@@ -21827,6 +23499,7 @@ A user terminated the contract; its status is now `terminated`. **Subject:** Use
             "is_email_verified": true,
             "is_mfa_enabled": false,
             "has_accepted_terms": true,
+            "language": null,
             "is_password_set": true,
             "created_at": 1772720000,
             "to_be_deleted_at": null,
@@ -21836,6 +23509,7 @@ A user terminated the contract; its status is now `terminated`. **Subject:** Use
             "id": "66b2f0e1c3a4d5e6f7a8b9c0",
             "account_id": "65f1c2a9b3e4d5f6",
             "template_id": null,
+            "team_id": null,
             "name": "Contrato de Prestação de Serviços.pdf",
             "status": "certificated",
             "artifacts": {
@@ -22058,27 +23732,13 @@ A signed amendment, renewal or termination document updated the contract terms o
                 "secondary_color": null,
                 "notification_sender_type": "User",
                 "created_at": 1772720000,
-                "users": [
-                  {
-                    "id": "d6zqpbyog2v3xvxerwn8la94",
-                    "name": "Mariana Costa",
-                    "email": "person@example.com",
-                    "telephone": "+5511987654321",
-                    "government_id": "12345678909",
-                    "is_email_verified": true,
-                    "is_mfa_enabled": false,
-                    "has_accepted_terms": true,
-                    "is_password_set": true,
-                    "created_at": 1772720000,
-                    "to_be_deleted_at": null
-                  }
-                ],
                 "type": "Account"
               },
               "object": {
                 "id": "66b2f0e1c3a4d5e6f7a8b9c0",
                 "account_id": "65f1c2a9b3e4d5f6",
                 "template_id": null,
+                "team_id": null,
                 "name": "Contrato de Prestação de Serviços.pdf",
                 "status": "certificated",
                 "artifacts": {
@@ -22242,6 +23902,7 @@ A signed amendment, renewal or termination document updated the contract terms o
                 "is_email_verified": true,
                 "is_mfa_enabled": false,
                 "has_accepted_terms": true,
+                "language": null,
                 "is_password_set": true,
                 "created_at": 1772720000,
                 "to_be_deleted_at": null,
@@ -22251,6 +23912,7 @@ A signed amendment, renewal or termination document updated the contract terms o
                 "id": "66b2f0e1c3a4d5e6f7a8b9c0",
                 "account_id": "65f1c2a9b3e4d5f6",
                 "template_id": null,
+                "team_id": null,
                 "name": "Contrato de Prestação de Serviços.pdf",
                 "status": "certificated",
                 "artifacts": {
@@ -22472,6 +24134,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                 "is_email_verified": true,
                 "is_mfa_enabled": false,
                 "has_accepted_terms": true,
+                "language": null,
                 "is_password_set": true,
                 "created_at": 1772720000,
                 "to_be_deleted_at": null,
@@ -22481,6 +24144,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                 "id": "7c3d1e2f4a5b6c7d8e9f0a1b",
                 "account_id": "65f1c2a9b3e4d5f6",
                 "template_id": null,
+                "team_id": null,
                 "name": "Aditivo ao Contrato de Prestação de Serviços.pdf",
                 "status": "pending_signature",
                 "artifacts": {
@@ -22626,6 +24290,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                 "is_email_verified": true,
                 "is_mfa_enabled": false,
                 "has_accepted_terms": true,
+                "language": null,
                 "is_password_set": true,
                 "created_at": 1772720000,
                 "to_be_deleted_at": null,
@@ -22635,6 +24300,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                 "id": "7c3d1e2f4a5b6c7d8e9f0a1b",
                 "account_id": "65f1c2a9b3e4d5f6",
                 "template_id": null,
+                "team_id": null,
                 "name": "Aditivo ao Contrato de Prestação de Serviços.pdf",
                 "status": "pending_signature",
                 "artifacts": {
@@ -22878,6 +24544,18 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "type": "boolean",
           "example": true
         },
+        "language": {
+          "description": "The language the user chose for messages, e-mails and app push alerts. `null` until they choose one: each request is then answered in the language of its `Accept-Language` header (see **Language** in the introduction).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "pt-BR",
+            "en"
+          ],
+          "example": "en"
+        },
         "created_at": {
           "type": "string",
           "format": "date-time",
@@ -22968,6 +24646,18 @@ A user linked the document to a contract as its amendment, renewal or terminatio
         "has_accepted_terms": {
           "type": "boolean",
           "example": false
+        },
+        "language": {
+          "description": "The language the signer chose on the signing page, kept for their later signature requests in the workspace and for the e-mails sent to them. `null` until they choose one: their e-mails are then in Brazilian Portuguese.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "pt-BR",
+            "en"
+          ],
+          "example": null
         }
       },
       "type": "object"
@@ -23125,6 +24815,14 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "example": "d199996981dbd199996981db"
         },
         "template_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "example": null
+        },
+        "team_id": {
+          "description": "The team the document is filed under; `null` when everyone in the workspace sees it.",
           "type": [
             "string",
             "null"
@@ -23521,6 +25219,79 @@ A user linked the document to a contract as its amendment, renewal or terminatio
         },
         "is_visible": {
           "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "Team": {
+      "description": "A team of a workspace, for workspaces whose plan includes Teams (others answer creating or changing a team, adding members, and a `team_id` sent, `403` with code `PlanRestricted`; a workspace that loses the feature keeps its teams, still read, unwound and enforced). Its documents and envelopes are seen by its members, or only by their sender, as `visibility` says; owners see every team's.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "example": "7a1c2d3e4f5a6b7c8d9e0f1a2b3c"
+        },
+        "name": {
+          "type": "string",
+          "example": "Legal"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "team",
+            "sender"
+          ],
+          "example": "team"
+        },
+        "member_ids": {
+          "description": "The members' ids, as the member list gives them.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "type": "object"
+    },
+    "TeamCredentialReach": {
+      "description": "A member's credentials in the workspace and whether each sees every team, not only what the member sees. Assinafy's own apps follow their member, as the dashboard does, and are not listed.",
+      "properties": {
+        "user_id": {
+          "description": "Only in Add team members.",
+          "type": "string"
+        },
+        "api_key": {
+          "description": "Whether the member's API key, in this workspace, sees every team; `false` without a key.",
+          "type": "boolean"
+        },
+        "oauth_grants": {
+          "description": "The member's active OAuth grants of integrations to this workspace.",
+          "type": "array",
+          "items": {
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "client": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "workspace_wide": {
+                "description": "Whether the grant sees every team.",
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          }
         }
       },
       "type": "object"
@@ -24043,7 +25814,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
             "string",
             "null"
           ],
-          "example": "https://api.assinafy.com.br/v1/sign/doc1?email=person@example.com"
+          "example": "https://app.assinafy.com.br/sign/doc1?email=joe%40example.com"
         },
         "embedded": {
           "description": "Whether the signer was marked `embedded` when the assignment was created.",
@@ -24329,6 +26100,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "$ref": "#/components/schemas/AssignmentSummary"
         },
         "signing_urls": {
+          "description": "Left out for a read-only member.",
           "type": "array",
           "items": {
             "$ref": "#/components/schemas/SigningUrl"
@@ -24552,6 +26324,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
         "id",
         "name",
         "message",
+        "team_id",
         "documents",
         "counts",
         "signing_urls",
@@ -24570,6 +26343,14 @@ A user linked the document to a contract as its amendment, renewal or terminatio
         "name": {
           "type": "string",
           "example": "Contrato de prestação de serviços"
+        },
+        "team_id": {
+          "description": "The team of its documents, which share one or none; `null` when everyone in the workspace sees them.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "example": null
         },
         "message": {
           "type": [
@@ -24693,7 +26474,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           }
         },
         "signing_urls": {
-          "description": "One entry per signer, as on an assignment (`SigningUrl`): the link of the document their invitation is sent from while it waits for them, else of their first document that still does (the e-mail page asks that document for the invitation again; any of their links opens the whole envelope).",
+          "description": "One entry per signer, as on an assignment (`SigningUrl`): the link of the document their invitation is sent from while it waits for them, else of their first document that still does (the e-mail page asks that document for the invitation again; any of their links opens the whole envelope). Left out for a read-only member.",
           "type": "array",
           "items": {
             "$ref": "#/components/schemas/SigningUrl"
@@ -25032,6 +26813,26 @@ A user linked the document to a contract as its amendment, renewal or terminatio
       },
       "type": "object"
     },
+    "Feature": {
+      "description": "An add-on feature enabled by a plan or subscription.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "example": "101b6d67a254d4235db42b7942b7"
+        },
+        "code": {
+          "description": "Internal feature code.",
+          "type": "string",
+          "example": "WhatsappNotification"
+        },
+        "name": {
+          "description": "Human-readable feature name.",
+          "type": "string",
+          "example": "WhatsApp Notification"
+        }
+      },
+      "type": "object"
+    },
     "Balance": {
       "description": "A document or credit balance for the current billing cycle.",
       "properties": {
@@ -25070,6 +26871,15 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           ],
           "example": "Pro"
         },
+        "type": {
+          "description": "`plan` (standard) or `custom_contract` (enterprise via user contract), as in **Get current subscription**.",
+          "type": "string",
+          "enum": [
+            "plan",
+            "custom_contract"
+          ],
+          "example": "plan"
+        },
         "documents_renewal_date": {
           "description": "When the document allowance next renews. On a custom contract, the next boundary of the contract's billing day. `null` while the subscription awaits its first payment, or on a contract with no billing day.",
           "type": [
@@ -25090,6 +26900,128 @@ A user linked the document to a contract as its amendment, renewal or terminatio
             }
           },
           "type": "object"
+        },
+        "features": {
+          "description": "The features the subscription includes, as in **Get current subscription**.",
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Feature"
+          }
+        }
+      },
+      "type": "object"
+    },
+    "AccountIdentityAddress": {
+      "description": "The address of the person or company behind a workspace.",
+      "properties": {
+        "line1": {
+          "type": "string",
+          "example": "Av. Paulista"
+        },
+        "line2": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "example": "Sala 201"
+        },
+        "house_number": {
+          "type": "string",
+          "example": "150"
+        },
+        "neighborhood": {
+          "type": "string",
+          "example": "Centro"
+        },
+        "city": {
+          "description": "",
+          "type": [
+            "string",
+            "null"
+          ],
+          "example": "São Paulo"
+        },
+        "state": {
+          "description": "",
+          "type": [
+            "string",
+            "null"
+          ],
+          "example": "SP"
+        },
+        "postal_code": {
+          "type": "string",
+          "example": "01310000"
+        }
+      },
+      "type": "object"
+    },
+    "AccountIdentity": {
+      "description": "The person or company behind a workspace: CPF or CNPJ, legal name, address and contact.",
+      "properties": {
+        "id": {
+          "description": "Identity ID.",
+          "type": "string",
+          "example": "c1a"
+        },
+        "taxpayer_id": {
+          "description": "CPF (11 digits) or CNPJ (14 chars, may be alphanumeric).",
+          "type": "string",
+          "example": "12345678000195"
+        },
+        "name": {
+          "type": "string",
+          "example": "Clínica Sorriso"
+        },
+        "phone_number": {
+          "type": "string",
+          "example": "48999999999"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "example": "person@example.com"
+        },
+        "municipal_inscription": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "example": "123456"
+        },
+        "state_inscription": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "example": "ISENTO"
+        },
+        "company": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "example": "Clínica Sorriso LTDA"
+        },
+        "address": {
+          "$ref": "#/components/schemas/AccountIdentityAddress"
+        },
+        "created_at": {
+          "description": "Null until a profile exists.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "example": "2026-06-03T03:54:16Z"
+        },
+        "updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "example": "2026-06-03T03:54:16Z"
         }
       },
       "type": "object"
@@ -25352,7 +27284,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "example": "https://example.com/webhook"
         },
         "payload": {
-          "description": "JSON payload sent to the endpoint.",
+          "description": "JSON payload sent to the endpoint. `null` unless the requester is an owner of the workspace.",
           "type": [
             "object",
             "null"
@@ -25411,7 +27343,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "example": 200
         },
         "response_body": {
-          "description": "Endpoint response body, truncated to 2000 chars.",
+          "description": "Endpoint response body, truncated to 2000 chars. `null` unless the requester is an owner of the workspace.",
           "type": [
             "string",
             "null"
@@ -25499,7 +27431,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "example": 1790000000
         },
         "subject": {
-          "description": "Who performed the action: a `User`, `Signer` or `Account` (the endpoint itself in a `webhook_test`; the document itself for `document_expiring`, `document_expired`, `signature_reminder_sent` and an automatic reminder's `signature_requested`), plus a `type` property naming it.",
+          "description": "Who performed the action: a `User`, `Signer` or `Account` (the endpoint itself in a `webhook_test`; the document itself for `document_expiring`, `document_expired`, `signature_reminder_sent` and an automatic reminder's `signature_requested`), plus a `type` property naming it. An `Account` comes without its members.",
           "type": "object",
           "additionalProperties": true
         },
@@ -25719,7 +27651,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "example": "Assignment created by John Smith."
         },
         "payload": {
-          "description": "`[]` for the events that record nothing (`document_uploaded`, `document_metadata_ready`, `document_prepared`). Otherwise an event-specific snapshot taken when the event happened, with the same keys as the webhook of that event (see **Webhook Payloads**). The common ones: `user_name` (`assignment_created`, `user_rejected_document`); `signer_full_name` (every `signer_*` event and `signature_requested`); `signer_email`, `signer_whatsapp_phone_number` and `notification_method` (`signature_requested`); `reviewer_name` (identity review decisions); `error_message` (`document_processing_failed`). `message` already carries the actor's name, translated, so clients can show it as is. A `*_at` key inside the payload is returned as an ISO 8601 string here, as in every API response, but as a Unix integer in webhook bodies.",
+          "description": "`[]` for the events that record nothing (`document_uploaded`, `document_metadata_ready`, `document_prepared`). Otherwise an event-specific snapshot taken when the event happened, with the same keys as the webhook of that event (see **Webhook Payloads**). The common ones: `user_name` (`assignment_created`, `user_rejected_document`); `signer_full_name` (every `signer_*` and `signature_*` event); `signer_email`, `signer_whatsapp_phone_number` and `notification_method` (the `signature_*` events); `reviewer_name` (identity review decisions); `error_message` (`document_processing_failed`). `message` already carries the actor's name, translated, so clients can show it as is. A `*_at` key inside the payload is returned as an ISO 8601 string here, as in every API response, but as a Unix integer in webhook bodies.",
           "type": [
             "object",
             "array",
@@ -25858,13 +27790,6 @@ A user linked the document to a contract as its amendment, renewal or terminatio
             "Abandoned"
           ],
           "example": "InReview"
-        },
-        "provider": {
-          "type": "string",
-          "enum": [
-            "AssinafyVerify"
-          ],
-          "example": "AssinafyVerify"
         },
         "verification_method": {
           "type": "string",
@@ -27298,8 +29223,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
             ],
             "step": 2
           }
-        ],
-        "expires_at": "2021-09-30T21:00:00Z"
+        ]
       }
     },
     "AssignmentCreateCollectFull": {
@@ -27356,8 +29280,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               }
             ]
           }
-        ],
-        "expires_at": "2021-09-30T21:00:00Z"
+        ]
       }
     },
     "AssignmentCreateVirtual": {
@@ -27373,8 +29296,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
             "id": "615605f50e968054a5b7c9b9",
             "step": 2
           }
-        ],
-        "expires_at": "2021-09-30T21:00:00Z"
+        ]
       }
     },
     "AssignmentCreateCollect": {
@@ -27423,8 +29345,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               }
             ]
           }
-        ],
-        "expires_at": "2021-09-30T21:00:00Z"
+        ]
       }
     },
     "AssignmentCreatedVirtual": {
@@ -27435,34 +29356,55 @@ A user linked the document to a contract as its amendment, renewal or terminatio
         "data": {
           "resource": "assignment",
           "id": "615605f8f0cc742d680c62c5",
+          "document_id": "615213edf8a58f132e1b2384",
+          "created_at": "2021-09-30T18:46:16Z",
           "sender_email": "person@example.com",
           "method": "virtual",
-          "expires_at": "2021-09-30T21:00:00Z",
+          "expires_at": null,
           "message": null,
           "signers": [
             {
               "id": "615605f50e968054a5b7c9b8",
               "full_name": "John Dove",
               "email": "person@example.com",
+              "whatsapp_phone_number": null,
+              "government_id": null,
+              "has_accepted_terms": false,
+              "completed": false,
+              "notification_history": [
+                {
+                  "event": "signature_request",
+                  "status": "sent",
+                  "error_code": null,
+                  "error_message": null,
+                  "sent_at": "2021-09-30T18:46:16Z",
+                  "failed_at": null
+                }
+              ],
               "verification_method": "Email",
               "notification_methods": [
                 "Email"
               ],
               "step": 1,
               "notified": true,
-              "completed": false
+              "identity_verification_status": null
             },
             {
               "id": "615605f50e968054a5b7c9b9",
               "full_name": "Jane Doe",
               "email": "person@example.com",
+              "whatsapp_phone_number": "+5548999990000",
+              "government_id": null,
+              "has_accepted_terms": false,
+              "completed": false,
+              "notification_history": [],
               "verification_method": "Whatsapp",
               "notification_methods": [
                 "Whatsapp"
               ],
               "step": 2,
               "notified": false,
-              "completed": false
+              "identity_verification_status": null
             }
           ],
           "copy_receivers": [],
@@ -27473,12 +29415,49 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               "signer": {
                 "id": "615605f50e968054a5b7c9b8",
                 "full_name": "John Dove",
-                "email": "person@example.com"
+                "email": "person@example.com",
+                "whatsapp_phone_number": null,
+                "government_id": null,
+                "has_accepted_terms": false
               },
               "field": {
                 "id": "61521202f2f86152752c6a1b",
                 "name": "Virtual",
-                "type": "virtual"
+                "type": "virtual",
+                "regex": null,
+                "is_pre_defined": true,
+                "is_active": true,
+                "is_required": false,
+                "is_standard": false,
+                "is_read_only": false,
+                "is_visible": true
+              },
+              "display_settings": [],
+              "value": null,
+              "completed": false
+            },
+            {
+              "id": "615605f8e4a097c44247bd8f",
+              "page": null,
+              "signer": {
+                "id": "615605f50e968054a5b7c9b9",
+                "full_name": "Jane Doe",
+                "email": "person@example.com",
+                "whatsapp_phone_number": "+5548999990000",
+                "government_id": null,
+                "has_accepted_terms": false
+              },
+              "field": {
+                "id": "61521202f2f86152752c6a1b",
+                "name": "Virtual",
+                "type": "virtual",
+                "regex": null,
+                "is_pre_defined": true,
+                "is_active": true,
+                "is_required": false,
+                "is_standard": false,
+                "is_read_only": false,
+                "is_visible": true
               },
               "display_settings": [],
               "value": null,
@@ -27493,12 +29472,18 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                 "id": "615605f50e968054a5b7c9b8",
                 "full_name": "John Dove",
                 "email": "person@example.com",
+                "whatsapp_phone_number": null,
+                "government_id": null,
+                "has_accepted_terms": false,
                 "completed": false
               },
               {
                 "id": "615605f50e968054a5b7c9b9",
                 "full_name": "Jane Doe",
                 "email": "person@example.com",
+                "whatsapp_phone_number": "+5548999990000",
+                "government_id": null,
+                "has_accepted_terms": false,
                 "completed": false
               }
             ]
@@ -27506,11 +29491,8 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "signing_urls": [
             {
               "signer_id": "615605f50e968054a5b7c9b8",
-              "url": "https://api.assinafy.com.br/v1/sign/615213edf8a58f132e1b2384?email=person@example.com"
-            },
-            {
-              "signer_id": "615605f50e968054a5b7c9b9",
-              "url": "https://api.assinafy.com.br/v1/sign/615213edf8a58f132e1b2384?email=person@example.com"
+              "url": "https://app.assinafy.com.br/sign/615213edf8a58f132e1b2384?email=joe%40example.com",
+              "embedded": false
             }
           ]
         }
@@ -27524,34 +29506,55 @@ A user linked the document to a contract as its amendment, renewal or terminatio
         "data": {
           "resource": "assignment",
           "id": "615606ef81d199996981dbce",
+          "document_id": "615213edf8a58f132e1b2384",
+          "created_at": "2021-09-30T18:50:23Z",
           "sender_email": "person@example.com",
           "method": "collect",
-          "expires_at": "2021-09-30T21:00:00Z",
+          "expires_at": null,
           "message": null,
           "signers": [
             {
               "id": "61521202f665dffcef5f6b24",
               "full_name": "Kennith Kuphal",
               "email": "person@example.com",
+              "whatsapp_phone_number": null,
+              "government_id": null,
+              "has_accepted_terms": false,
+              "completed": false,
+              "notification_history": [
+                {
+                  "event": "signature_request",
+                  "status": "sent",
+                  "error_code": null,
+                  "error_message": null,
+                  "sent_at": "2021-09-30T18:50:23Z",
+                  "failed_at": null
+                }
+              ],
               "verification_method": "Email",
               "notification_methods": [
                 "Email"
               ],
               "step": 1,
               "notified": true,
-              "completed": false
+              "identity_verification_status": null
             },
             {
               "id": "615212039529a822e24b6913",
               "full_name": "Sonny Bayer",
               "email": "person@example.com",
+              "whatsapp_phone_number": "+5548999990001",
+              "government_id": null,
+              "has_accepted_terms": false,
+              "completed": false,
+              "notification_history": [],
               "verification_method": "Whatsapp",
               "notification_methods": [
                 "Whatsapp"
               ],
               "step": 2,
               "notified": false,
-              "completed": false
+              "identity_verification_status": null
             }
           ],
           "copy_receivers": [],
@@ -27568,12 +29571,22 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               "signer": {
                 "id": "61521202f665dffcef5f6b24",
                 "full_name": "Kennith Kuphal",
-                "email": "person@example.com"
+                "email": "person@example.com",
+                "whatsapp_phone_number": null,
+                "government_id": null,
+                "has_accepted_terms": false
               },
               "field": {
                 "id": "6152120297080d55bdd13197",
                 "name": "Signature",
-                "type": "signature"
+                "type": "signature",
+                "regex": null,
+                "is_pre_defined": true,
+                "is_active": true,
+                "is_required": true,
+                "is_standard": true,
+                "is_read_only": false,
+                "is_visible": true
               },
               "display_settings": {
                 "top": 282,
@@ -27599,12 +29612,22 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               "signer": {
                 "id": "615212039529a822e24b6913",
                 "full_name": "Sonny Bayer",
-                "email": "person@example.com"
+                "email": "person@example.com",
+                "whatsapp_phone_number": "+5548999990001",
+                "government_id": null,
+                "has_accepted_terms": false
               },
               "field": {
                 "id": "6152120297080d55bdd13197",
                 "name": "Signature",
-                "type": "signature"
+                "type": "signature",
+                "regex": null,
+                "is_pre_defined": true,
+                "is_active": true,
+                "is_required": true,
+                "is_standard": true,
+                "is_read_only": false,
+                "is_visible": true
               },
               "display_settings": {
                 "top": 285,
@@ -27627,12 +29650,18 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                 "id": "61521202f665dffcef5f6b24",
                 "full_name": "Kennith Kuphal",
                 "email": "person@example.com",
+                "whatsapp_phone_number": null,
+                "government_id": null,
+                "has_accepted_terms": false,
                 "completed": false
               },
               {
                 "id": "615212039529a822e24b6913",
                 "full_name": "Sonny Bayer",
                 "email": "person@example.com",
+                "whatsapp_phone_number": "+5548999990001",
+                "government_id": null,
+                "has_accepted_terms": false,
                 "completed": false
               }
             ]
@@ -27640,7 +29669,8 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "signing_urls": [
             {
               "signer_id": "61521202f665dffcef5f6b24",
-              "url": "https://api.assinafy.com.br/v1/sign/615213edf8a58f132e1b2384?email=person@example.com"
+              "url": "https://app.assinafy.com.br/sign/615213edf8a58f132e1b2384?email=tromp.deon%40kemmer.com",
+              "embedded": false
             }
           ]
         }
@@ -28096,6 +30126,8 @@ A user linked the document to a contract as its amendment, renewal or terminatio
             "templates:write": "Create, update and delete templates, their pages, roles, fields and tags.",
             "account:read": "Read the workspace's profile, theme and logo, its document KPIs (stats), its webhook subscription and endpoints, and which signing features it can use.",
             "webhooks:write": "Change the workspace's webhook subscription (delivery URL, events, contact email), deactivate it, manage webhook endpoints and re-send a delivery.",
+            "teams:read": "List the workspace's teams.",
+            "teams:write": "Create, change (name and visibility) and delete the workspace's teams, add or remove their members, and move everything a team holds to another team or to none (where the whole workspace sees it), for an owner who authorized the app. Never a member's credentials.",
             "openid": "Identify the authenticated user (OpenID Connect `sub` claim) and enable the `/v1/oauth/userinfo` endpoint.",
             "profile": "Include the user's name in the `id_token`/userinfo claims.",
             "email": "Include the user's email and its verification status in the `id_token`/userinfo claims.",

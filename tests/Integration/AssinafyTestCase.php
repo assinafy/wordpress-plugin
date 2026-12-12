@@ -140,6 +140,16 @@ abstract class AssinafyTestCase extends WP_UnitTestCase {
 	 * @param array<string, mixed> $envelope Response body, already in envelope shape.
 	 */
 	protected function fake_response( string $needle, int $code, array $envelope ): void {
+		// A send prices the assignment first. Keep an explicit pricing fixture if supplied.
+		if ( '/assignments' === $needle ) {
+			$this->responses['/assignments/estimate-cost'] ??= self::json_response(
+				200,
+				array(
+					'status' => 200,
+					'data'   => array( 'has_sufficient_resources' => true ),
+				)
+			);
+		}
 		$this->responses[ $needle ] = self::json_response( $code, $envelope );
 	}
 

@@ -1488,3 +1488,11 @@ msgstr "O endpoint de webhook foi registrado, mas não foi possível armazenar s
 #: src/Webhook/Route.php:427
 msgid "Assinafy returned a webhook endpoint without an ID. Try registering again later."
 msgstr "A Assinafy retornou um endpoint de webhook sem ID. Tente registrá-lo novamente mais tarde."
+
+#: src/Documents/CostEstimate.php:130
+msgid "Assinafy could not confirm the balance for this request. Try again before sending."
+msgstr "A Assinafy não conseguiu confirmar o saldo para esta solicitação. Tente novamente antes de enviar."
+
+#: src/Documents/SendAttempt.php:205
+msgid "The WhatsApp number does not match the signer found by email. Check the contact in Assinafy before sending."
+msgstr "O número do WhatsApp não corresponde ao signatário encontrado pelo e-mail. Confira o contato na Assinafy antes de enviar."

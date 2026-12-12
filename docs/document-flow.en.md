@@ -90,9 +90,10 @@ Field rules, verified against the live API:
 - Only `full_name` is required.
 - `whatsapp_phone_number` is normalised to E.164 with `+55` assumed: `"48999990000"` comes
   back as `"+5548999990000"`, `"+55 48 99999-0001"` as `"+5548999990001"`. Too short is a 400
-  `"Por favor, insira um número de telefone válido."` The SDK is stricter than the API here —
-  it requires a leading `+` and country code locally — so the plugin prepends `+55` to bare
-  10- and 11-digit national numbers before handing them over.
+  `"Por favor, insira um número de telefone válido."` The plugin adds `+55` to bare
+  10- and 11-digit national numbers and rejects misplaced plus signs and letters.
+  If a WhatsApp request identifies a signer by email, the stored number must match
+  the normalized number. Correct the contact in Assinafy before retrying.
 - `government_id` takes a CPF or a CNPJ in one field, punctuation stripped
   (`"390.533.447-05"` → `"39053344705"`), with real check-digit validation
   (`"11111111111"` → 400 `"CPF inválido."`).
@@ -199,7 +200,7 @@ specific administrator-facing message.
 A plan-gated method can return 403 before an assignment consumes the allowance.
 The estimate uses this newly uploaded, unassigned document, never an older assigned document.
 Insufficient balance or a plan refusal preserves the upload and its local receipt for recovery.
-If the estimate itself is unavailable, `assinafy_estimate_unavailable` stops before assignment
+If the estimate is unavailable or `has_sufficient_resources` is missing or not a boolean, `assinafy_estimate_unavailable` stops before assignment
 creation. The upload and its local receipt remain available for the same send to retry.
 
 ### Step 4 — Create the assignment

@@ -95,9 +95,10 @@ Regras de campo, verificadas contra a API real:
 - Apenas `full_name` é obrigatório.
 - `whatsapp_phone_number` é normalizado para E.164 assumindo `+55`: `"48999990000"` volta como
   `"+5548999990000"` e `"+55 48 99999-0001"` como `"+5548999990001"`. Curto demais é um 400
-  `"Por favor, insira um número de telefone válido."` O SDK é mais rigoroso que a API aqui — ele
-  exige localmente um `+` inicial e o código do país — então o plugin prefixa `+55` em números
-  nacionais crus de 10 e 11 dígitos antes de repassá-los.
+  `"Por favor, insira um número de telefone válido."` O plugin acrescenta `+55` aos números
+  nacionais de 10 ou 11 dígitos e recusa letras ou sinais de mais fora do início.
+  Para envios por WhatsApp, o número do contato encontrado por e-mail precisa coincidir
+  com o número normalizado. Corrija o contato na Assinafy antes de tentar novamente.
 - `government_id` aceita um CPF ou um CNPJ no mesmo campo, com a pontuação removida
   (`"390.533.447-05"` → `"39053344705"`), com validação real de dígito verificador
   (`"11111111111"` → 400 `"CPF inválido."`).
@@ -206,7 +207,7 @@ cada um mapeia para uma mensagem específica ao administrador.
 Um método restrito pelo plano pode retornar 403 antes de uma atribuição consumir a franquia.
 A estimativa usa este documento recém-enviado, sem atribuição, nunca um documento antigo já atribuído.
 Saldo insuficiente ou recusa do plano preserva o upload e seu recibo local para recuperação.
-Se a própria estimativa estiver indisponível, `assinafy_estimate_unavailable` interrompe antes da
+Se a estimativa estiver indisponível ou `has_sufficient_resources` estiver ausente ou não for booleano, `assinafy_estimate_unavailable` interrompe antes da
 atribuição. O upload e seu recibo local continuam disponíveis para retomar o mesmo envio.
 
 ### Passo 4 — Criar o assignment

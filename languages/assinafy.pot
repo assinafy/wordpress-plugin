@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-08T16:26:33+00:00\n"
-"Project-Id-Version: Assinafy 1.8.0\n"
+"POT-Creation-Date: 2026-12-12T08:57:39+00:00\n"
+"Project-Id-Version: Assinafy 1.9.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/assinafy\n"
 "X-Domain: assinafy\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -54,7 +54,7 @@ msgstr ""
 
 #: src/Admin/ContractActions.php:47
 #: src/Admin/ContractScreen.php:70
-#: src/Admin/DocumentActions.php:283
+#: src/Admin/DocumentActions.php:272
 #: src/Admin/SettingsAjax.php:71
 msgid "Connect the plugin to Assinafy first."
 msgstr ""
@@ -301,7 +301,7 @@ msgid "Contracts"
 msgstr ""
 
 #: src/Admin/ContractScreen.php:77
-#: src/Admin/DocumentActions.php:264
+#: src/Admin/DocumentActions.php:253
 msgid "That document does not exist."
 msgstr ""
 
@@ -359,51 +359,51 @@ msgstr ""
 msgid "No contracts found."
 msgstr ""
 
-#: src/Admin/DocumentActions.php:114
+#: src/Admin/DocumentActions.php:110
 msgid "This document has no signature request to resend."
 msgstr ""
 
-#: src/Admin/DocumentActions.php:126
+#: src/Admin/DocumentActions.php:122
 msgid "Invitation sent again."
 msgstr ""
 
-#: src/Admin/DocumentActions.php:145
+#: src/Admin/DocumentActions.php:141
 msgid "Choose a deadline in the future."
 msgstr ""
 
-#: src/Admin/DocumentActions.php:152
+#: src/Admin/DocumentActions.php:148
 msgid "This document has no signature request."
 msgstr ""
 
-#: src/Admin/DocumentActions.php:164
+#: src/Admin/DocumentActions.php:160
 msgid "Deadline moved."
 msgstr ""
 
-#: src/Admin/DocumentActions.php:184
+#: src/Admin/DocumentActions.php:177
 msgid "This record has nothing to cancel."
 msgstr ""
 
-#: src/Admin/DocumentActions.php:200
+#: src/Admin/DocumentActions.php:189
 msgid "The document was deleted from Assinafy, but its local record could not be moved to the trash."
 msgstr ""
 
-#: src/Admin/DocumentActions.php:205
+#: src/Admin/DocumentActions.php:194
 msgid "The request was cancelled and the document was deleted from Assinafy."
 msgstr ""
 
-#: src/Admin/DocumentActions.php:227
+#: src/Admin/DocumentActions.php:216
 msgid "Enter a name for the document."
 msgstr ""
 
-#: src/Admin/DocumentActions.php:231
+#: src/Admin/DocumentActions.php:220
 msgid "This document already has a signature request, so its name is locked."
 msgstr ""
 
-#: src/Admin/DocumentActions.php:243
+#: src/Admin/DocumentActions.php:232
 msgid "Document renamed."
 msgstr ""
 
-#: src/Admin/DocumentActions.php:258
+#: src/Admin/DocumentActions.php:247
 #: src/Admin/SettingsAjax.php:58
 #: src/Admin/SettingsAjax.php:121
 msgid "You are not allowed to do that."
@@ -878,19 +878,23 @@ msgstr ""
 msgid "Assinafy is not configured."
 msgstr ""
 
-#: src/Documents/CostEstimate.php:163
+#: src/Documents/CostEstimate.php:130
+msgid "Assinafy could not confirm the balance for this request. Try again before sending."
+msgstr ""
+
+#: src/Documents/CostEstimate.php:167
 msgid "The Assinafy account has a payment outstanding. Settle it to send documents again."
 msgstr ""
 
-#: src/Documents/CostEstimate.php:164
+#: src/Documents/CostEstimate.php:168
 msgid "The Assinafy account has no document allowance left on its plan."
 msgstr ""
 
-#: src/Documents/CostEstimate.php:165
+#: src/Documents/CostEstimate.php:169
 msgid "The Assinafy account does not have enough credits for the selected notification method."
 msgstr ""
 
-#: src/Documents/CostEstimate.php:168
+#: src/Documents/CostEstimate.php:172
 msgid "The Assinafy account cannot cover this signature request."
 msgstr ""
 
@@ -1057,35 +1061,39 @@ msgstr ""
 msgid "Assinafy returned no assignment id. Retry to check whether signatures were requested."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:217
+#: src/Documents/SendAttempt.php:205
+msgid "The WhatsApp number does not match the signer found by email. Check the contact in Assinafy before sending."
+msgstr ""
+
+#: src/Documents/SendAttempt.php:228
 msgid "Assinafy returned no valid signer id."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:225
+#: src/Documents/SendAttempt.php:236
 msgid "Signers must resolve to unique Assinafy contacts."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:242
+#: src/Documents/SendAttempt.php:253
 msgid "The previous upload outcome is unknown. Check the Assinafy account before starting a new send with a new idempotency key."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:264
+#: src/Documents/SendAttempt.php:275
 msgid "This record already mirrors a document. Start a new send without post_id to keep its signature history."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:278
+#: src/Documents/SendAttempt.php:289
 msgid "The local document record could not be created. Nothing was uploaded."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:284
+#: src/Documents/SendAttempt.php:295
 msgid "The integration source could not be saved. Nothing was uploaded."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:290
+#: src/Documents/SendAttempt.php:301
 msgid "The send reservation could not be saved. Nothing was uploaded."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:304
+#: src/Documents/SendAttempt.php:315
 msgid "Upload returned no valid document id. Check the Assinafy account before retrying."
 msgstr ""
 
@@ -1174,7 +1182,7 @@ msgid "Assinafy returned an invalid or mismatched document."
 msgstr ""
 
 #. translators: %s: Assinafy API host, such as api.assinafy.com.br.
-#: src/Http/RequestFactory.php:145
+#: src/Http/RequestFactory.php:146
 #, php-format
 msgid "Without the PHP cURL extension, WordPress cannot send Assinafy requests securely through the HTTP proxy configured for this site. Enable cURL, or add %s to WP_PROXY_BYPASS_HOSTS."
 msgstr ""
@@ -1223,15 +1231,15 @@ msgstr ""
 msgid "Choose an accessible PDF from this site before enabling the Assinafy form action."
 msgstr ""
 
-#: src/Integrations/Hook.php:212
+#: src/Integrations/Hook.php:216
 msgid "assinafy_send_document expects one array argument."
 msgstr ""
 
-#: src/Integrations/Hook.php:224
+#: src/Integrations/Hook.php:228
 msgid "assinafy_send_document needs either a file_path or an attachment_id."
 msgstr ""
 
-#: src/Integrations/Hook.php:231
+#: src/Integrations/Hook.php:235
 msgid "assinafy_send_document needs at least one signer."
 msgstr ""
 
@@ -1494,23 +1502,23 @@ msgstr ""
 msgid "Delivery is missing a numeric id."
 msgstr ""
 
-#: src/Webhook/Route.php:206
+#: src/Webhook/Route.php:208
 msgid "Invalid webhook endpoint."
 msgstr ""
 
-#: src/Webhook/Route.php:214
+#: src/Webhook/Route.php:216
 msgid "Invalid webhook signature."
 msgstr ""
 
-#: src/Webhook/Route.php:337
+#: src/Webhook/Route.php:339
 msgid "No webhook endpoint has been generated for this site yet."
 msgstr ""
 
-#: src/Webhook/Route.php:355
+#: src/Webhook/Route.php:357
 msgid "Assinafy returned no supported document webhook events. Try registering again later."
 msgstr ""
 
-#: src/Webhook/Route.php:432
+#: src/Webhook/Route.php:434
 msgid "Assinafy returned a webhook endpoint without an ID. Try registering again later."
 msgstr ""
 

@@ -17,6 +17,7 @@ use Assinafy\SDK\Resources\EmbeddedSigningResource;
 use Assinafy\SDK\Resources\EnvelopeResource;
 use Assinafy\SDK\Resources\SignerDocumentResource;
 use Assinafy\SDK\Resources\SignerSessionResource;
+use Assinafy\SDK\Resources\TeamResource;
 use Assinafy\SDK\Resources\UserResource;
 use Assinafy\WP\Http\WpHttpClient;
 use Assinafy\WP\Tests\Unit\Support\FakeHttp;
@@ -38,6 +39,26 @@ final class SdkTransportTest extends TransportTestCase {
 			'documents' => array( $document ),
 		);
 		return array(
+			'teams'                      => array( 'teams', 'list', array(), 'GET', 'teams', null ),
+			'create team'                => array(
+				'teams',
+				'create',
+				array( 'Legal', 'sender' ),
+				'POST',
+				'teams',
+				array(
+					'name'       => 'Legal',
+					'visibility' => 'sender',
+				),
+			),
+			'update team'                => array( 'teams', 'update', array( 'team-id', array( 'name' => 'Legal' ) ), 'PUT', 'teams/team-id', array( 'name' => 'Legal' ) ),
+			'delete team'                => array( 'teams', 'delete', array( 'team-id', '' ), 'DELETE', 'teams/team-id?team_id=', null ),
+			'add members'                => array( 'teams', 'addMembers', array( 'team-id', array( 'user-id' ) ), 'POST', 'teams/team-id/members', array( 'user_ids' => array( 'user-id' ) ) ),
+			'remove member'              => array( 'teams', 'removeMember', array( 'team-id', 'user-id' ), 'DELETE', 'teams/team-id/members/user-id', null ),
+			'move team contents'         => array( 'teams', 'moveContents', array( 'team-id', null ), 'PUT', 'teams/team-id/move', array( 'team_id' => null ) ),
+			'envelope team'              => array( 'envelopes', 'moveToTeam', array( 'envelope-id', 'team-id' ), 'PUT', 'envelopes/envelope-id/team', array( 'team_id' => 'team-id' ) ),
+			'identity'                   => array( 'accounts', 'identity', array(), 'GET', 'customer', null ),
+			'update identity'            => array( 'accounts', 'updateIdentity', array( array( 'name' => 'Example' ) ), 'PUT', 'customer', array( 'name' => 'Example' ) ),
 			'envelope list'              => array( 'envelopes', 'list', array(), 'GET', 'envelopes?page=1&per-page=20', null ),
 			'envelope get'               => array( 'envelopes', 'get', array( 'envelope-id' ), 'GET', 'envelopes/envelope-id', null ),
 			'envelope create'            => array( 'envelopes', 'create', array( $envelope, 'request-key' ), 'POST', 'envelopes', $envelope ),
@@ -101,7 +122,7 @@ final class SdkTransportTest extends TransportTestCase {
 			$this->assertSame( $body, json_decode( (string) ( $request['args']['body'] ?? '' ), true ) );
 			$headers = FakeHttp::last_headers();
 			$this->assertSame( null === $token ? self::API_KEY : 'Bearer ' . $token, $headers[ null === $token ? 'x-api-key' : 'authorization' ] );
-			if ( 'create' === $method ) {
+			if ( 'envelopes' === $accessor && 'create' === $method ) {
 				$this->assertSame( 'request-key', $headers['idempotency-key'] );
 			}
 		}
@@ -154,6 +175,42 @@ final class SdkTransportTest extends TransportTestCase {
 		);
 	}
 
+	/** Team uploads and transfers use multipart and JSON respectively. */
+	public function test_document_team_and_guarded_deletion(): void {
+		$config = $this->config();
+		$client = new AssinafyClient( $config, new WpHttpClient( $config ) );
+		$url    = $config->getBaseUrl() . '/documents/document-id';
+		FakeHttp::queue( 200, '{"status":200,"data":{"id":"document-id"}}' );
+		$client->documents()->upload( dirname( __DIR__ ) . '/fixtures/sample.pdf', 'team-id' );
+		$this->assertStringContainsString( "name=\"team_id\"\r\n\r\nteam-id\r\n", FakeHttp::last()['args']['body'] );
+
+		FakeHttp::queue( 200, '{"status":200,"data":{"team_id":null}}' );
+		$client->documents()->moveToTeam( 'document-id', null );
+		$this->assertSame( 'PUT', FakeHttp::last()['args']['method'] );
+		$this->assertSame( $url . '/team', FakeHttp::last()['url'] );
+		$this->assertSame( '{"team_id":null}', FakeHttp::last()['args']['body'] );
+
+		FakeHttp::queue( 200, '{"status":200,"data":{"deleted":true}}' );
+		$client->documents()->delete( 'document-id', true );
+		$this->assertSame( 'DELETE', FakeHttp::last()['args']['method'] );
+		$this->assertSame( $url . '?unassigned_only=true', FakeHttp::last()['url'] );
+	}
+
+	/** The signer chooses a language independently of the workspace. */
+	public function test_signer_language(): void {
+		foreach ( array( null, 'test-workspace-token' ) as $token ) {
+			$config = $this->config( $token );
+			$client = new AssinafyClient( $config, new WpHttpClient( $config ) );
+			FakeHttp::queue( 200, '{"status":200,"data":{"language":"en"}}' );
+			$this->assertSame( array( 'language' => 'en' ), $client->signerSession()->setLanguage( 'test-code', 'en-US' ) );
+			$this->assertSame( 'PUT', FakeHttp::last()['args']['method'] );
+			$this->assertSame( $config->getBaseUrl() . '/signers/language?signer-access-code=test-code', FakeHttp::last()['url'] );
+			$this->assertSame( '{"language":"en-US"}', FakeHttp::last()['args']['body'] );
+			$this->assertArrayNotHasKey( 'x-api-key', FakeHttp::last_headers() );
+			$this->assertArrayNotHasKey( 'authorization', FakeHttp::last_headers() );
+		}
+	}
+
 	/** Signers can stop automatic reminders without exposing workspace credentials. */
 	public function test_signer_reminder_opt_out_is_isolated_from_the_workspace(): void {
 		$config = $this->config();
@@ -194,13 +251,14 @@ final class SdkTransportTest extends TransportTestCase {
 	/** A bundled SDK upgrade cannot add an unreviewed method to a sensitive resource. */
 	public function test_sensitive_sdk_resource_surface_is_explicit(): void {
 		$approved = array(
-			AccountResource::class         => array( 'addEmbedOrigin', 'create', 'delete', 'deleteEmbedOrigin', 'deleteLogo', 'downloadLogo', 'embedOrigins', 'get', 'list', 'notificationPolicy', 'stats', 'theme', 'update', 'updateEmbedOrigin', 'updateNotificationPolicy', 'uploadLogo', 'usage' ),
+			AccountResource::class         => array( 'addEmbedOrigin', 'create', 'delete', 'deleteEmbedOrigin', 'deleteLogo', 'downloadLogo', 'embedOrigins', 'get', 'identity', 'list', 'notificationPolicy', 'stats', 'theme', 'update', 'updateEmbedOrigin', 'updateIdentity', 'updateNotificationPolicy', 'uploadLogo', 'usage' ),
 			AssignmentResource::class      => array( 'create', 'estimateCost', 'estimateResendCost', 'identityVerification', 'identityVerificationImage', 'list', 'notificationHistory', 'resend', 'resetExpiration', 'reviewIdentityVerification', 'schedule', 'signerCapacities', 'whatsappNotifications' ),
 			ContractResource::class        => array( 'get', 'list', 'related', 'renew', 'terminate', 'update' ),
 			EmbeddedSigningResource::class => array( 'createSession', 'exchangeSession' ),
-			EnvelopeResource::class        => array( 'activities', 'addDocument', 'cancel', 'create', 'delete', 'download', 'estimateCost', 'estimateResendCost', 'get', 'list', 'removeDocument', 'resend', 'schedule', 'update' ),
+			EnvelopeResource::class        => array( 'activities', 'addDocument', 'cancel', 'create', 'delete', 'download', 'estimateCost', 'estimateResendCost', 'get', 'list', 'moveToTeam', 'removeDocument', 'resend', 'schedule', 'update' ),
 			SignerDocumentResource::class  => array( 'current', 'declineMultiple', 'download', 'downloadFromToken', 'downloadOriginal', 'downloadPage', 'downloadThumbnail', 'get', 'list', 'listAsWorkspace', 'resendDownload', 'search', 'searchAsWorkspace', 'signMultiple' ),
-			SignerSessionResource::class   => array( 'acceptTerms', 'confirmData', 'currentDocument', 'decline', 'downloadSignature', 'identityVerification', 'logo', 'self', 'sendCertifiedCopy', 'sign', 'startIdentityVerification', 'stopReminders', 'theme', 'uploadSignature', 'verifyCode' ),
+			SignerSessionResource::class   => array( 'acceptTerms', 'confirmData', 'currentDocument', 'decline', 'downloadSignature', 'identityVerification', 'logo', 'self', 'sendCertifiedCopy', 'setLanguage', 'sign', 'startIdentityVerification', 'stopReminders', 'theme', 'uploadSignature', 'verifyCode' ),
+			TeamResource::class            => array( 'addMembers', 'create', 'delete', 'list', 'moveContents', 'removeMember', 'update' ),
 			UserResource::class            => array( 'get', 'notificationPreferences', 'pushPreferences', 'stats', 'updateNotificationPreferences', 'updatePushPreferences' ),
 		);
 

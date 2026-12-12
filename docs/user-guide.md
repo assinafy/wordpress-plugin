@@ -141,7 +141,7 @@ stateDiagram-v2
 | `uploaded` | não | Bytes aceitos. `pages: []`. Um assignment **virtual** pode já existir. |
 | `metadata_processing` | não | Páginas sendo renderizadas. `pages[]` é preenchido durante este estado. |
 | `metadata_ready` | **sim** | Páginas renderizadas, miniatura disponível. |
-| `pending_signature` | **sim** | Signatários notificados. Excluir é o único cancelamento que a API oferece. |
+| `pending_signature` | **sim** | Signatários notificados. O SDK também permite cancelar sem excluir. |
 | `pending_identity_review` | sim | Todas as assinaturas concluídas; aguarda revisão biométrica da conta. |
 | `certificating` | não | O último signatário assinou; a plataforma está selando o PDF. |
 | `certificated` | não | Sucesso terminal; marcado como não excluível no catálogo de status atual. |
@@ -429,8 +429,8 @@ de envio.
 ## 4. O fluxo do documento, passo a passo
 
 O caminho principal do plugin: **método `virtual`, verificação por e-mail, todos os
-signatários em paralelo na etapa 1.** Ele vai da validação local à precificação, à resolução
-de signatários, ao upload, à criação do assignment, aos links de assinatura, à sincronização
+signatários em paralelo na etapa 1.** Ele vai da validação local à resolução
+de signatários, ao upload, à precificação, à criação do assignment, aos links de assinatura, à sincronização
 de status e à entrega do PDF assinado. Os passos 0–4 rodam através de
 [`SendService::send()`](../src/Documents/SendService.php); os chamadores do admin, dos hooks, do
 WooCommerce, da CLI e do cron compartilham o mesmo serviço de envio.
@@ -478,7 +478,7 @@ Termos existentes continuam legíveis se o plano deixar de incluir o recurso.
    assinatura e artefatos assinados permanecem intactos.
 
 A [CLI abaixo](#wp-assinafy-contract-listgetupdaterelatedrenewterminate) e o recurso `contracts()`
-do SDK 3.1.0 incluído expõem list, get, update, related, renew e terminate, inclusive metadados
+do SDK 3.2.0 incluído expõem list, get, update, related, renew e terminate, inclusive metadados
 avançados e referências externas. Enviar `external_references` substitui a lista inteira.
 Corpos completos, respostas e erros estão em [métodos do SDK](sdk-reference.md) e
 [payloads REST](api-payloads.md). Os termos ficam na Assinafy; a reconciliação horária do
@@ -558,7 +558,7 @@ Cada linha de signatário aceita:
 |---|---|---|
 | `full_name` (ou `name`) | `string` | Obrigatório, a menos que `id` seja informado. |
 | `email` | `string` | Obrigatório para verificação por Email, a menos que um ID de signatário existente seja informado. Linhas só com telefone assumem Whatsapp. |
-| `whatsapp_phone_number` (ou `phone`) | `string` | E.164. Números nacionais crus de 10/11 dígitos recebem `+55`. |
+| `whatsapp_phone_number` (ou `phone`) | `string` | E.164. Números nacionais de 10/11 dígitos recebem `+55`. Para WhatsApp, o contato localizado por e-mail deve ter o mesmo número. |
 | `step` | `int` | Informe para todos os signatários ou omita para todos. O padrão é 1; etapas explícitas começam em 1 sem lacunas. Signatários DigitalCertificate precisam de uma etapa só deles. |
 | `verification_method` | `string` | `Email`, `Whatsapp`, `DigitalCertificate` ou `IdDocumentFaceMatchBasic`. Os dois últimos exigem um ID de signatário existente: CPF ou CNPJ válido para certificados e CPF válido para biometria. |
 | `notification_methods` | `array<string>` | Exatamente um canal `Email` ou `Whatsapp`. A verificação por Email/Whatsapp exige o canal correspondente; DigitalCertificate e IdDocumentFaceMatchBasic aceitam qualquer um dos dois. |
@@ -569,7 +569,7 @@ Chaves opcionais de nível superior:
 | Chave | Tipo | Observações |
 |---|---|---|
 | `message` | `string` | Corpo do convite. Recorre a `assinafy_default_message`. |
-| `expires_at` | `string` | ISO 8601 com `Z` ou um deslocamento `±HH:MM`. Recorre à janela de expiração configurada. |
+| `expires_at` | `string` | Data ou data e hora ISO 8601 com pelo menos uma hora de antecedência. Uma data termina às 23:59 UTC. Horários sem fuso usam UTC. Omita para usar o prazo configurado. |
 | `post_id` | `int` | Um registro `assinafy_document` vazio para reaproveitar. Histórico remoto de assinatura existente nunca é sobrescrito. |
 | `source` | `array` | `{integration: string, record_id: string}` opcional, identificando o registro no host. Veja o [schema exato e as regras de retentativa](integrations.md#source-reference). |
 | `idempotency_key` | `string` | Identificador estável para este envio. |
@@ -619,7 +619,7 @@ Códigos de `WP_Error` nos quais você pode ramificar:
 | `assinafy_send_invalid_args` | `$args` não era um array. |
 | `assinafy_send_no_document` | Nem `file_path` nem `attachment_id`. |
 | `assinafy_send_no_signers` | `signers` ausente ou vazio. |
-| `assinafy_not_configured` | Falta a chave de API ou o ID da conta. |
+| `assinafy_not_configured` | Não há conexão utilizável com o workspace. |
 | `assinafy_not_a_pdf` | O mime type do anexo não é `application/pdf`. |
 | `assinafy_file_missing` | O anexo não tem arquivo em disco. |
 | `assinafy_no_file` | Nenhuma origem de arquivo foi resolvida. |
@@ -628,12 +628,13 @@ Códigos de `WP_Error` nos quais você pode ramificar:
 | `assinafy_signer_email` | Um endereço de e-mail de signatário não é válido. |
 | `assinafy_signer_contact` | Um signatário não tem e-mail, nem telefone, nem id. |
 | `assinafy_send_in_progress` | O lock está retido por um envio em andamento. |
+| `assinafy_estimate_unavailable` | A estimativa falhou ou não retornou uma decisão booleana de saldo. Repita com a mesma chave e o upload salvo. |
 | `assinafy_insufficient_resources` | `has_sufficient_resources: false`, carregando a mensagem de `blocking_reason`. |
 | `assinafy_plan_restricted` | 403 do `estimate-cost` — o método não está neste plano. |
 | `assinafy_send_failed` | Falha de workflow, de API, de persistência ou de upload incerto. Os dados do erro podem conter um `post_id` de recuperação. |
 | `assinafy_invalid_source` | A origem não corresponde ao schema documentado. |
 | `assinafy_source_conflict` | A origem não pode ser salva ou difere da requisição existente. |
-| `assinafy_invalid_expiry` | Prazo inválido ou no passado. |
+| `assinafy_invalid_expiry` | Prazo inválido ou inferior a uma hora. |
 | `assinafy_credentials_key_version` | A credencial armazenada usa uma versão de chave não suportada. |
 | `assinafy_credentials_unreadable` | A credencial armazenada não pode ser descriptografada. |
 | `assinafy_client_unavailable` | Falha ao construir o client. |
@@ -988,7 +989,7 @@ com a aceitação de webhooks desligada responde 200 com `reason: disabled`:
 | `disabled` | `false` | Este site não está aceitando entregas. Nada foi lido nem gravado. |
 | `duplicate` | `false` | Este id de entrega já foi processado. |
 | `account_mismatch` | `false` | O envelope cita uma conta Assinafy diferente. |
-| `unknown_event` | `false` | O evento não é um dos 32 eventos suportados. |
+| `unknown_event` | `false` | O evento não é um dos 34 eventos suportados. |
 | `not_a_document` | `false` | `object` é um Signer, User ou Account — não há o que reler. |
 | `unknown_document` | `false` | Este site não tem registro desse documento. |
 | `sync_failed` | `false` | A releitura falhou. A reconciliação pode tentar de novo nos registros espelhados abertos. |
@@ -1026,13 +1027,14 @@ ou definir `is_active: true` também remove a pausa.
   anterior aos metadados, `assignment_created` pode chegar primeiro. Reler torna o handler
   independente de ordem de graça.
 
-### Os 32 tipos de evento
+### Os 34 tipos de evento
 
 ```
 document_uploaded          document_metadata_ready    document_prepared
 assignment_created         signature_requested        document_ready
 document_expiring          document_expired
 signature_reminder_sent    signature_request_delivery_failed
+signature_request_delivered signature_request_opened
 signer_created             signer_email_verified      signer_whatsapp_verified
 signer_data_confirmed      signer_signed_document     signer_viewed_document
 signer_rejected_document   user_rejected_document     document_processing_failed
@@ -1045,7 +1047,7 @@ document_contract_renewed         document_contract_terminated
 document_contract_amended         document_contract_amendment_updated
 ```
 
-A lista de permitidos do plugin contém esses 32 eventos. As constantes de eventos de template
+A lista de permitidos do plugin contém esses 34 eventos. As constantes de eventos de template
 do SDK, incluindo `template_created`, `template_processed` e `template_processing_failed`, não
 estão nessa lista e são filtradas das requisições de registro.
 
@@ -1118,7 +1120,7 @@ armazenada na conta Assinafy.
 
 | Membro | Retorna |
 |---|---|
-| `Route::EVENTS` | Os 32 eventos de documentos, signatários, entrega e contratos entendidos pelo receptor. |
+| `Route::EVENTS` | Os 34 eventos de documentos, signatários, entrega e contratos entendidos pelo receptor. |
 | `Route::DEFAULT_EVENTS` | Os 21 eventos padrão; o registro envia o subconjunto disponível no ambiente selecionado. |
 | `Route::token()` | O token do endpoint armazenado, `''` antes de existir um. |
 | `Route::url()` | O endpoint completo deste site, `''` quando não há token. |
@@ -1221,7 +1223,7 @@ validação local, configuração e helpers de transporte.
 Os exemplos HTTP mostram `X-Api-Key` para conexões legadas e Sandbox. Produção com OAuth usa
 `Authorization: Bearer {ACCESS_TOKEN}` nos mesmos endpoints.
 
-### `contracts()` — SDK 3.1.0
+### `contracts()` — SDK 3.2.0
 
 Use o cliente conectado de `Assinafy\WP\ClientFactory` para obter `$client->contracts()`.
 A página CLM nativa e a CLI usam esse mesmo recurso, direcionado à conta configurada.
@@ -1379,10 +1381,12 @@ Renomear está disponível antes de existir um assignment, inclusive em um envio
 deu certo mas cuja criação de assignment falhou. Documentos já atribuídos não podem ser renomeados
 por esta UI.
 
-### `documents()->delete( string $documentId )`
+### `documents()->delete( string $documentId, bool $unassignedOnly = false )`
 
-O botão Cancelar, protegido por `assinafy_manage`. Excluir é o único cancelamento que a API de
-documentos oferece.
+**Cancelar e excluir da Assinafy** exige `assinafy_manage` e exclui o documento remoto.
+O WordPress só move o registro para a lixeira após uma resposta de sucesso. Um 404 também
+pode indicar que a equipe restringiu o acesso. Confira as permissões antes de tentar novamente.
+Para manter o PDF e o histórico, use `documents()->cancel($documentId)` no SDK.
 
 ```http
 DELETE /v1/documents/103033c950d865a248a11c5cf96c
@@ -1557,7 +1561,7 @@ também depende do idioma selecionado.
 | `Apenas um método de notificação é permitido por signatário.` (400) | Dois métodos de notificação em um mesmo signatário. | Defina apenas o `verification_method`; o plugin deriva o método de notificação. |
 | `Se algum signatário especifica uma etapa, todos os signatários devem especificar uma.` (400) | Algumas linhas de signatário têm `step` e outras não. | Defina `step` em todas as linhas ou em nenhuma. |
 | `As etapas dos signatários devem formar uma sequência contínua começando em 1.` (400) | Etapas como 1 e 3. | Renumere de forma contígua a partir de 1. |
-| `Formato de data e hora inválido.` (400) | `expires_at` sem um `Z` ou um deslocamento `±HH:MM`. | Use `2026-12-31T23:59:59Z`. |
+| `Formato de data e hora inválido.` (400) | Data ou horário ISO 8601 inválido em `expires_at`. | Use uma data futura válida e inclua horas, minutos e segundos ao informar um horário. |
 | `A expiração deve maior que a data/hora atual.` (400) | `expires_at` está no passado. | Use um timestamp completo com fuso horário posterior ao momento atual. |
 | `A conta não possui créditos suficientes para notificações.` (400) | Um signatário por WhatsApp em uma conta sem créditos. | Recarregue a conta ou use verificação por `Email`. |
 | `A assinatura com certificado digital não está disponível para o seu plano atual.` (403) | `DigitalCertificate` em um plano sem o recurso. | A estimativa retorna `assinafy_plan_restricted` após o upload e antes da atribuição; o documento enviado continua recuperável. |

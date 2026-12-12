@@ -4,7 +4,7 @@ Tags: electronic-signature, signature, pdf, contracts, woocommerce
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -158,6 +158,12 @@ Assinafy delivers status notifications back to this site over the webhook endpoi
 Service terms: [Terms of Use](https://www.assinafy.com.br/termos-de-uso) and [Privacy Policy](https://www.assinafy.com.br/politica-de-privacidade).
 
 == Changelog ==
+
+= 1.9.0 =
+* Includes PHP SDK 3.2.0 with teams, workspace identity and signer language preferences.
+* Handles email delivery and opening events on subscribed webhook endpoints.
+* Keeps the uploaded PDF for retry when the estimate lacks a valid balance decision.
+* Checks WhatsApp numbers before sending and preserves local records when deletion is unconfirmed.
 
 = 1.8.0 =
 * Includes PHP SDK 3.1.0 with signer-authenticated automatic-reminder opt-out.

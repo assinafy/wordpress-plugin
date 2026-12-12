@@ -187,6 +187,27 @@ final class SendAttempt {
 	}
 
 	/**
+	 * Find an exact email match or create a new workspace contact.
+	 *
+	 * @param array<string, mixed> $signer Normalized signer.
+	 * @return array<string, mixed> Workspace contact.
+	 * @throws \UnexpectedValueException When the requested WhatsApp number differs.
+	 */
+	private function contact( AssinafyClient $client, array $signer ): array {
+		$email = $signer['email'] ?? null;
+		$phone = $signer['whatsapp_phone_number'] ?? null;
+		$found = null === $email ? null : $client->signers()->findByEmail( $email );
+		if ( null === $found ) {
+			$found = $client->signers()->create( $signer['full_name'], $email, $phone );
+		} elseif ( AssignmentResource::VERIFICATION_WHATSAPP === $signer['verification_method']
+			&& ( $found['whatsapp_phone_number'] ?? null ) !== $phone ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Consumers escape the translated message at display time.
+			throw new \UnexpectedValueException( __( 'The WhatsApp number does not match the signer found by email. Check the contact in Assinafy before sending.', 'assinafy' ) );
+		}
+		return $found;
+	}
+
+	/**
 	 * Resolve identities before uploading, using the SDK's exact paginated email lookup.
 	 *
 	 * GET /accounts/{id}/signers?search={email} returns a list of signer objects; if absent,
@@ -201,19 +222,9 @@ final class SendAttempt {
 	private function resolve_signers( AssinafyClient $client, array $signers ): array {
 		$resolved = array();
 		foreach ( $signers as $signer ) {
-			$id = $signer['id'] ?? null;
-			if ( null === $id ) {
-				$email   = isset( $signer['email'] ) ? (string) $signer['email'] : null;
-				$found   = null === $email ? null : $client->signers()->findByEmail( $email );
-				$found ??= $client->signers()->create(
-					(string) ( $signer['full_name'] ?? '' ),
-					$email,
-					isset( $signer['whatsapp_phone_number'] ) ? (string) $signer['whatsapp_phone_number'] : null
-				);
-				$id      = $found['id'] ?? null;
-			}
+			$id = $signer['id'] ?? $this->contact( $client, $signer )['id'] ?? null;
 			if ( ! is_string( $id ) || ! DocumentRecord::is_valid_id( $id ) ) {
-				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Translate the user-facing error here; consumers escape it when displaying HTML.
+				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Consumers escape the translated message at display time.
 				throw new \UnexpectedValueException( __( 'Assinafy returned no valid signer id.', 'assinafy' ) );
 			}
 			IdentitySigner::assert_eligible( $client, $signer, $id );

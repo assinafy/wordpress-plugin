@@ -113,7 +113,7 @@ final class Handler {
 		}
 
 		$parser   = new WebhookEventParser();
-		$envelope = $parser->extractEvent( $request->get_body() );
+		$envelope = $parser->extractEvent( $request->get_body() ?? '' );
 
 		if ( null === $envelope ) {
 			return new WP_Error(

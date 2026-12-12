@@ -16,6 +16,21 @@ use WP_Error;
 /** @covers \Assinafy\WP\Documents\Signers */
 final class SignersTest extends TestCase {
 
+	/** Refuse typos instead of sending to the digits left after stripping letters. */
+	public function test_whatsapp_requires_an_unambiguous_number(): void {
+		$row = array(
+			'name'                => 'Jane Doe',
+			'verification_method' => 'Whatsapp',
+		);
+		foreach ( array( '+55 48 99999x0000', '48+999990000', '++5548999990000' ) as $phone ) {
+			$this->assertInstanceOf( WP_Error::class, Signers::normalize( array( $row + array( 'phone' => $phone ) ) ) );
+		}
+		foreach ( array( '(48) 99999-0000', '+55 48 99999-0000', '5548999990000' ) as $phone ) {
+			$normalized = Signers::normalize( array( $row + array( 'phone' => $phone ) ) );
+			$this->assertSame( '+5548999990000', $normalized[0]['whatsapp_phone_number'] );
+		}
+	}
+
 	/** @dataProvider supported_channels */
 	public function test_supported_methods_keep_the_requested_notification( string $method, string $channel ): void {
 		$result = Signers::normalize(

@@ -82,7 +82,7 @@ final class SendService {
 	 * - `signers` (array) — one or more rows of `{name|full_name, email, phone?, step?,
 	 *   verification_method?, notification_methods?, id?}`.
 	 * - `message` (string, optional) — falls back to the configured default message.
-	 * - `expires_at` (string, optional) — ISO 8601 with `Z` or an explicit offset, at least one
+	 * - `expires_at` (string, optional) — ISO 8601 date or datetime, at least one
 	 *   hour in the future; falls back to the configured expiry in days. `0` days means no expiry.
 	 * - `post_id` (int, optional) — reuse an empty mirror record instead of creating one.
 	 * - `idempotency_key` (string, optional) — defaults to a digest of the file and request,
@@ -426,8 +426,7 @@ final class SendService {
 	/**
 	 * The expiry instant, or null for no expiry.
 	 *
-	 * The API requires a trailing `Z` or an explicit offset and an expiry at least one hour in
-	 * the future, so the default is always computed forward from now.
+	 * Use UTC for timezone-free inputs and preserve an explicit offset.
 	 *
 	 * @param array<string, mixed> $args Send arguments.
 	 */

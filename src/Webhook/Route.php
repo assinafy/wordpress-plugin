@@ -73,6 +73,8 @@ final class Route {
 		WebhookResource::EVENT_DOCUMENT_EXPIRING,
 		WebhookResource::EVENT_DOCUMENT_EXPIRED,
 		WebhookResource::EVENT_SIGNATURE_REMINDER_SENT,
+		WebhookResource::EVENT_SIGNATURE_REQUEST_DELIVERED,
+		WebhookResource::EVENT_SIGNATURE_REQUEST_OPENED,
 		WebhookResource::EVENT_SIGNATURE_REQUEST_DELIVERY_FAILED,
 		'signer_created',
 		'signer_email_verified',
@@ -236,7 +238,7 @@ final class Route {
 		}
 
 		try {
-			return ( new WebhookEventParser() )->verifySignature( $request->get_body(), $request->get_headers(), $secret );
+			return ( new WebhookEventParser() )->verifySignature( $request->get_body() ?? '', $request->get_headers(), $secret );
 		} catch ( \Throwable $e ) {
 			return false;
 		}

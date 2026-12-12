@@ -13,7 +13,7 @@ Gerencie termos contratuais, aditivos, renovações e encerramento pelo admin ou
 
 Instale o ZIP da versão em **Plugins → Adicionar novo → Enviar plugin** e ative-o.
 Um checkout do código-fonte precisa de `composer install` para gerar `vendor-prefixed`; o ZIP já inclui as dependências de execução.
-O plugin usa o HTTP nativo do WordPress com o PHP SDK 3.1.0. PHP tem períodos de suporte ativo e de segurança, sem uma edição LTS separada.
+O plugin usa o HTTP nativo do WordPress com o PHP SDK 3.2.0. PHP tem períodos de suporte ativo e de segurança, sem uma edição LTS separada.
 
 ## Conectar
 
@@ -67,8 +67,14 @@ A renovação mantém o termo original para impedir avanço duplicado. Encerrar 
 WooCommerce e Elementor usam o serviço central. Contact Form 7, WPForms e Gravity Forms são distribuídos como complementos separados.
 Configure permissões, mapeamento de campos e consentimento antes de habilitá-los. [Configuração dos hosts](docs/integrations.md).
 
-O SDK também expõe envelopes, sessões de assinatura incorporada, envios agendados, observadores de documentos, identidade visual, entrega de cópia certificada, políticas de notificação e uso da conta.
-Esses recursos são APIs do SDK, não telas nativas adicionais do WordPress. Permissões do plano e escopos OAuth continuam obrigatórios.
+Os fluxos abaixo usam o SDK incluído. A conexão do WordPress solicita apenas os escopos indicados acima.
+
+- **[Envelopes](docs/sdk/ENVELOPES.md)** — Envie os PDFs, aguarde `metadata_ready`, associe os signatários a cada documento e estime o custo do envelope. Defina um limite de créditos e reutilize a mesma chave de idempotência ao tentar novamente. Acompanhe cada atribuição e baixe os arquivos disponíveis.
+- **[Assinatura incorporada](docs/sdk/EMBEDDED_SIGNING.md)** — Cadastre a origem exata e marque um signatário Email ou Whatsapp com `embedded: true`. No servidor, use uma chave de API ou sessão de usuário para gerar uma URL de uso único a cada abertura do iframe. O OAuth do marketplace não permite criar essas sessões. Valide a origem das mensagens e consulte o estado do documento.
+- **[Equipes e identidade](docs/sdk/WORKSPACE.md)** — Equipes controlam a visibilidade dos documentos. A gestão de equipes exige escopos adicionais ou chave de API autorizada. A identidade do workspace exige acesso de proprietário fora do OAuth do marketplace.
+- **[Notificações](docs/sdk/SIGNER_DELIVERY.md)** — Consulte o histórico de entrega, defina o idioma do signatário e gerencie lembretes. Sites inscritos podem receber `signature_request_delivered` e `signature_request_opened`. Nenhum dos eventos comprova a assinatura.
+
+O SDK também oferece [envios agendados](docs/sdk/SCHEDULED_SENDS.md), observadores, identidade visual, cópias certificadas, políticas de notificação e uso da conta.
 
 - [Cada método do SDK, entrada e retorno](docs/sdk-reference.md)
 - [Todas as requisições, respostas e schemas compartilhados da API](docs/api-payloads.md)
@@ -86,6 +92,7 @@ composer install
 npm ci
 composer check
 npm run start
+npx wp-env run cli wp plugin activate assinafy
 npm run test:php:integration
 npm run test:php:ajax
 npm run test:e2e

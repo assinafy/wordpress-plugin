@@ -176,6 +176,7 @@ final class ContractScreen {
 		return is_scalar( $value ) ? (string) $value : '';
 	}
 
+	/** Return the contracts list URL or the editor URL for one workspace document. */
 	public static function url( string $document_id = '' ): string {
 		return add_query_arg(
 			array(

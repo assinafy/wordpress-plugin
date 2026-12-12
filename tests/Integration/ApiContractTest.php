@@ -719,6 +719,58 @@ final class ApiContractTest extends AssinafyTestCase {
 	}
 
 
+	/** Follow an embedded envelope signer from pricing through language selection. */
+	public function test_embedded_envelope_signer_flow(): void {
+		$client = $this->client();
+		$path   = '/accounts/' . self::ACCOUNT_ID . '/envelopes';
+		$body   = array(
+			'name'      => 'Agreement',
+			'signers'   => array(
+				array(
+					'id'                   => self::SIGNER_ID,
+					'verification_method'  => 'Email',
+					'notification_methods' => array( 'Email' ),
+					'embedded'             => true,
+				),
+			),
+			'documents' => array(
+				array(
+					'id'         => self::DOCUMENT_ID,
+					'signer_ids' => array( self::SIGNER_ID ),
+				),
+			),
+		);
+		$price  = array(
+			'has_sufficient_resources' => true,
+			'total_credits'            => 1,
+		);
+		$this->fake_response( $path . '/estimate-cost', 200, array( 'data' => $price ) );
+		$this->fake_response( $path, 200, array( 'data' => array( 'documents' => $body['documents'] ) ) );
+		$document_path = '/documents/' . self::DOCUMENT_ID;
+		$session_path  = $document_path . '/assignments/' . self::ASSIGNMENT_ID . '/signers/' . self::SIGNER_ID . '/embed-sessions';
+		$this->fake_response( $session_path, 200, array( 'data' => array( 'url' => 'https://example.com/embed/one-use' ) ) );
+		$this->fake_response( $document_path, 200, array( 'data' => $this->document_payload() ) );
+		$this->fake_response( '/embed/sessions/one-use/exchange', 200, array( 'data' => array( 'signer_access_code' => 'test-code' ) ) );
+		$this->fake_response( '/signers/language?signer-access-code=test-code', 200, array( 'data' => array( 'language' => 'en' ) ) );
+
+		$estimate = $client->envelopes()->estimateCost( $body );
+		$this->assertTrue( $estimate['has_sufficient_resources'] );
+		$body['max_total_credits'] = $estimate['total_credits'];
+		$envelope                  = $client->envelopes()->create( $body, 'envelope-request' );
+		$this->assertSame( $body, json_decode( $this->requests[1]['args']['body'], true ) );
+		$this->assertSame( 'envelope-request', $this->requests[1]['args']['headers']['Idempotency-Key'] );
+
+		$document = $client->documents()->get( $envelope['documents'][0]['id'] );
+		$session  = $client->embeddedSigning()->createSession( $document['id'], $document['assignment']['id'], self::SIGNER_ID );
+		$signer   = $client->embeddedSigning()->exchangeSession( basename( $session['url'] ), 'https://example.com' );
+		$result   = $client->signerSession()->setLanguage( $signer['signer_access_code'], 'en' );
+		$this->assertSame( 'en', $result['language'] );
+		$this->assertCount( 6, $this->requests );
+		foreach ( $this->requests as $index => $request ) {
+			$this->assertSame( $index < 4, isset( $request['args']['headers']['X-Api-Key'] ) );
+		}
+	}
+
 	/**
 	 * The client the plugin builds for itself, with the fake transport underneath it.
 	 */

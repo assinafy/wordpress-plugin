@@ -81,8 +81,16 @@ final class DocumentActionsTest extends AssinafyTestCase {
 		$this->assertStringNotContainsString( 'Cancelled and deleted.', $second );
 	}
 
-	/** A remote delete is not reported as complete when the local mirror cannot be trashed. */
-	public function test_cancel_reports_a_local_trash_failure(): void {
+	/** @return array<string, array{int}> */
+	public static function incomplete_deletions(): array {
+		return array(
+			'local trash failure' => array( 200 ),
+			'team visibility'     => array( 404 ),
+		);
+	}
+
+	/** @dataProvider incomplete_deletions */
+	public function test_cancel_preserves_the_record_on_failure( int $status ): void {
 		$this->configure_plugin();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$records = new DocumentRecord();
@@ -90,10 +98,10 @@ final class DocumentActionsTest extends AssinafyTestCase {
 		$this->assertTrue( DocumentContext::bind( $post_id, self::ACCOUNT_ID, self::API_HOST . 'v1' ) );
 		$this->fake_response(
 			'/documents/104618d0d63884bc446c534e5ff5',
-			200,
+			$status,
 			array(
-				'status'  => 200,
-				'message' => '',
+				'status'  => $status,
+				'message' => 404 === $status ? 'Document not found.' : '',
 				'data'    => array(),
 			)
 		);
@@ -102,11 +110,13 @@ final class DocumentActionsTest extends AssinafyTestCase {
 		$stop_redirect        = static function (): never {
 			throw new \RuntimeException( 'redirect' );
 		};
-		add_filter( 'pre_trash_post', '__return_false' );
+		if ( 200 === $status ) {
+			add_filter( 'pre_trash_post', '__return_false' );
+		}
 		add_filter( 'wp_redirect', $stop_redirect );
 		try {
 			( new DocumentActions( new ClientFactory( new Credentials(), new Log() ), $records ) )->handle_cancel();
-			$this->fail( 'The handler must redirect with a local storage error.' );
+			$this->fail( 'The handler must redirect with an error.' );
 		} catch ( \RuntimeException $error ) {
 			$this->assertSame( 'redirect', $error->getMessage() );
 		} finally {
@@ -119,7 +129,11 @@ final class DocumentActionsTest extends AssinafyTestCase {
 		$notice = get_transient( DocumentActions::FLASH_PREFIX . get_current_user_id() );
 		$this->assertSame( 'error', $notice['type'] );
 		$this->assertSame( 'publish', get_post_status( $post_id ) );
-		$this->assertNotSame( '', $records->last_error( $post_id ) );
+		if ( 200 === $status ) {
+			$this->assertNotSame( '', $records->last_error( $post_id ) );
+		} else {
+			$this->assertSame( 'Document not found.', $notice['message'] );
+		}
 		$this->assertCount( 1, $this->requests );
 		$this->assertSame( 'DELETE', $this->requests[0]['args']['method'] );
 	}

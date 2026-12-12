@@ -7,6 +7,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-12
+
+### Added
+
+- Bundle PHP SDK 3.2.0 with team management, workspace identity, signer language preferences and guarded document deletion.
+- Refresh the document when subscribed webhooks report email delivery or opening.
+
+### Fixed
+
+- Require an explicit balance decision before creating a signature assignment. An incomplete estimate leaves the upload available for retry.
+- Reject malformed phone numbers and stop WhatsApp sends when the contact found by email has a different or missing number.
+- Keep the local document when Assinafy cannot confirm deletion, including when a team limits access.
+
 ## [1.8.0] - 2026-12-08
 
 ### Added

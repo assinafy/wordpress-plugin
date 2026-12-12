@@ -11,7 +11,6 @@ namespace Assinafy\WP\Admin;
 
 defined( 'ABSPATH' ) || exit;
 
-use Assinafy\SDK\Exceptions\ApiException;
 use Assinafy\WP\Capabilities;
 use Assinafy\WP\ClientFactory;
 use Assinafy\WP\Documents\DocumentContext;
@@ -22,11 +21,8 @@ use Assinafy\WP\Documents\StatusSync;
 /**
  * Serves the `admin_post_` endpoints behind the buttons {@see DocumentMetaBox} renders.
  *
- * The four are everything an API key may do to a request that is already out: resend one
- * signer's invitation, move the deadline, rename the document while it is still unassigned,
- * and cancel by deleting the remote document. There is no "edit this signature request" —
- * an assignment is created once per document, permanently, and the API exposes no update
- * route.
+ * Native controls resend an invitation, move the deadline, rename an unassigned
+ * document or cancel and delete it. The SDK also supports cancellation without deletion.
  *
  * Every handler follows the same order, and the order is load-bearing: read the post id,
  * verify the nonce bound to it, check the capability, then act. Each action carries its own
@@ -168,10 +164,7 @@ final class DocumentActions {
 	/**
 	 * Cancel the request by deleting the remote document.
 	 *
-	 * The delete is a hard delete and is not idempotent — a second one is a 404, exactly like
-	 * an id that never existed — so a 404 here is treated as the success it describes. The
-	 * local post is trashed rather than kept: it mirrors a document that no longer exists,
-	 * and trash keeps it recoverable.
+	 * A 404 can mean the document is hidden by a team. Trash only after confirmed deletion.
 	 */
 	public function handle_cancel(): void {
 		$post_id = isset( $_POST['post'] ) ? absint( wp_unslash( $_POST['post'] ) ) : 0;
@@ -188,10 +181,6 @@ final class DocumentActions {
 
 		try {
 			$client->documents()->delete( $document_id );
-		} catch ( ApiException $e ) {
-			if ( 404 !== $e->getStatusCode() ) {
-				$this->finish( $post_id, 'error', $e->getMessage() );
-			}
 		} catch ( \Throwable $e ) {
 			$this->finish( $post_id, 'error', $e->getMessage() );
 		}

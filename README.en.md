@@ -13,7 +13,7 @@ Manage contract terms, amendments, renewals and termination in the admin or WP-C
 
 Install the release ZIP through **Plugins → Add New → Upload Plugin**, then activate it.
 A source checkout needs `composer install` to generate `vendor-prefixed`; the release ZIP includes runtime dependencies.
-The plugin uses WordPress HTTP with PHP SDK 3.1.0. PHP follows active/security support windows, without a separate LTS edition.
+The plugin uses WordPress HTTP with PHP SDK 3.2.0. PHP follows active/security support windows, without a separate LTS edition.
 
 ## Connect
 
@@ -67,8 +67,14 @@ Renewal preserves the original term to prevent duplicate advancement. Terminatio
 WooCommerce and Elementor integrations use the core service. Contact Form 7, WPForms and Gravity Forms ship as separate add-ons.
 Configure host permissions, field mappings and consent before enabling them. [Host setup](docs/integrations.en.md).
 
-The SDK also exposes envelopes, embedded signing sessions, scheduled sends, document observers, branding, certified-copy delivery, notification policies and usage.
-These are SDK APIs, not additional native WordPress screens. Account entitlements and OAuth scopes still apply.
+The following workflows use the bundled SDK. The WordPress connection requests only the scopes shown above.
+
+- **[Envelopes](docs/sdk/ENVELOPES.md)** — Upload each PDF, wait for `metadata_ready`, map signers to documents and estimate the complete envelope. Set a credit ceiling and reuse the same idempotency key on retry. Track each assignment and download the available artifacts.
+- **[Embedded signing](docs/sdk/EMBEDDED_SIGNING.md)** — Register the exact origin and mark an Email or Whatsapp signer as embedded. Use an API key or user session on the server to mint a single-use URL for each iframe opening. Marketplace OAuth cannot mint these sessions. Check the message origin and refetch document status.
+- **[Teams and identity](docs/sdk/WORKSPACE.md)** — Teams control document visibility. Team management needs separate OAuth permissions or an authorized API key. Workspace identity requires an owner outside marketplace OAuth.
+- **[Notifications](docs/sdk/SIGNER_DELIVERY.md)** — Check delivery history, set the signer's language and manage reminders. Subscribed sites can receive `signature_request_delivered` and `signature_request_opened`. Neither event proves a signature.
+
+The SDK also supports [scheduled sends](docs/sdk/SCHEDULED_SENDS.md), observers, branding, certified-copy delivery, notification policies and usage.
 
 - [Every SDK method, input and return value](docs/sdk-reference.md)
 - [All published REST requests, responses and shared schemas](docs/api-payloads.md)
@@ -86,6 +92,7 @@ composer install
 npm ci
 composer check
 npm run start
+npx wp-env run cli wp plugin activate assinafy
 npm run test:php:integration
 npm run test:php:ajax
 npm run test:e2e
