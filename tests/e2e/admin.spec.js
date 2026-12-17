@@ -3,7 +3,8 @@ const path = require( 'node:path' );
 const { execFileSync } = require( 'node:child_process' );
 
 function wp( ...args ) {
-	return execFileSync( process.execPath, [ 'node_modules/@wordpress/env/bin/wp-env', 'run', 'cli', '--env-cwd=wp-content/plugins/assinafy', 'wp', ...args ], { encoding: 'utf8' } );
+	// Keep fixture commands within the CLI memory limit while the browser runs with WooCommerce active.
+	return execFileSync( process.execPath, [ 'node_modules/@wordpress/env/bin/wp-env', 'run', 'cli', '--env-cwd=wp-content/plugins/assinafy', 'wp', '--skip-plugins=woocommerce.latest-stable', ...args ], { encoding: 'utf8' } );
 }
 
 async function login( page ) {
