@@ -56,6 +56,7 @@ final class SdkTransportTest extends TransportTestCase {
 			'add members'                => array( 'teams', 'addMembers', array( 'team-id', array( 'user-id' ) ), 'POST', 'teams/team-id/members', array( 'user_ids' => array( 'user-id' ) ) ),
 			'remove member'              => array( 'teams', 'removeMember', array( 'team-id', 'user-id' ), 'DELETE', 'teams/team-id/members/user-id', null ),
 			'move team contents'         => array( 'teams', 'moveContents', array( 'team-id', null ), 'PUT', 'teams/team-id/move', array( 'team_id' => null ) ),
+			'template team'              => array( 'templates', 'moveToTeam', array( 'template-id', 'team-id' ), 'PUT', 'templates/template-id/team', array( 'team_id' => 'team-id' ) ),
 			'envelope team'              => array( 'envelopes', 'moveToTeam', array( 'envelope-id', 'team-id' ), 'PUT', 'envelopes/envelope-id/team', array( 'team_id' => 'team-id' ) ),
 			'identity'                   => array( 'accounts', 'identity', array(), 'GET', 'customer', null ),
 			'update identity'            => array( 'accounts', 'updateIdentity', array( array( 'name' => 'Example' ) ), 'PUT', 'customer', array( 'name' => 'Example' ) ),
@@ -159,17 +160,19 @@ final class SdkTransportTest extends TransportTestCase {
 			array( array( 'id' => 'signer-id' ) ),
 			AssignmentResource::METHOD_VIRTUAL,
 			array(
-				'copy_receiver_ids' => array( 'copy-signer-id' ),
-				'reminder'          => 'weekly',
+				'copy_receiver_ids'     => array( 'copy-signer-id' ),
+				'reminder'              => 'weekly',
+				'require_scroll_to_end' => true,
 			)
 		);
 
 		$this->assertSame(
 			array(
-				'method'            => 'virtual',
-				'signers'           => array( array( 'id' => 'signer-id' ) ),
-				'copy_receiver_ids' => array( 'copy-signer-id' ),
-				'reminder'          => 'weekly',
+				'method'                => 'virtual',
+				'signers'               => array( array( 'id' => 'signer-id' ) ),
+				'copy_receiver_ids'     => array( 'copy-signer-id' ),
+				'reminder'              => 'weekly',
+				'require_scroll_to_end' => true,
 			),
 			json_decode( (string) FakeHttp::last()['args']['body'], true )
 		);
@@ -308,6 +311,28 @@ final class SdkTransportTest extends TransportTestCase {
 		$this->assertArrayNotHasKey( 'x-api-key', FakeHttp::last_headers() );
 		$this->assertArrayNotHasKey( 'authorization', FakeHttp::last_headers() );
 		$this->assertSame( array( 'parent_origin' => 'https://example.com' ), json_decode( FakeHttp::last()['args']['body'], true ) );
+	}
+
+	/** Continue the public signer flow without adding workspace credentials. */
+	public function test_scroll_confirmation_and_pades_delivery(): void {
+		$config = $this->config();
+		$client = new AssinafyClient( $config, new WpHttpClient( $config ) );
+		$base   = $config->getBaseUrl() . '/';
+		$query  = '?signer-access-code=test-code&scrolled_to_end=true';
+		FakeHttp::queue( 200, '{"status":200,"data":[]}' );
+		$client->signerSession()->sign( 'document-id', 'assignment-id', 'test-code', array(), true );
+		$this->assertSame( $base . 'documents/document-id/assignments/assignment-id' . $query, FakeHttp::last()['url'] );
+		$this->assertArrayNotHasKey( 'x-api-key', FakeHttp::last_headers() );
+
+		FakeHttp::queue( 200, '{"status":200,"data":[]}' );
+		$client->signerDocuments()->signMultiple( 'test-code', array( 'document-id' ), true );
+		$this->assertSame( $base . 'signers/documents/sign-multiple' . $query, FakeHttp::last()['url'] );
+		$this->assertArrayNotHasKey( 'x-api-key', FakeHttp::last_headers() );
+
+		FakeHttp::queue( 200, '%PDF-fixture', array( 'Content-Type' => 'application/pdf' ) );
+		$this->assertSame( '%PDF-fixture', $client->signerDocuments()->downloadFromToken( 'copy-token', true ) );
+		$this->assertSame( $base . 'signers/downloads/copy-token/pades', FakeHttp::last()['url'] );
+		$this->assertArrayNotHasKey( 'x-api-key', FakeHttp::last_headers() );
 	}
 
 	/** Signer document reads use the access code without workspace credentials. */

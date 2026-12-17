@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-12T08:57:39+00:00\n"
-"Project-Id-Version: Assinafy 1.9.0\n"
+"POT-Creation-Date: 2026-12-17T20:53:09+00:00\n"
+"Project-Id-Version: Assinafy 1.10.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/assinafy\n"
 "X-Domain: assinafy\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -1024,11 +1024,11 @@ msgstr ""
 msgid "Not found"
 msgstr ""
 
-#: src/Documents/IdentitySigner.php:28
+#: src/Documents/IdentitySigner.php:33
 msgid "Assinafy returned a different signer. Reload the signer before sending."
 msgstr ""
 
-#: src/Documents/IdentitySigner.php:32
+#: src/Documents/IdentitySigner.php:37
 msgid "Digital certificate signers need a CPF or CNPJ, and biometric signers need a CPF configured in Assinafy."
 msgstr ""
 
@@ -1045,55 +1045,47 @@ msgstr ""
 msgid "This document is being updated by another request. Try again."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:127
-msgid "Signers must be unique, and their signing steps must start at 1 without gaps."
-msgstr ""
-
-#: src/Documents/SendAttempt.php:132
-msgid "A digital certificate signer must have a signing step of their own."
-msgstr ""
-
-#: src/Documents/SendAttempt.php:160
+#: src/Documents/SendAttempt.php:136
 msgid "The uploaded document id could not be saved. Check the Assinafy account before retrying."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:184
+#: src/Documents/SendAttempt.php:160
 msgid "Assinafy returned no assignment id. Retry to check whether signatures were requested."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:205
+#: src/Documents/SendAttempt.php:181
 msgid "The WhatsApp number does not match the signer found by email. Check the contact in Assinafy before sending."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:228
+#: src/Documents/SendAttempt.php:205
 msgid "Assinafy returned no valid signer id."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:236
+#: src/Documents/SendAttempt.php:210
 msgid "Signers must resolve to unique Assinafy contacts."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:253
+#: src/Documents/SendAttempt.php:233
 msgid "The previous upload outcome is unknown. Check the Assinafy account before starting a new send with a new idempotency key."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:275
+#: src/Documents/SendAttempt.php:255
 msgid "This record already mirrors a document. Start a new send without post_id to keep its signature history."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:289
+#: src/Documents/SendAttempt.php:269
 msgid "The local document record could not be created. Nothing was uploaded."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:295
+#: src/Documents/SendAttempt.php:275
 msgid "The integration source could not be saved. Nothing was uploaded."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:301
+#: src/Documents/SendAttempt.php:281
 msgid "The send reservation could not be saved. Nothing was uploaded."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:315
+#: src/Documents/SendAttempt.php:295
 msgid "Upload returned no valid document id. Check the Assinafy account before retrying."
 msgstr ""
 
@@ -1101,23 +1093,23 @@ msgstr ""
 msgid "Connect the plugin to Assinafy before sending a document."
 msgstr ""
 
-#: src/Documents/SendService.php:306
+#: src/Documents/SendService.php:301
 msgid "The signature deadline must be a valid date at least one hour in the future."
 msgstr ""
 
-#: src/Documents/SendService.php:359
+#: src/Documents/SendService.php:354
 msgid "This document is already being sent. Wait for the first attempt to finish."
 msgstr ""
 
-#: src/Documents/SendService.php:381
+#: src/Documents/SendService.php:376
 msgid "Only PDF attachments can be sent for signature."
 msgstr ""
 
-#: src/Documents/SendService.php:392
+#: src/Documents/SendService.php:387
 msgid "The selected attachment has no file on disk."
 msgstr ""
 
-#: src/Documents/SendService.php:404
+#: src/Documents/SendService.php:399
 msgid "Choose a PDF to send: pass either attachment_id or file_path."
 msgstr ""
 
@@ -1129,40 +1121,60 @@ msgstr ""
 msgid "Add at least one signer."
 msgstr ""
 
-#: src/Documents/Signers.php:135
-msgid "Signer steps must be positive whole numbers."
-msgstr ""
-
-#: src/Documents/Signers.php:155
+#: src/Documents/Signers.php:147
 msgid "Every signer field must contain text."
 msgstr ""
 
-#: src/Documents/Signers.php:174
+#: src/Documents/Signers.php:166
 msgid "The signer id is not valid."
 msgstr ""
 
-#: src/Documents/Signers.php:179
+#: src/Documents/Signers.php:171
 msgid "The selected verification method requires matching contact details, or an existing signer id with government ID for digital certificates and biometric verification."
 msgstr ""
 
-#: src/Documents/Signers.php:204
+#: src/Documents/Signers.php:196
 msgid "Every signer needs a name."
 msgstr ""
 
-#: src/Documents/Signers.php:213
+#: src/Documents/Signers.php:205
 msgid "One of the signer email addresses is not valid."
 msgstr ""
 
-#: src/Documents/Signers.php:220
+#: src/Documents/Signers.php:212
 msgid "Every signer needs an email address or a WhatsApp number."
 msgstr ""
 
-#: src/Documents/Signers.php:244
+#: src/Documents/Signers.php:237
 msgid "The signer notification channel must match its verification method; digital certificates and biometric verification support Email or Whatsapp."
 msgstr ""
 
-#: src/Documents/Signers.php:266
+#: src/Documents/Signers.php:259
 msgid "Choose a supported signer verification method: Email, Whatsapp, DigitalCertificate or IdDocumentFaceMatchBasic."
+msgstr ""
+
+#: src/Documents/SigningOrder.php:28
+msgid "Choose a supported signer capacity."
+msgstr ""
+
+#: src/Documents/SigningOrder.php:35
+msgid "Use a boolean for embedded signing and enable it only for Email or Whatsapp verification."
+msgstr ""
+
+#: src/Documents/SigningOrder.php:43
+msgid "Signer steps must be positive whole numbers."
+msgstr ""
+
+#: src/Documents/SigningOrder.php:73
+msgid "Repeat a signer only for two distinct capacities with the same signer ID, verification, notification, signing step and embedding."
+msgstr ""
+
+#: src/Documents/SigningOrder.php:90
+msgid "Set a step for every signer, starting at 1 without gaps."
+msgstr ""
+
+#: src/Documents/SigningOrder.php:95
+msgid "A digital certificate signer must have a signing step of their own."
 msgstr ""
 
 #: src/Documents/SourceReference.php:45
@@ -1231,15 +1243,15 @@ msgstr ""
 msgid "Choose an accessible PDF from this site before enabling the Assinafy form action."
 msgstr ""
 
-#: src/Integrations/Hook.php:216
+#: src/Integrations/Hook.php:219
 msgid "assinafy_send_document expects one array argument."
 msgstr ""
 
-#: src/Integrations/Hook.php:228
+#: src/Integrations/Hook.php:231
 msgid "assinafy_send_document needs either a file_path or an attachment_id."
 msgstr ""
 
-#: src/Integrations/Hook.php:235
+#: src/Integrations/Hook.php:238
 msgid "assinafy_send_document needs at least one signer."
 msgstr ""
 

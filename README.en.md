@@ -13,7 +13,7 @@ Manage contract terms, amendments, renewals and termination in the admin or WP-C
 
 Install the release ZIP through **Plugins → Add New → Upload Plugin**, then activate it.
 A source checkout needs `composer install` to generate `vendor-prefixed`; the release ZIP includes runtime dependencies.
-The plugin uses WordPress HTTP with PHP SDK 3.2.0. PHP follows active/security support windows, without a separate LTS edition.
+The plugin uses WordPress HTTP with PHP SDK 3.3.0. PHP follows active/security support windows, without a separate LTS edition.
 
 ## Connect
 
@@ -49,6 +49,8 @@ See [payloads and recovery states](docs/document-flow.en.md) and [advanced hook 
 | Biometric | `IdDocumentFaceMatchBasic` | `Email` or `Whatsapp` | Existing signer with valid CPF, entitlement, consent and hosted identity flow |
 
 The compose screen supports email signers. Advanced hooks and the bundled SDK expose the other methods.
+In `assinafy_send_document`, set `embedded: true` for embedded Email or Whatsapp signing.
+For two capacities, repeat the same existing `id` with distinct `sign_as` values and identical methods, step and embedding. The contact receives one invitation and signs once.
 A pending identity review must be resolved in Assinafy before certification. WordPress never collects certificate private keys or biometric evidence.
 
 ## Webhooks and contracts

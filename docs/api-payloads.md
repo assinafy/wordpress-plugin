@@ -53,6 +53,9 @@ Retrieve a workspace account the user belongs to.
         }
       }
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "404": {
       "$ref": "#/components/responses/NotFound"
     },
@@ -69,6 +72,11 @@ Retrieve a workspace account the user belongs to.
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "account:read"
+      ]
     }
   ]
 }
@@ -105,6 +113,11 @@ Update a workspace account's profile.
                 "Account"
               ],
               "example": "Account"
+            },
+            "require_mfa": {
+              "description": "Whether the workspace requires two-factor authentication of its members' logins in the dashboard and in Assinafy's own apps; `false` until an owner turns it on. While it is on, a member who has not turned it on is refused the workspace there until they do. API keys and other applications' OAuth tokens are not affected. Turning it on needs two-factor authentication on the requesting owner's own account (`409` `OwnerMfaRequired`). Turning it off asks nothing more of the owner, but the workspace refuses an owner's login without two-factor authentication: turn it off with two-factor authentication on, or with an API key.",
+              "type": "boolean",
+              "example": true
             }
           },
           "type": "object"
@@ -138,6 +151,46 @@ Update a workspace account's profile.
     },
     "400": {
       "$ref": "#/components/responses/ValidationError"
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
+    "409": {
+      "description": "`require_mfa` turned on by an owner without two-factor authentication on their own account (`OwnerMfaRequired`): nothing was changed. Turn it on in the dashboard first.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 409
+                  },
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "OwnerMfaRequired"
+                    ],
+                    "example": "OwnerMfaRequired"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "example": {
+            "status": 409,
+            "data": null,
+            "message": "Turn on two-factor authentication for yourself before requiring it of the workspace members.",
+            "code": "OwnerMfaRequired"
+          }
+        }
+      }
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
@@ -282,6 +335,9 @@ Retrieve account theme information (branding name, colors, and logo URL).
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -292,6 +348,11 @@ Retrieve account theme information (branding name, colors, and logo URL).
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "account:read"
+      ]
     }
   ]
 }
@@ -389,6 +450,9 @@ Download the account logo image binary.
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -399,6 +463,11 @@ Download the account logo image binary.
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "account:read"
+      ]
     }
   ]
 }
@@ -442,7 +511,47 @@ Upload or replace the account logo image.
       "content": {
         "application/json": {
           "schema": {
-            "$ref": "#/components/schemas/Envelope"
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Envelope"
+              },
+              {
+                "properties": {
+                  "data": {
+                    "required": [
+                      "mime_type",
+                      "version",
+                      "updated_at"
+                    ],
+                    "properties": {
+                      "mime_type": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "example": "image/png"
+                      },
+                      "version": {
+                        "description": "The stored file's version.",
+                        "type": "integer",
+                        "example": 1797361154
+                      },
+                      "updated_at": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "format": "date-time",
+                        "example": "2026-12-15T18:59:14Z"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              }
+            ]
           }
         }
       }
@@ -450,8 +559,15 @@ Upload or replace the account logo image.
     "400": {
       "$ref": "#/components/responses/ValidationError"
     },
+    "404": {
+      "$ref": "#/components/responses/NotFound",
+      "description": "The workspace does not exist."
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -487,13 +603,36 @@ Remove the account logo image.
       "content": {
         "application/json": {
           "schema": {
-            "$ref": "#/components/schemas/Envelope"
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Envelope"
+              },
+              {
+                "properties": {
+                  "data": {
+                    "description": "Always empty.",
+                    "type": "array",
+                    "items": [],
+                    "maxItems": 0
+                  }
+                },
+                "type": "object"
+              }
+            ]
           }
         }
       }
     },
+    "404": {
+      "$ref": "#/components/responses/NotFound",
+      "description": "The workspace does not exist."
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -550,6 +689,9 @@ Called with an OAuth application token, this returns exactly one workspace: the 
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -560,6 +702,9 @@ Called with an OAuth application token, this returns exactly one workspace: the 
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": []
     }
   ]
 }
@@ -654,7 +799,7 @@ Create a workspace owned by the authenticated user. Additional workspaces requir
 
 List document activities
 
-List the activities recorded for a document, newest first (`sort=id` for oldest first). Paged: 20 per page by default; the `X-Pagination-Total-Count`, `X-Pagination-Page-Count`, `X-Pagination-Current-Page` and `X-Pagination-Per-Page` headers describe the full list, and a page past the end returns an empty `data`. Each entry carries an event-specific `payload` snapshot (keys vary per event) and the request `origin` (`ip`, `user-agent`). The e-mail delivery events (`signature_request_delivered`, `signature_request_opened`) go to the webhooks subscribed to them only, not into this list.
+List the activities recorded for a document, newest first (`sort=id` for oldest first). Paged: 20 per page by default; the `X-Pagination-Total-Count`, `X-Pagination-Page-Count`, `X-Pagination-Current-Page` and `X-Pagination-Per-Page` headers describe the full list, and a page past the end returns an empty `data`. Each entry carries an event-specific `payload` snapshot (keys vary per event) and the request `origin` (`ip`, `user-agent`). The e-mail delivery events (`signature_request_delivered`, `signature_request_opened`) go to the webhooks subscribed to them only, not into this list. For a `read_only` member, a payload's identity-check `evidence` is left out.
 
 ```json
 {
@@ -749,6 +894,11 @@ List the activities recorded for a document, newest first (`sort=id` for oldest 
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -774,7 +924,7 @@ List the workspace's assignments, oldest first. With an OAuth token the workspac
     {
       "name": "sort",
       "in": "query",
-      "description": "`created_at` (default, oldest first), `expires_at` or `id`; prefix with `-` for descending (`-created_at`, newest first). Unknown values are ignored.",
+      "description": "`created_at` (default, oldest first), `expires_at` or `id`, among the assignment's own columns (not its envelope's or its reminders'); prefix with `-` for descending (`-created_at`, newest first). A value that names none of them is ignored.",
       "schema": {
         "type": "string",
         "example": "-created_at"
@@ -887,6 +1037,11 @@ List the workspace's assignments, oldest first. With an OAuth token the workspac
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -937,7 +1092,7 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
                 ],
                 "properties": {
                   "id": {
-                    "description": "The contact's id. A contact listed twice answers `400`, also when the second id differs only in letter case or a trailing space.",
+                    "description": "The contact's id. A contact listed twice answers `400`, also when the second id differs only in letter case or a trailing space. One exception: a contact who signs in two capacities (a partner signing for two companies) is listed twice, once per capacity: under their id written exactly as the contact's id, each entry with its own `sign_as` given (one of the codes, the two different) and the same `verification_method`, `notification_methods`, `step` and `embedded` (`400` otherwise), and no other entry naming them. They are invited, charged and verified once and sign once: that signature fills both capacities. The answer's `signers` lists them once and, with `virtual`, its `items` has one item for each capacity; the certificate page shows a row for each, and **Get signer capacities** reads each back. With `collect`, each of their fields names its capacity with `sign_as`. Any other repetition answers as above.",
                     "type": "string",
                     "example": "615605f50e968054a5b7c9b8"
                   },
@@ -978,7 +1133,7 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
                     "example": 1
                   },
                   "sign_as": {
-                    "description": "The capacity the signer signs in (\"assinar como\"): a party, a witness, a guarantor… `Sign`, plain signing, when left out or `null`. Any other value prints on the signer's row of the certificate page as the sender's statement (for `Witness`, \"Indicado pelo remetente como testemunha\"); neither the invitation nor the signing page shows it. Fixed once the assignment is created and read back with **Get signer capacities**; no other answer or webhook carries it. Matched exactly; anything else, or two values for one signer, answers `400`.",
+                    "description": "The capacity the signer signs in (\"assinar como\"): a party, a witness, a guarantor… `Sign`, plain signing, when left out or `null`. Any other value prints on the signer's row of the certificate page as the sender's statement (for `Witness`, \"Indicado pelo remetente como testemunha\"); neither the invitation nor the signing page shows it. Fixed once the assignment is created and read back with **Get signer capacities**; no other answer or webhook carries it. Matched exactly; anything else, or two values for one signer, answers `400`, unless the signer is listed twice, once per value, as `id` says.",
                     "type": [
                       "string",
                       "null"
@@ -1016,7 +1171,7 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
               }
             },
             "entries": {
-              "description": "Required for `collect`: field placements per page, at least one field in all (`400` otherwise). In `collect`, every signer listed in `signers` must appear once and own at least one field here; otherwise `400`.",
+              "description": "Required for `collect`: field placements per page, at least one field in all (`400` otherwise). In `collect`, every signer listed in `signers` must appear once (a contact listed twice, once per capacity, as `signers[].id` says) and own at least one field here; otherwise `400`.",
               "type": "array",
               "items": {
                 "required": [
@@ -1044,6 +1199,36 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
                         },
                         "display_settings": {
                           "$ref": "#/components/schemas/DisplaySettings"
+                        },
+                        "sign_as": {
+                          "description": "For a contact listed in `signers` twice, once per capacity, the capacity this field is for: required on each of their fields, one of the two `sign_as` they are listed with, and each of those capacities needs at least one field (`400` otherwise). Ignored for any other signer.",
+                          "type": "string",
+                          "enum": [
+                            "Sign",
+                            "Approve",
+                            "Acknowledge",
+                            "Party",
+                            "Witness",
+                            "Intervening",
+                            "Receipt",
+                            "IssuerEndorserGuarantor",
+                            "IssuerEndorserGuarantorSurety",
+                            "Surety",
+                            "PartySurety",
+                            "JointDebtor",
+                            "PartyJointDebtor",
+                            "ContractingParty",
+                            "ContractedParty",
+                            "Landlord",
+                            "Tenant",
+                            "Buyer",
+                            "Seller",
+                            "AttorneyInFact",
+                            "LegalRepresentative",
+                            "Employer",
+                            "Employee"
+                          ],
+                          "example": "LegalRepresentative"
                         }
                       },
                       "type": "object"
@@ -1058,7 +1243,7 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
               "type": "string"
             },
             "expires_at": {
-              "description": "An ISO 8601 date-time or date, or a Unix time; `null`, the number `0`, an empty string or left out, no expiration. Must be at least one hour in the future and no later than 2106-02-07T06:28:15Z. A UTC offset in the value is honored (`2026-12-31T23:59:59-03:00` is `2027-01-01T02:59:59Z`); a value without one is read as UTC, and a date alone (`2026-12-31`) means 23:59 UTC that day.",
+              "description": "An ISO 8601 date-time or date, or a Unix time; `null`, the number `0`, an empty string or left out, no expiration. Must be at least one hour in the future and no later than 2106-02-07T06:28:15Z. A UTC offset in the value is honored (`2026-12-31T23:59:59-03:00` is `2027-01-01T02:59:59Z`); a value without one is read as UTC, and a date alone (`2026-12-31`) means 23:59 UTC that day. A number, or text that is one, is Unix time in seconds; a value that can't be read as a date, an impossible one such as `2030-02-30` included, answers `400`.",
               "oneOf": [
                 {
                   "type": "string"
@@ -1079,7 +1264,7 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
               }
             },
             "reminder": {
-              "description": "Automatic reminders by e-mail to each signer who hasn't signed: `daily` or `weekly`, counted from the invitation or the last reminder, manual or automatic, up to 5 per signer. They go out on weekdays from 9h to 18h, São Paulo time, only to signers whose notification method is `Email`, and are charged as a manual e-mail reminder. Not on the free plan: `403` with code `PlanRestricted`, and a workspace that moves to it sends none. They stop when the signer signs or stops them from the link each one carries (**Stop automatic reminders**), when the document closes or its deadline passes, and after an e-mail to the signer bounced for good or was reported as spam. Each records `signature_requested` and `signature_reminder_sent`, with the document as the subject. Left out or `null`, none; anything else answers `400`. Set on creation only.",
+              "description": "Automatic reminders by e-mail to each signer who hasn't signed: `daily` or `weekly`, counted from the invitation or the last reminder, manual or automatic, up to 5 per signer. They go out on weekdays from 9h to 18h, São Paulo time, only to signers whose notification methods include `Email` and who have an e-mail address (an invitation that lists no notification method, as older ones may, counts as `Email`), and are charged as a manual e-mail reminder (one the balance can't pay is skipped, and tried again the next hour). Not on the free plan: `403` with code `PlanRestricted`, and a workspace that moves to it sends none. They stop when the signer signs or stops them from the link each one carries (**Stop automatic reminders**), when the document closes or its deadline passes, and while the last e-mail of their request bounced for good or was reported as spam (a later e-mail sent, as a manual reminder to a corrected address, lets them go on). Each records `signature_requested` and `signature_reminder_sent`, with the document as the subject. Left out or `null`, none; anything else answers `400`. Set on creation only.",
               "type": [
                 "string",
                 "null"
@@ -1090,6 +1275,14 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
                 null
               ],
               "example": "weekly"
+            },
+            "require_scroll_to_end": {
+              "description": "`true`: each signer must scroll the document to its end on the signing page before signing. The page holds its signing action until then and signs with `?scrolled_to_end=true`, its statement that the signer did; every signing route, signing several documents at once and with a digital certificate included, refuses this document's signature without it, with `400` and code `ScrollToEndRequired`. The signer's row of the certificate page reads \"O signatário declarou ter percorrido o documento até o fim\": the page's statement, not a proof. `false`, `null` or left out, signing as before; anything but a JSON boolean (text such as `\"true\"` included) answers `400`. Set on creation only; the signing page reads it with `GET /v1/sign?expand=require_scroll_to_end`.",
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "example": false
             },
             "max_total_credits": {
               "description": "Optional ceiling on what this request may spend (`null` or left out, none): refused with `409` and code `CreditCeilingExceeded`, nothing charged, when its `total_credits` is above this. Send the `total_credits` of the last estimate. A value that is not a number of credits, zero or more, answers `400`; numeric text counts, as a form-encoded body sends it.",
@@ -1115,6 +1308,12 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
           },
           "collect": {
             "$ref": "#/components/examples/AssignmentCreateCollect"
+          },
+          "virtual_two_capacities": {
+            "$ref": "#/components/examples/AssignmentCreateVirtualTwoCapacities"
+          },
+          "collect_two_capacities": {
+            "$ref": "#/components/examples/AssignmentCreateCollectTwoCapacities"
           }
         }
       }
@@ -1154,7 +1353,7 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
     },
     "400": {
       "$ref": "#/components/responses/BadRequest",
-      "description": "The body cannot make an assignment: a signer, copy receiver, method, step, page, field, expiration or reminder is missing or invalid, the document is not ready or already has one, or the workspace lacks the documents or credits it needs (e.g. `At least one signer is required.`)."
+      "description": "The body cannot make an assignment: a signer, copy receiver, method, step, page, field, expiration or reminder is missing or invalid, `require_scroll_to_end` is not a JSON boolean, the document is not ready or already has one, or the workspace lacks the documents (`InsufficientDocuments`) or credits (`InsufficientCredits`) it needs (e.g. `At least one signer is required.`)."
     },
     "409": {
       "$ref": "#/components/responses/CreditCeilingExceeded"
@@ -1189,12 +1388,18 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
                 "type": "object"
               }
             ]
+          },
+          "example": {
+            "status": 429,
+            "data": null,
+            "message": "The free plan has reached its daily signer email limit. Try again in 3 hours.",
+            "code": "FreePlanEmailLimit"
           }
         }
       }
     },
     "403": {
-      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent, embedded signing, or automatic reminders (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership, a workspace scheduled for deletion, or a role.",
+      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent, embedded signing, or automatic reminders (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership (`InactiveWorkspaceMember`), a workspace scheduled for deletion, or a role.",
       "content": {
         "application/json": {
           "schema": {
@@ -1218,7 +1423,8 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
                     "enum": [
                       "PlanRestricted",
                       "FreePlanSignerLimit",
-                      "InsufficientScope"
+                      "InsufficientScope",
+                      "InactiveWorkspaceMember"
                     ],
                     "example": "PlanRestricted"
                   }
@@ -1282,6 +1488,11 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
                 "type": "object"
               }
             ]
+          },
+          "example": {
+            "status": 503,
+            "data": null,
+            "message": "Could not reserve email sending capacity. Try again in a moment."
           }
         }
       }
@@ -1299,6 +1510,11 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -1308,7 +1524,7 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
 
 Estimate assignment cost
 
-Estimate the cost of creating an assignment without creating it, returning a cost breakdown and the current account balances. Signer IDs are not required — only the verification/notification method affects cost. Each assignment consumes 1 document from the plan allowance; if exhausted, an extra document is charged from credits (`needs_extra_document` = true). `blocking_reason` may be `PendingPayment`, `InsufficientDocuments` or `InsufficientCredits`.
+Estimate the cost of creating an assignment without creating it, returning a cost breakdown and the current account balances. Signer IDs are not required — only the verification/notification method affects cost, except that a contact listed twice, once per capacity, is priced once when both entries give their `id` (see `signers[].id`). Each assignment consumes 1 document from the plan allowance; if exhausted, an extra document is charged from credits (`needs_extra_document` = true). `blocking_reason` may be `PendingPayment`, `InsufficientDocuments` or `InsufficientCredits`.
 
 ### Pricing
 
@@ -1379,7 +1595,7 @@ Identity document verification, per plan:
                     "example": "Whatsapp"
                   },
                   "sign_as": {
-                    "description": "Checked as **Create assignment** checks it (`400` for anything else); `null` reads as `Sign`; it doesn't change the price.",
+                    "description": "Checked as **Create assignment** checks it (`400` for anything else); `null` or left out reads as `Sign`. It changes the price only for a contact listed twice: two entries that each give their `sign_as` (`Sign` and `Witness`, say) are one contact in two capacities, priced once (see `id`), while an entry that leaves it out beside one that gives it prices two signers.",
                     "type": [
                       "string",
                       "null"
@@ -1410,6 +1626,22 @@ Identity document verification, per plan:
                       "Employee",
                       null
                     ]
+                  },
+                  "step": {
+                    "description": "The signing order, as on **Create assignment**: a `DigitalCertificate` signer must be alone in its step (`400` otherwise). It doesn't change the price.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "example": 1
+                  },
+                  "embedded": {
+                    "description": "Embedded signing, as on **Create assignment**: refused without the Embed plan feature (`403 PlanRestricted`) or with a verification method it doesn't support (`400`, as **Create assignment** lists them). It doesn't change the price.",
+                    "type": "boolean",
+                    "example": false
+                  },
+                  "id": {
+                    "description": "Optional here. A contact listed twice, once per capacity, as **Create assignment** takes them (the contact's id written exactly as it is, each entry with its own `sign_as`), is priced once, as it is charged once. Their two entries must then give the same `verification_method` and `notification_methods`, and the same `step` and `embedded`, read as **Create assignment** reads them (`400` otherwise). With `collect`, each of their fields must then name one of their two capacities, and each capacity needs a field, as **Create assignment** requires (`400` otherwise, also for a field whose `signer_id` is neither text nor a number); no other signer's fields are checked, as before.",
+                    "type": "string",
+                    "example": "615605f50e968054a5b7c9b8"
                   },
                   "notification_methods": {
                     "description": "The notification channel to price — exactly one per signer, subject to the same pairing rules as **Create assignment**. `Whatsapp` costs 0.45 credits per signer. Omit it to have it inferred from `verification_method`.",
@@ -1465,10 +1697,10 @@ Identity document verification, per plan:
     },
     "400": {
       "$ref": "#/components/responses/BadRequest",
-      "description": "The body cannot make an assignment: the same checks of signers, methods and steps as creating it, and the document must be able to take one (e.g. `At least one signer is required.`)."
+      "description": "The body cannot make an assignment: the same checks of signers, methods and steps as creating it (and, for a contact listed twice, once per capacity, of their fields with `collect`), and the document must be able to take one (e.g. `At least one signer is required.`)."
     },
     "403": {
-      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or a role.",
+      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership (`InactiveWorkspaceMember`) or a role.",
       "content": {
         "application/json": {
           "schema": {
@@ -1492,7 +1724,8 @@ Identity document verification, per plan:
                     "enum": [
                       "PlanRestricted",
                       "FreePlanSignerLimit",
-                      "InsufficientScope"
+                      "InsufficientScope",
+                      "InactiveWorkspaceMember"
                     ],
                     "example": "PlanRestricted"
                   }
@@ -1545,6 +1778,11 @@ Identity document verification, per plan:
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -1554,7 +1792,7 @@ Identity document verification, per plan:
 
 Resend signature request
 
-Resend the signature-request notification to a signer of the assignment who has not signed yet, while the document is pending signature. Paid notification methods are charged for each message that goes out.
+Resend the signature-request notification to a signer of the assignment who has not signed yet, while the assignment waits for signatures, before its deadline (`expires_at`). A virtual assignment's signers can be reminded while the document's pages are still being made. Paid notification methods are charged for each message that goes out.
 
 ```json
 {
@@ -1617,7 +1855,7 @@ Resend the signature-request notification to a signer of the assignment who has 
       }
     },
     "400": {
-      "description": "The document is not pending signature or its deadline (`expires_at`) has passed, the signer is not part of the assignment, has already signed, or waits for an earlier signing step; the signer was reminded less than 2 minutes ago, or is being reminded now, or the workspace already reminded them 10 times in the 24 hours since the first of those reminders (one that may have gone out counts; the signer asking for their link again doesn't; for a document of an envelope, a reminder through the envelope or any of its documents counts); or the account lacks credits for the reminder.",
+      "description": "The assignment no longer waits for signatures, the document is closed (certificated, declined, cancelled, expired or failed) or its deadline (`expires_at`) has passed, the signer is not part of the assignment, has already signed, or waits for an earlier signing step; the signer was reminded less than 2 minutes ago, or is being reminded now, or the workspace already reminded them 10 times in the 24 hours since the first of those reminders (one that may have gone out counts; the signer asking for their link again doesn't; for a document of an envelope, a reminder through the envelope or any of its documents counts); or the account lacks credits for the reminder.",
       "content": {
         "application/json": {
           "schema": {
@@ -1676,6 +1914,68 @@ Resend the signature-request notification to a signer of the assignment who has 
       "$ref": "#/components/responses/Forbidden",
       "description": "With a user's token or key, a deactivated membership, a role or an OAuth scope refuses it."
     },
+    "429": {
+      "description": "On the free plan, the daily signer email limit has no room for the e-mail now (`FreePlanEmailLimit`, with `Retry-After` giving the seconds until it has). The e-mail does not go out.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 429
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "The free plan has reached its daily signer email limit. Try again in 3 hours."
+                  },
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "FreePlanEmailLimit"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "503": {
+      "description": "On the free plan, the daily signer email limit could not be checked just now. The e-mail does not go out, but the attempt counts as a reminder, toward both limits under `400`. The next one must meet both: 2 minutes after this one and, if this was the tenth, the end of the 24 hours; it can go at whichever comes later.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 503
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "Could not reserve email sending capacity. Try again in a moment."
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
@@ -1689,6 +1989,11 @@ Resend the signature-request notification to a signer of the assignment who has 
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -1749,9 +2054,12 @@ Estimate the cost of resending the signature request to a signer. The response h
         }
       }
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "404": {
       "$ref": "#/components/responses/NotFound",
-      "description": "The document is not found: not in the workspace, or of a team the member does not see."
+      "description": "The document is not found (not in the workspace, or of a team the member does not see), or the assignment or signer is not on it."
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
@@ -1766,6 +2074,11 @@ Estimate the cost of resending the signature request to a signer. The response h
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -1775,7 +2088,7 @@ Estimate the cost of resending the signature request to a signer. The response h
 
 Reset assignment expiration
 
-Set a new expiration date for an assignment, or remove its expiration by sending `expires_at: null`. Not allowed once the document is closed.
+Set a new expiration date for an assignment, or remove its expiration by sending `expires_at: null`. Not allowed once the document is closed. `404` when the document is not found, or the assignment is not found on it.
 
 ```json
 {
@@ -1803,13 +2116,19 @@ Set a new expiration date for an assignment, or remove its expiration by sending
           ],
           "properties": {
             "expires_at": {
-              "description": "New expiration date (ISO 8601). Must be at least one hour in the future. Send `null` to remove the expiration — the key itself is required. A UTC offset in the value is honored (`2026-12-31T23:59:59-03:00` is `2027-01-01T02:59:59Z`); a value without one is read as UTC, and a date alone (`2026-12-31`) means 23:59 UTC that day.",
-              "type": [
-                "string",
-                "null"
-              ],
-              "format": "date-time",
-              "example": "2026-12-31T23:59:59Z"
+              "description": "An ISO 8601 date-time or date, or a Unix time; `null`, the number `0`, the text `0` or an empty string removes the expiration — the key itself is required. Must be at least one hour in the future and no later than 2106-02-07T06:28:15Z. A UTC offset in the value is honored (`2026-12-31T23:59:59-03:00` is `2027-01-01T02:59:59Z`); a value without one is read as UTC, and a date alone (`2026-12-31`) means 23:59 UTC that day. A number, or text that is one, is Unix time in seconds; a value that can't be read as a date, an impossible one such as `2030-02-30` included, answers `400`.",
+              "example": "2099-12-31T23:59:59Z",
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "type": "object"
@@ -1841,11 +2160,47 @@ Set a new expiration date for an assignment, or remove its expiration by sending
         }
       }
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "400": {
       "$ref": "#/components/responses/ValidationError"
     },
     "404": {
       "$ref": "#/components/responses/NotFound"
+    },
+    "503": {
+      "description": "On the free plan, the daily signer email limit could not be checked while e-mailing the signers: the new expiration is saved already, and the signers not yet e-mailed are not told. Read the assignment before sending it again.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 503
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "Could not reserve email sending capacity. Try again in a moment."
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "example": {
+            "status": 503,
+            "data": null,
+            "message": "Could not reserve email sending capacity. Try again in a moment."
+          }
+        }
+      }
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
@@ -1860,6 +2215,11 @@ Set a new expiration date for an assignment, or remove its expiration by sending
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -1925,7 +2285,8 @@ Evidence is a summary kept by Assinafy (no images or biometrics). `evidence_avai
       "$ref": "#/components/responses/Forbidden"
     },
     "404": {
-      "description": "Assignment, signer or verification not found."
+      "$ref": "#/components/responses/NotFound",
+      "description": "The assignment is not found on this document, or the signer or verification is not found."
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
@@ -1940,6 +2301,11 @@ Evidence is a summary kept by Assinafy (no images or biometrics). `evidence_avai
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -2019,7 +2385,8 @@ One evidence image of a signer identity verification that is `InReview`, for the
       "$ref": "#/components/responses/Forbidden"
     },
     "404": {
-      "description": "Assignment, signer or verification not found, the review is not open, or there is no such image."
+      "$ref": "#/components/responses/NotFound",
+      "description": "The assignment is not found on this document, the signer or verification is not found, the review is not open, or there is no such image."
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
@@ -2158,7 +2525,7 @@ Approves or rejects a signer whose identity verification is `InReview`, while th
       "$ref": "#/components/responses/Forbidden"
     },
     "404": {
-      "description": "Assignment, signer or verification not found.",
+      "description": "The assignment is not found on this document, or the signer or verification is not found.",
       "content": {
         "application/json": {
           "schema": {
@@ -2207,7 +2574,7 @@ Approves or rejects a signer whose identity verification is `InReview`, while th
 
 Get signer capacities
 
-The capacity each signer of the document's assignment signs in, as the sender gave it with `sign_as` on **Create assignment**: `Sign` for a signer given none. In the order **Get document** lists the assignment's signers; an empty list for a document not sent yet. Reachable with the `documents:read` OAuth scope.
+The capacity each signer of the document's assignment signs in, as the sender gave it with `sign_as` on **Create assignment** or **Create document from template**, or on **Create envelope** for every document of the envelope: `Sign` for a signer given none. In the order **Get document** lists the assignment's signers; an empty list for a document not sent yet. A contact listed twice, once per capacity, has an entry for each, one after the other, in the order of their items: as `signers` listed them for `virtual`, as their first fields came in `entries` for `collect`. Reachable with the `documents:read` OAuth scope.
 
 ```json
 {
@@ -2316,6 +2683,11 @@ The capacity each signer of the document's assignment signs in, as the sender ga
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -2342,7 +2714,7 @@ Authenticate with email and password and receive a JWT access token. Returns `40
             "email": {
               "type": "string",
               "format": "email",
-              "example": "person@example.com"
+              "example": "signer@example.com"
             },
             "password": {
               "type": "string",
@@ -2357,7 +2729,7 @@ Authenticate with email and password and receive a JWT access token. Returns `40
   },
   "responses": {
     "200": {
-      "description": "Access token, user and accounts",
+      "description": "Access token, user and accounts; for a user with two-factor authentication on, the challenge to complete instead (`mfa_required`)",
       "content": {
         "application/json": {
           "schema": {
@@ -2369,12 +2741,27 @@ Authenticate with email and password and receive a JWT access token. Returns `40
               {
                 "properties": {
                   "data": {
-                    "$ref": "#/components/schemas/AuthSession"
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/AuthSession"
+                      },
+                      {
+                        "$ref": "#/components/schemas/MfaChallenge"
+                      }
+                    ]
                   }
                 },
                 "type": "object"
               }
             ]
+          },
+          "examples": {
+            "session": {
+              "$ref": "#/components/examples/LoginSession"
+            },
+            "challenge": {
+              "$ref": "#/components/examples/LoginMfaChallenge"
+            }
           }
         }
       }
@@ -2382,9 +2769,12 @@ Authenticate with email and password and receive a JWT access token. Returns `40
     "400": {
       "$ref": "#/components/responses/ValidationError"
     },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized",
+      "description": "Wrong e-mail or password, or no `email` sent."
+    },
     "403": {
-      "$ref": "#/components/responses/Forbidden",
-      "description": "The user has been deactivated (code `UserInactive`)."
+      "$ref": "#/components/responses/UserInactive"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -2414,7 +2804,7 @@ Send the user an email with instructions to reset their password. Used when the 
             "email": {
               "type": "string",
               "format": "email",
-              "example": "person@example.com"
+              "example": "signer@example.com"
             }
           },
           "type": "object"
@@ -2440,7 +2830,7 @@ Send the user an email with instructions to reset their password. Used when the 
                       "email": {
                         "type": "string",
                         "format": "email",
-                        "example": "person@example.com"
+                        "example": "signer@example.com"
                       }
                     },
                     "type": "object"
@@ -2485,7 +2875,7 @@ Reset the user's password using the token received by email. A wrong, expired or
             "email": {
               "type": "string",
               "format": "email",
-              "example": "person@example.com"
+              "example": "signer@example.com"
             },
             "token": {
               "description": "Token received by email.",
@@ -2521,7 +2911,7 @@ Reset the user's password using the token received by email. A wrong, expired or
                       "email": {
                         "type": "string",
                         "format": "email",
-                        "example": "person@example.com"
+                        "example": "signer@example.com"
                       }
                     },
                     "type": "object"
@@ -2567,7 +2957,7 @@ Change the authenticated user's password. The body's `email` must be their own a
             "email": {
               "type": "string",
               "format": "email",
-              "example": "person@example.com"
+              "example": "signer@example.com"
             },
             "password": {
               "description": "The current password.",
@@ -2605,7 +2995,7 @@ Change the authenticated user's password. The body's `email` must be their own a
                       "email": {
                         "type": "string",
                         "format": "email",
-                        "example": "person@example.com"
+                        "example": "signer@example.com"
                       }
                     },
                     "type": "object"
@@ -2647,7 +3037,7 @@ Change the authenticated user's password. The body's `email` must be their own a
 
 Get account identity
 
-Retrieve the workspace's identity: the person or company behind it (CPF or CNPJ, legal name, address and contact). Before an identity is saved, every field is null, and so is every field of `address`. Only the workspace's owner can call it; other members get `403`. Not available to OAuth applications (`403`), whatever their scopes: call it with an API key or a signed-in user's access token.
+Retrieve the workspace's identity: the person or company behind it (CPF or CNPJ, legal name, address and contact). Before an identity is saved, every identity field is null, and so is every field of `address`. Only the workspace's owner can call it; other members get `403`. Not available to OAuth applications (`403`), whatever their scopes: call it with an API key or a signed-in user's access token.
 
 ```json
 {
@@ -2741,7 +3131,7 @@ Only the workspace's owner can call it; other members get `403`. Not available t
             "email": {
               "type": "string",
               "format": "email",
-              "example": "person@example.com"
+              "example": "signer@example.com"
             },
             "municipal_inscription": {
               "description": "Municipal registration.",
@@ -3006,6 +3396,9 @@ List the contract terms tracked on the workspace's documents, most recently upda
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -3016,6 +3409,11 @@ List the contract terms tracked on the workspace's documents, most recently upda
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -3085,6 +3483,9 @@ The contract terms tracked on a document, with `amendments`: the documents that 
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -3095,6 +3496,11 @@ The contract terms tracked on a document, with `amendments`: the documents that 
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -3239,6 +3645,11 @@ Creates the document's contract terms, or changes only the attributes sent (see 
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -3313,6 +3724,9 @@ The family the document belongs to, seen from its root: the contract terms with 
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -3323,6 +3737,11 @@ The family the document belongs to, seen from its root: the contract terms with 
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -3452,6 +3871,11 @@ Starts the contract's next term: `end_date` moves by `renewal_term_months` (12 w
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -3565,6 +3989,11 @@ Closes the contract: its status becomes `terminated` and the lifecycle job stops
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -3739,6 +4168,11 @@ List documents of the workspace, most recently updated first. Every row includes
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -3772,7 +4206,7 @@ Create a document from an uploaded file: PDF, or a Word or OpenDocument text fil
               "format": "binary"
             },
             "team_id": {
-              "description": "Files the document under a team you belong to (owners: any team of the workspace); its members see it, as the team is set up. Left out or `null`, no team: everyone in the workspace sees it, as before.",
+              "description": "Files the document under a team you belong to (owners: any team of the workspace); its members see it, as the team is set up. Left out, `null` or empty, no team: everyone in the workspace sees it, as before.",
               "type": "string"
             }
           },
@@ -3808,6 +4242,10 @@ Create a document from an uploaded file: PDF, or a Word or OpenDocument text fil
     "400": {
       "$ref": "#/components/responses/ValidationError"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden",
+      "description": "`team_id` names a team and the plan does not include Teams (`PlanRestricted`); or a role (a `read_only` member), a deactivated membership or an OAuth scope refuses it."
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
@@ -3821,6 +4259,11 @@ Create a document from an uploaded file: PDF, or a Word or OpenDocument text fil
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -3969,6 +4412,11 @@ Search documents of the workspace, returning a compact representation (no expand
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -4027,6 +4475,9 @@ The supported document statuses and whether a document in each status can be del
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -4037,6 +4488,11 @@ The supported document statuses and whether a document in each status can be del
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -4128,6 +4584,11 @@ Get a document by its ID. `decline_reason` is only present when the access token
     },
     {
       "signerAccessCode": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -4260,6 +4721,11 @@ Delete a document by its ID. Only documents in a deletable status can be removed
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -4331,6 +4797,9 @@ Update a document's name. Only allowed before any assignment is created (i.e. wh
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -4341,6 +4810,11 @@ Update a document's name. Only allowed before any assignment is created (i.e. wh
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -4462,6 +4936,11 @@ Cancel a document out for signature (`pending_signature`) or held for an identit
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -4563,6 +5042,11 @@ Download a document artifact. With a signer access code only `original` is avail
     },
     {
       "signerAccessCode": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -4623,7 +5107,7 @@ Verify a document by its signature hash (found on a signed document) and return 
 
 Move a document to a team
 
-Files the document under a team (`team_id`), or under none (`null`, owners only). An owner moves any document; its sender moves it into a team they belong to. A document of an envelope moves with its envelope.
+Files the document under a team (`team_id`), or under none (`null` or an empty string, owners only). An owner moves any document; its sender moves it into a team they belong to. A document of an envelope is not moved here (`400`): moving its envelope moves it.
 
 ```json
 {
@@ -4678,10 +5162,12 @@ Files the document under a team (`team_id`), or under none (`null`, owners only)
       }
     },
     "400": {
-      "$ref": "#/components/responses/ValidationError"
+      "$ref": "#/components/responses/ValidationError",
+      "description": "`team_id` is not text, names no team of the workspace, or a team the sender does not belong to (in `errors`); or the document is in an envelope, or in a scheduled envelope send with other documents, and the team would change."
     },
     "403": {
-      "$ref": "#/components/responses/Forbidden"
+      "$ref": "#/components/responses/Forbidden",
+      "description": "Not an owner nor the document's sender, or a sender taking it out of its team; `team_id` names a team and the plan does not include Teams (`PlanRestricted`); or a role (a `read_only` member), a deactivated membership or an OAuth scope refuses it."
     },
     "404": {
       "$ref": "#/components/responses/NotFound"
@@ -4699,6 +5185,11 @@ Files the document under a team (`team_id`), or under none (`null`, owners only)
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -4760,6 +5251,9 @@ List the tags attached to a document.
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -4770,6 +5264,11 @@ List the tags attached to a document.
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -4850,6 +5349,9 @@ Replace the full set of tags attached to a document.
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -4860,6 +5362,11 @@ Replace the full set of tags attached to a document.
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -4940,6 +5447,9 @@ Attach one or more tags to a document.
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -4950,6 +5460,11 @@ Attach one or more tags to a document.
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -5023,6 +5538,9 @@ Detach a single tag from a document.
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -5033,6 +5551,11 @@ Detach a single tag from a document.
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -5826,6 +6349,11 @@ The workspace's envelopes, the most recent first: each with its documents in ord
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -5835,7 +6363,7 @@ The workspace's envelopes, the most recent first: each with its documents in ord
 
 Create envelope
 
-Send several documents to the same signers at once. Each document gets its own assignment and keeps its own status, certificate and downloads; one invitation goes to each signer, through the methods sent for them, for all the documents they are on, from the first of them. A send that fails is recorded on that signer's request (`notification_history`) and doesn't undo the envelope: `200` means the envelope was created, not that every invitation was delivered. The envelope is charged as one document, whatever its documents, each signer's notifications and identity check once for the whole envelope, and each digital-certificate signature on every document it is made on. Every document must be uploaded and processed (`metadata_ready`) with no assignment, and every listed signer must be on at least one document. Each document is signed on its virtual page or, with `collect`, on the fields placed on its pages, as on an assignment; a digital-certificate signer signs only virtual documents, alone on each. Needs the Envelopes feature on the workspace's plan (`403` with code `PlanRestricted` otherwise). Free workspaces can use up to three distinct signers across the envelope by default (`403 FreePlanSignerLimit` when the workspace exceeds its limit). A refused request creates and charges nothing; `errors` names every field at fault.
+Send several documents to the same signers at once. Each document gets its own assignment and keeps its own status, certificate and downloads; one invitation goes to each signer, through the methods sent for them, for all the documents they are on, from the first of them. A send that fails is recorded on that signer's request (`notification_history`) and doesn't undo the envelope: `200` means the envelope was created, not that every invitation was delivered. The envelope is charged as one document, whatever its documents, each signer's notifications and identity check once for the whole envelope, and each digital-certificate signature on every document it is made on. Every document must be uploaded and processed (`metadata_ready`) with no assignment, and every listed signer must be on at least one document. Each document is signed on its virtual page or, with `collect`, on the fields placed on its pages, as on an assignment; a digital-certificate signer signs only virtual documents, alone on each. A signer's `sign_as` is the capacity they sign every document of the envelope in, as on an assignment: `Sign`, plain signing, when left out or `null`; any other value prints on their row of each document's certificate page and is read back per document with **Get signer capacities**. Needs the Envelopes feature on the workspace's plan (`403` with code `PlanRestricted` otherwise). Free workspaces can use up to three distinct signers across the envelope by default (`403 FreePlanSignerLimit` when the workspace exceeds its limit). A refused request creates and charges nothing; `errors` names every field at fault.
 
 ```json
 {
@@ -5846,7 +6374,7 @@ Send several documents to the same signers at once. Each document gets its own a
     {
       "name": "Idempotency-Key",
       "in": "header",
-      "description": "Any text, case-sensitive and new for each envelope you mean to create (a UUID, say). Retrying with the same key after a lost response answers the envelope the first request created, and creates and charges nothing, whatever the body says. A key belongs to its workspace and doesn't expire. `409` with code `IdempotencyKeyInUse` if the first request is still running: try again. An empty value counts as no key, as on template documents.",
+      "description": "Any text, case-sensitive and new for each envelope you mean to create (a UUID, say). Retrying with the same key after a lost response answers the envelope the first request created, and creates and charges nothing, whatever the body says. A key belongs to its workspace and doesn't expire; one used for another member's envelope you don't see answers `409` without a code. `409` with code `IdempotencyKeyInUse` if the first request is still running: try again. An empty value counts as no key, as on template documents.",
       "required": false,
       "schema": {
         "type": "string",
@@ -5889,7 +6417,7 @@ Send several documents to the same signers at once. Each document gets its own a
       }
     },
     "400": {
-      "description": "Refused as sent; nothing was created or charged. Each field at fault is an entry of `errors` (a list refused as a whole is not read item by item), an item of a list named by its index (`documents[1].signer_ids`): `name`; `message` (not text); `signers` and `documents` (missing, empty, not a list, or more than 20 signers or 20 documents; `documents` also when its documents hold more than 2,000 fields between them, a virtual document's being one per signer, or more than 100 copy receivers); `signers[i].id` (missing, listed twice, not a signer of the workspace, or on no document); `signers[i].verification_method` (not a code); `signers[i].notification_methods` (not a list of codes); `signers[i].step` (sent at all); `documents[i].id` (missing, listed twice, or a document that can't take the assignment: not found, not `metadata_ready`, or already assigned); `documents[i].method` (other than `virtual` or `collect`); `documents[i].entries` (missing for `collect`, or not a list of pages with fields naming their `signer_id`); `documents[i].expires_at` (not text, a number or null); `documents[i].signer_ids` (missing, not a list of ids, a signer not listed once in `signers`, for `collect` not exactly the signers on its fields, or a digital-certificate signer on a `collect` document or with another signer). A page or field the assignment doesn't find on a `collect` document, a method code the platform doesn't know, a verification and notification that don't pair, a signer without the e-mail or WhatsApp number their method needs, an `embedded` other than `true`, `false`, `1` or `0` (`null` reads as left out, as on an assignment) or set for a signer verified other than by Email or WhatsApp, a balance too low for the envelope, an `expires_at` or `copy_receiver_ids` the assignment refuses, and a document another request assigned or put back into processing meanwhile answer `400` with `message` only, as on an assignment.",
+      "description": "Refused as sent; nothing was created or charged. Each field at fault is an entry of `errors` (a list refused as a whole is not read item by item), an item of a list named by its index (`documents[1].signer_ids`): `name`; `message` (not text); `reminder` (other than `daily`, `weekly` or `null`); `signers` and `documents` (missing, empty, not a list, or more than 20 signers or 20 documents; `documents` also when its documents hold more than 2,000 fields between them, a virtual document's being one per signer, or more than 100 copy receivers); `signers[i].id` (missing, listed twice, not a signer of the workspace, or on no document); `signers[i].verification_method` (not a code); `signers[i].notification_methods` (not a list of codes); `signers[i].step` (sent at all); `signers[i].sign_as` (not one of the codes, matched exactly as on an assignment); `documents[i].id` (missing, listed twice, or a document that can't take the assignment: not found, not `metadata_ready`, or already assigned); `documents[i].method` (other than `virtual` or `collect`); `documents[i].entries` (missing for `collect`, or not a list of pages with fields naming their `signer_id`); `documents[i].expires_at` (not text, a number or null); `documents[i].signer_ids` (missing, not a list of ids, a signer not listed once in `signers`, for `collect` not exactly the signers on its fields, or a digital-certificate signer on a `collect` document or with another signer). A page or field the assignment doesn't find on a `collect` document, a method code the platform doesn't know, a verification and notification that don't pair, a signer without the e-mail or WhatsApp number their method needs, an `embedded` other than `true`, `false`, `1` or `0` (`null` reads as left out, as on an assignment) or set for a signer verified other than by Email or WhatsApp, a balance too low for the envelope, an `expires_at` or `copy_receiver_ids` the assignment refuses, and a document another request assigned or put back into processing meanwhile answer `400` with `message` only, as on an assignment.",
       "content": {
         "application/json": {
           "schema": {
@@ -5920,7 +6448,7 @@ Send several documents to the same signers at once. Each document gets its own a
       "$ref": "#/components/responses/NotFound"
     },
     "409": {
-      "description": "The envelope costs more than `max_total_credits` (`CreditCeilingExceeded`), or another request with this `Idempotency-Key` is still running (`IdempotencyKeyInUse`).",
+      "description": "The envelope costs more than `max_total_credits` (`CreditCeilingExceeded`), or another request with this `Idempotency-Key` is still running (`IdempotencyKeyInUse`); or the key was used for another member's envelope the caller doesn't see (no `code`).",
       "content": {
         "application/json": {
           "schema": {
@@ -5960,6 +6488,75 @@ Send several documents to the same signers at once. Each document gets its own a
         }
       }
     },
+    "429": {
+      "description": "On the free plan, the invitations don't fit the daily signer email limit now (`FreePlanEmailLimit`, with `Retry-After` giving the seconds until they do), or they are more than the whole daily limit, which answers without a code: send to fewer signers at a time. Nothing is created or charged.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 429
+                  },
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "FreePlanEmailLimit"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "example": {
+            "status": 429,
+            "data": null,
+            "message": "The free plan has reached its daily signer email limit. Try again in 3 hours.",
+            "code": "FreePlanEmailLimit"
+          }
+        }
+      }
+    },
+    "503": {
+      "description": "On the free plan, the daily signer email limit could not be checked just now. Nothing is created or charged; try again in a moment.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 503
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "Could not reserve email sending capacity. Try again in a moment."
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "example": {
+            "status": 503,
+            "data": null,
+            "message": "Could not reserve email sending capacity. Try again in a moment."
+          }
+        }
+      }
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
@@ -5973,6 +6570,11 @@ Send several documents to the same signers at once. Each document gets its own a
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -6070,6 +6672,11 @@ What creating the envelope would cost, creating and charging nothing. Takes the 
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -6134,6 +6741,11 @@ One envelope of the workspace: its documents in order, each with its status and 
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -6230,6 +6842,11 @@ Delete an envelope once every document of it is closed: certificated, declined, 
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -6358,6 +6975,11 @@ Rename the envelope, change its message or put its documents in a new order; sen
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -6439,6 +7061,11 @@ The envelope's trail: the activities of every document it has had, one taken out
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -6507,6 +7134,11 @@ One zip, named after the envelope, of the chosen artifact of every document of i
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -6595,6 +7227,11 @@ Cancels every document of the envelope that can still be cancelled, the way dele
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -6748,6 +7385,11 @@ Reminds a signer of the whole envelope at once: one message, the envelope's invi
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -6836,6 +7478,11 @@ What reminding a signer of the whole envelope would cost, sending and charging n
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -6845,7 +7492,7 @@ What reminding a signer of the whole envelope would cost, sending and charging n
 
 Add document to envelope
 
-Add a document to an open envelope for some of its signers. The document is checked as on creation: a `metadata_ready` document of the workspace with no assignment, signed on its virtual page or, with `collect`, on the fields placed in `entries`, with its own `expires_at` and `copy_receiver_ids`. An envelope holds up to 20 documents, and 60 over its life, ones taken out included: past that, adding answers `400` and sends nothing. It charges only its digital-certificate signatures, the envelope having paid for its document and its signers' notifications and identity checks when it was sent, and goes last in the envelope's order; a signer whose identity check the envelope approved is verified on it too. Each chosen signer is sent the envelope's invitation again, through the methods and with the link of their first invitation, now listing the new document, even once the document that invitation was sent from is taken out; the other signers hear nothing. The signers are the envelope's own: no one new joins once it was sent. Needs the Envelopes feature on the workspace's plan, as creating does. A refused request creates and charges nothing; `errors` names every field at fault.
+Add a document to an open envelope for some of its signers. The document is checked as on creation: a `metadata_ready` document of the workspace with no assignment, signed on its virtual page or, with `collect`, on the fields placed in `entries`, with its own `expires_at` and `copy_receiver_ids`. An envelope holds up to 20 documents, and 60 over its life, ones taken out included: past that, adding answers `400` and sends nothing. It charges only its digital-certificate signatures, the envelope having paid for its document and its signers' notifications and identity checks when it was sent, and goes last in the envelope's order; a signer whose identity check the envelope approved is verified on it too, and each signer signs it in the capacity (`sign_as`) the envelope gave them. Each chosen signer is sent the envelope's invitation again, through the methods and with the link of their first invitation, now listing the new document, even once the document that invitation was sent from is taken out; the other signers hear nothing. The signers are the envelope's own: no one new joins once it was sent. Needs the Envelopes feature on the workspace's plan, as creating does. A refused request creates and charges nothing; `errors` names every field at fault.
 
 ```json
 {
@@ -6979,6 +7626,75 @@ Add a document to an open envelope for some of its signers. The document is chec
         }
       }
     },
+    "429": {
+      "description": "On the free plan, the document's invitations don't fit the daily signer email limit now (`FreePlanEmailLimit`, with `Retry-After` giving the seconds until they do), or they are more than the whole daily limit, which answers without a code. Nothing is added or charged.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 429
+                  },
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "FreePlanEmailLimit"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "example": {
+            "status": 429,
+            "data": null,
+            "message": "The free plan has reached its daily signer email limit. Try again in 3 hours.",
+            "code": "FreePlanEmailLimit"
+          }
+        }
+      }
+    },
+    "503": {
+      "description": "On the free plan, the daily signer email limit could not be checked just now. Nothing is added or charged; try again in a moment.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 503
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "Could not reserve email sending capacity. Try again in a moment."
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "example": {
+            "status": 503,
+            "data": null,
+            "message": "Could not reserve email sending capacity. Try again in a moment."
+          }
+        }
+      }
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
@@ -6992,6 +7708,11 @@ Add a document to an open envelope for some of its signers. The document is chec
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -7089,6 +7810,11 @@ Take an open document out of the envelope: it is cancelled as cancelling the env
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -7098,7 +7824,7 @@ Take an open document out of the envelope: it is cancelled as cancelling the env
 
 Move an envelope to a team
 
-Files the envelope and its documents under a team (`team_id`), or under none (`null`, owners only). An owner moves any envelope; its sender moves it into a team they belong to when every document it has held, taken-out ones included, is theirs (`403` otherwise).
+Files the envelope and its documents under a team (`team_id`), or under none (`null` or an empty string, owners only). An owner moves any envelope; its sender moves it into a team they belong to when every document it has held, taken-out ones included, is theirs (`403` otherwise).
 
 ```json
 {
@@ -7156,10 +7882,12 @@ Files the envelope and its documents under a team (`team_id`), or under none (`n
       }
     },
     "400": {
-      "$ref": "#/components/responses/ValidationError"
+      "$ref": "#/components/responses/ValidationError",
+      "description": "`team_id` is not text, names no team of the workspace, or a team the sender does not belong to (in `errors`)."
     },
     "403": {
-      "$ref": "#/components/responses/Forbidden"
+      "$ref": "#/components/responses/Forbidden",
+      "description": "Not an owner nor the envelope's sender, a sender with another member's document in it, or a sender taking it out of its team; `team_id` names a team and the plan does not include Teams (`PlanRestricted`); or a role (a `read_only` member), a deactivated membership or an OAuth scope refuses it."
     },
     "404": {
       "$ref": "#/components/responses/NotFound"
@@ -7177,6 +7905,11 @@ Files the envelope and its documents under a team (`team_id`), or under none (`n
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -7242,6 +7975,13 @@ To find the fields a sender can place on a document or template, list with `incl
         }
       }
     },
+    "403": {
+      "$ref": "#/components/responses/DocumentsReadForbidden"
+    },
+    "404": {
+      "$ref": "#/components/responses/NotFound",
+      "description": "The workspace does not exist."
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
@@ -7255,6 +7995,11 @@ To find the fields a sender can place on a document or template, list with `incl
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -7288,8 +8033,33 @@ Create a field definition in the workspace.
               "example": "Full name"
             },
             "type": {
+              "description": "One of the types `GET /v1/field-types` lists.",
               "type": "string",
               "example": "text"
+            },
+            "choices": {
+              "description": "A pick-one field's options (type `choice`): 2 to 20 different plain texts of up to 100 characters: no line break or other control character, `<`, `>` or HTML entity (`&amp;`), no space at either end, and only characters Windows-1252 has (the certificate prints them in it). Only a `choice` definition has them. Required for a `choice`; ignored for any other type.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "example": [
+                "Mensal",
+                "Anual"
+              ]
+            },
+            "display": {
+              "description": "How a `choice` is shown on the signing page: `menu` (a dropdown, also when left out or `null`) or `radio` (one button per choice, the box placed one line taller per choice). The certificate prints the chosen text either way. Ignored for any other type.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "menu",
+                "radio",
+                null
+              ],
+              "example": "radio"
             },
             "regex": {
               "type": [
@@ -7298,6 +8068,11 @@ Create a field definition in the workspace.
               ]
             },
             "is_required": {
+              "description": "`true` when left out. A required `checkbox` must be ticked.",
+              "type": "boolean"
+            },
+            "is_active": {
+              "description": "`true` when left out.",
               "type": "boolean"
             }
           },
@@ -7331,7 +8106,37 @@ Create a field definition in the workspace.
       }
     },
     "400": {
-      "$ref": "#/components/responses/ValidationError"
+      "description": "A body that isn't an object; a standard type (`signature`, `initial`, `signatureDate`); or, in `errors`, `name` or `type` missing (`Required`), an unknown type, a `name` or `regex` over 255 characters, an invalid `regex`, a `choice` without valid `choices`, or a non-null `display` other than `menu` or `radio` on a `choice` (`Invalid`).",
+      "content": {
+        "application/json": {
+          "schema": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              }
+            ]
+          },
+          "example": {
+            "status": 400,
+            "message": "Give choices as a list of 2 to 20 different texts of up to 100 characters, without line breaks or < and >.",
+            "errors": [
+              {
+                "field": "choices",
+                "code": "Invalid",
+                "message": "Give choices as a list of 2 to 20 different texts of up to 100 characters, without line breaks or < and >."
+              }
+            ]
+          }
+        }
+      }
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden",
+      "description": "Not an owner, or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or the workspace's deletion pending."
+    },
+    "404": {
+      "$ref": "#/components/responses/NotFound",
+      "description": "The workspace does not exist."
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
@@ -7346,6 +8151,11 @@ Create a field definition in the workspace.
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -7397,6 +8207,9 @@ Retrieve a single field definition.
         }
       }
     },
+    "403": {
+      "$ref": "#/components/responses/DocumentsReadForbidden"
+    },
     "404": {
       "$ref": "#/components/responses/NotFound"
     },
@@ -7413,6 +8226,11 @@ Retrieve a single field definition.
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -7422,7 +8240,7 @@ Retrieve a single field definition.
 
 Update field
 
-Update a field definition.
+Update a field definition: only the keys sent change. A standard field cannot be updated; any other pre-defined field (`is_pre_defined`) changes only `is_active` and `is_required`. A field placed on a document or template cannot become or stop being a `checkbox` or a `choice`.
 
 ```json
 {
@@ -7448,6 +8266,38 @@ Update a field definition.
           "properties": {
             "name": {
               "type": "string"
+            },
+            "type": {
+              "description": "One of the types `GET /v1/field-types` lists.",
+              "type": "string",
+              "example": "text"
+            },
+            "is_required": {
+              "description": "A required `checkbox` must be ticked.",
+              "type": "boolean"
+            },
+            "choices": {
+              "description": "A `choice` definition's new options, under the same rules as when created; ignored for any other type.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "example": [
+                "Mensal",
+                "Anual"
+              ]
+            },
+            "display": {
+              "description": "A `choice` definition's look on the signing page: `menu` or `radio` (`null` is `menu`); ignored for any other type.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "menu",
+                "radio",
+                null
+              ]
             },
             "regex": {
               "type": [
@@ -7489,6 +8339,28 @@ Update a field definition.
         }
       }
     },
+    "400": {
+      "description": "A body that is JSON text, a number or a boolean (`Invalid input.`; a list changes nothing, as an empty object); a standard field (`Standard fields cannot be updated.`); a standard `type` (`A standard field type cannot be assigned.`), or one `GET /v1/field-types` doesn't list (`Invalid field type.`); a field in use turned into or out of a `checkbox` or `choice` (`A field in use cannot become or stop being a checkbox or a choice.`); or, in `errors`, a value refused as when created.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              }
+            ]
+          },
+          "example": {
+            "status": 400,
+            "message": "A field in use cannot become or stop being a checkbox or a choice."
+          }
+        }
+      }
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden",
+      "description": "Not an owner, or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or the workspace's deletion pending."
+    },
     "404": {
       "$ref": "#/components/responses/NotFound"
     },
@@ -7505,6 +8377,11 @@ Update a field definition.
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -7564,6 +8441,9 @@ Delete a field definition.
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -7574,6 +8454,11 @@ Delete a field definition.
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -7583,7 +8468,7 @@ Delete a field definition.
 
 Validate field value
 
-Validate an input value against a field definition. Typically called with a signer access code during the signing flow.
+Validate an input value against a field definition. Typically called with a signer access code during the signing flow; with one, a `choice` field is checked against the choices that signer's items were sent with, on any of their documents. Signing checks each item against its own.
 
 ```json
 {
@@ -7611,7 +8496,7 @@ Validate an input value against a field definition. Typically called with a sign
           ],
           "properties": {
             "value": {
-              "description": "The input value to validate. Zero, as a number or as text, is a value; null, `false`, empty text and an empty list are none.",
+              "description": "The input value to validate. Zero, as a number or as text, is a value; null, `false`, empty text and an empty list are none. A `checkbox` takes only `true`, `false` or null; a `choice` one of its `choices`, null or empty text.",
               "example": "400.676.228-36"
             }
           },
@@ -7700,6 +8585,11 @@ Validate an input value against a field definition. Typically called with a sign
     },
     {
       "signerAccessCode": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -7709,7 +8599,7 @@ Validate an input value against a field definition. Typically called with a sign
 
 Validate multiple field values
 
-Validate multiple input values at once. The request body is a JSON array of `{field_id, value}` objects.
+Validate multiple input values at once. The request body is a JSON array of `{field_id, value}` objects. With a signer's access code, a `choice` field is checked against the choices that signer's items were sent with, on any of their documents. Signing checks each item against its own.
 
 ```json
 {
@@ -7736,7 +8626,7 @@ Validate multiple input values at once. The request body is a JSON array of `{fi
                 "example": "63488ffb7adf435aba319787"
               },
               "value": {
-                "description": "The input value to validate. Zero, as a number or as text, is a value; null, `false`, empty text and an empty list are none.",
+                "description": "The input value to validate. Zero, as a number or as text, is a value; null, `false`, empty text and an empty list are none. A `checkbox` takes only `true`, `false` or null; a `choice` one of its `choices`, null or empty text.",
                 "example": "1111111111111"
               }
             },
@@ -7829,6 +8719,11 @@ Validate multiple input values at once. The request body is a JSON array of `{fi
     },
     {
       "signerAccessCode": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -7869,6 +8764,9 @@ List the types a workspace can create field definitions with (`POST /v1/accounts
         }
       }
     },
+    "403": {
+      "$ref": "#/components/responses/DocumentsReadForbidden"
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
@@ -7882,6 +8780,11 @@ List the types a workspace can create field definitions with (`POST /v1/accounts
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -8007,6 +8910,11 @@ Each signer of the document's assignment, in the order **Get document** lists th
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -8051,6 +8959,9 @@ Which document alerts this workspace sends, set by its owners. Every member can 
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -8129,6 +9040,9 @@ Owners only (`403` for other members). Merges the supplied fields: send only `ev
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -8175,6 +9089,9 @@ Which owner-facing document notifications the authenticated user receives by e-m
           }
         }
       }
+    },
+    "403": {
+      "$ref": "#/components/responses/PersonalSettingsForbidden"
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
@@ -8238,6 +9155,9 @@ Merges the supplied map into the authenticated user's preferences. Send only the
     },
     "400": {
       "$ref": "#/components/responses/ValidationError"
+    },
+    "403": {
+      "$ref": "#/components/responses/PersonalSettingsForbidden"
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
@@ -8427,7 +9347,30 @@ Revokes an access or refresh token. A refresh token ends the whole authorization
   },
   "responses": {
     "200": {
-      "description": "Revoked"
+      "description": "Revoked",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Envelope"
+              },
+              {
+                "properties": {
+                  "data": {
+                    "description": "Always empty.",
+                    "type": "array",
+                    "items": [],
+                    "maxItems": 0
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
     },
     "401": {
       "description": "`invalid_client` — the only case that is not reported as success. Every token outcome (revoked, already revoked, unknown, malformed) always returns 200; only failed client authentication returns 401.",
@@ -8514,10 +9457,9 @@ Claims about the user who authorized this token. Requires the openid scope; name
   },
   "security": [
     {
-      "bearerAuth": []
-    },
-    {
-      "apiKeyAuth": []
+      "oauth2": [
+        "openid"
+      ]
     }
   ]
 }
@@ -8588,6 +9530,11 @@ Download the thumbnail image of a document's first page.
     },
     {
       "signerAccessCode": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -8667,6 +9614,11 @@ Download the rendered image of a specific document page.
     },
     {
       "signerAccessCode": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -8766,7 +9718,7 @@ Sends the signer this document's signature request again, by e-mail, with its ex
             "recipient": {
               "description": "The signer's e-mail address, as text.",
               "type": "string",
-              "example": "person@example.com"
+              "example": "signer@example.com"
             }
           },
           "type": "object"
@@ -8820,7 +9772,7 @@ Sends the signer this document's signature request again, by e-mail, with its ex
                       },
                       "recipient": {
                         "type": "string",
-                        "example": "person@example.com"
+                        "example": "signer@example.com"
                       }
                     },
                     "type": "object"
@@ -8957,6 +9909,9 @@ Which document alerts the authenticated user receives as push notifications on t
         }
       }
     },
+    "403": {
+      "$ref": "#/components/responses/PersonalSettingsForbidden"
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
@@ -9019,6 +9974,9 @@ Merges the supplied map into the authenticated user's push preferences. Send onl
     },
     "400": {
       "$ref": "#/components/responses/ValidationError"
+    },
+    "403": {
+      "$ref": "#/components/responses/PersonalSettingsForbidden"
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
@@ -9091,6 +10049,14 @@ Keeps a **Create assignment** request and makes it at `send_at`, as the member w
                 "type": "object"
               }
             },
+            "require_scroll_to_end": {
+              "description": "As in **Create assignment**: a JSON boolean, or `null` or left out for none; anything else answers `400` now, when scheduling.",
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "example": false
+            },
             "expires_at": {
               "description": "As in **Create assignment**, an absolute time (ISO 8601 or a Unix time), or null for none; at least two hours after `send_at`, since the request must still have an hour left when it is made.",
               "oneOf": [
@@ -9138,7 +10104,7 @@ Keeps a **Create assignment** request and makes it at `send_at`, as the member w
       }
     },
     "400": {
-      "description": "`send_at` missing, unreadable, less than an hour or more than 90 days ahead; an `expires_at` less than two hours after it; the document already has an assignment, or a scheduled send pending or being sent; or the request refused as **Estimate assignment cost** refuses it.",
+      "description": "`send_at` missing, unreadable, less than an hour or more than 90 days ahead; an `expires_at` less than two hours after it; the document already has an assignment, or a scheduled send pending or being sent; a `reminder` other than `daily`, `weekly` or `null`; a `require_scroll_to_end` other than `true`, `false` or `null`; or the request refused as **Estimate assignment cost** refuses it.",
       "content": {
         "application/json": {
           "schema": {
@@ -9156,7 +10122,7 @@ Keeps a **Create assignment** request and makes it at `send_at`, as the member w
       }
     },
     "403": {
-      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the workspace is on no active paid plan or contract, or the plan lacks a verification or notification method sent, embedded signing, or automatic reminders (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership, a role, or the workspace's deletion pending.",
+      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the workspace is on no active paid plan or contract, or the plan lacks a verification or notification method sent, embedded signing, or automatic reminders (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership (`InactiveWorkspaceMember`), a role, or the workspace's deletion pending.",
       "content": {
         "application/json": {
           "schema": {
@@ -9180,7 +10146,8 @@ Keeps a **Create assignment** request and makes it at `send_at`, as the member w
                     "enum": [
                       "PlanRestricted",
                       "FreePlanSignerLimit",
-                      "InsufficientScope"
+                      "InsufficientScope",
+                      "InactiveWorkspaceMember"
                     ]
                   }
                 },
@@ -9222,6 +10189,11 @@ Keeps a **Create assignment** request and makes it at `send_at`, as the member w
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -9309,7 +10281,8 @@ The workspace's scheduled sends, assignments and envelopes, newest first, whatev
       }
     },
     "403": {
-      "$ref": "#/components/responses/DocumentsWriteForbidden"
+      "$ref": "#/components/responses/DocumentsWriteForbidden",
+      "description": "An OAuth app's token lacks `documents:read` or `documents:write` (`InsufficientScope`): listing takes both. Also a member deactivated in the workspace (`InactiveWorkspaceMember`), a workspace scheduled for deletion, or an OAuth token of another workspace; a `read_only` member lists them."
     },
     "404": {
       "$ref": "#/components/responses/NotFound",
@@ -9328,6 +10301,12 @@ The workspace's scheduled sends, assignments and envelopes, newest first, whatev
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read",
+        "documents:write"
+      ]
     }
   ]
 }
@@ -9337,7 +10316,7 @@ The workspace's scheduled sends, assignments and envelopes, newest first, whatev
 
 Schedule an envelope
 
-Keeps a **Create envelope** request and makes it at `send_at`, as the member who scheduled it, through the same checks and charges as **Create envelope** then. Nothing is created, sent or charged now, and nothing changes for its documents: each can still be sent at once, and the scheduled send then fails when it goes. One of several moves to another team only with the others (moving everything its team holds), not alone. A document takes one pending scheduled send at a time, counting one being sent. The request is checked now as **Estimate envelope cost** checks it (`403 PlanRestricted` without the Envelopes feature, `403 FreePlanSignerLimit` above the free workspace’s signer limit, `400` with `errors` on the same fields); the balance is checked when it is sent. A job checks every five minutes and makes the sends that are due; failures go as for **Schedule an assignment**: `failed` with the reason, nothing charged, the member who scheduled it e-mailed, or the workspace's active owners if that member has left. An `Idempotency-Key` is not read here: each call keeps one send. An assignment is scheduled on its document (**Schedule an assignment**). Only an active paid plan or a contract schedules, as for **Schedule an assignment**.
+Keeps a **Create envelope** request and makes it at `send_at`, as the member who scheduled it, through the same checks and charges as **Create envelope** then. Nothing is created, sent or charged now, and nothing changes for its documents: each can still be sent at once, and the scheduled send then fails when it goes. One of several moves to another team only with the others (moving everything its team holds), not alone. A document takes one pending scheduled send at a time, counting one being sent. The request is checked now as **Estimate envelope cost** checks it (`403 PlanRestricted` without the Envelopes feature, or automatic reminders for a `reminder` sent, `403 FreePlanSignerLimit` above the free workspace’s signer limit, `400` with `errors` on the same fields); the balance is checked when it is sent. A job checks every five minutes and makes the sends that are due; a send held back by the free plan's daily signer email limit, and a failed one, go as for **Schedule an assignment** (`pending` with `next_attempt_at`; or `failed` with the reason, nothing charged, the member who scheduled it e-mailed, or the workspace's active owners if that member has left). An `Idempotency-Key` is not read here: each call keeps one send. An assignment is scheduled on its document (**Schedule an assignment**). Only an active paid plan or a contract schedules, as for **Schedule an assignment**.
 
 ```json
 {
@@ -9425,7 +10404,7 @@ Keeps a **Create envelope** request and makes it at `send_at`, as the member who
       }
     },
     "403": {
-      "description": "The workspace is on no active paid plan or contract, its plan lacks the Envelopes feature, or a signer's method or embedded signing the plan lacks (`PlanRestricted`); a free workspace exceeds its signer limit (`FreePlanSignerLimit`); or an OAuth app's token lacks `documents:write` (`InsufficientScope`). Also a member deactivated in the workspace, a role, a workspace scheduled for deletion, or an OAuth token of another workspace.",
+      "description": "The workspace is on no active paid plan or contract, its plan lacks the Envelopes feature, or a signer's method or embedded signing the plan lacks (`PlanRestricted`); a free workspace exceeds its signer limit (`FreePlanSignerLimit`); or an OAuth app's token lacks `documents:write` (`InsufficientScope`). Also a member deactivated in the workspace (`InactiveWorkspaceMember`), a role, a workspace scheduled for deletion, or an OAuth token of another workspace.",
       "content": {
         "application/json": {
           "schema": {
@@ -9449,7 +10428,8 @@ Keeps a **Create envelope** request and makes it at `send_at`, as the member who
                     "enum": [
                       "PlanRestricted",
                       "FreePlanSignerLimit",
-                      "InsufficientScope"
+                      "InsufficientScope",
+                      "InactiveWorkspaceMember"
                     ]
                   }
                 },
@@ -9491,6 +10471,11 @@ Keeps a **Create envelope** request and makes it at `send_at`, as the member who
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -9594,6 +10579,11 @@ Cancels a `pending` scheduled send; nothing is sent or charged. A send already b
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -9658,13 +10648,14 @@ Makes a `pending` scheduled send's request now rather than at `send_at`: as **Cr
           },
           "example": {
             "status": 400,
-            "message": "Account does not have enough documents."
+            "message": "Account does not have enough documents.",
+            "code": "InsufficientDocuments"
           }
         }
       }
     },
     "403": {
-      "description": "The workspace's plan lacks a feature the request uses (`PlanRestricted`), the free workspace exceeds its signer limit (`FreePlanSignerLimit`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership, a role, or the workspace's deletion pending. The send stays `pending`.",
+      "description": "The workspace's plan lacks a feature the request uses (`PlanRestricted`), the free workspace exceeds its signer limit (`FreePlanSignerLimit`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership (`InactiveWorkspaceMember`), a role, or the workspace's deletion pending. The send stays `pending`.",
       "content": {
         "application/json": {
           "schema": {
@@ -9688,7 +10679,8 @@ Makes a `pending` scheduled send's request now rather than at `send_at`: as **Cr
                     "enum": [
                       "PlanRestricted",
                       "FreePlanSignerLimit",
-                      "InsufficientScope"
+                      "InsufficientScope",
+                      "InactiveWorkspaceMember"
                     ]
                   }
                 },
@@ -9759,7 +10751,7 @@ Makes a `pending` scheduled send's request now rather than at `send_at`: as **Cr
       }
     },
     "429": {
-      "description": "The free plan's daily signer email limit has no room for its invitations now (`FreePlanEmailLimit`); `Retry-After` gives the seconds until it has. Nothing is charged and the send stays `pending`.",
+      "description": "The free plan's daily signer email limit has no room for its invitations now (`FreePlanEmailLimit`; `Retry-After` gives the seconds until it has), or they are more than the whole daily limit, which answers without a code. Nothing is charged and the send stays `pending`.",
       "content": {
         "application/json": {
           "schema": {
@@ -9788,6 +10780,45 @@ Makes a `pending` scheduled send's request now rather than at `send_at`: as **Cr
                 "type": "object"
               }
             ]
+          },
+          "example": {
+            "status": 429,
+            "data": null,
+            "message": "O plano gratuito atingiu o limite diário de e-mails para signatários. Tente novamente em 3 horas.",
+            "code": "FreePlanEmailLimit"
+          }
+        }
+      }
+    },
+    "503": {
+      "description": "On the free plan, the daily signer email limit could not be checked just now. Nothing is charged and the send stays `pending`; try again in a moment.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 503
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "Could not reserve email sending capacity. Try again in a moment."
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "example": {
+            "status": 503,
+            "data": null,
+            "message": "Could not reserve email sending capacity. Try again in a moment."
           }
         }
       }
@@ -9805,6 +10836,11 @@ Makes a `pending` scheduled send's request now rather than at `send_at`: as **Cr
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -9867,6 +10903,9 @@ List the signers of a workspace.
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -9877,6 +10916,11 @@ List the signers of a workspace.
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -9911,7 +10955,7 @@ Create a signer in the workspace. An undeliverable e-mail returns `400` with cod
             "email": {
               "type": "string",
               "format": "email",
-              "example": "person@example.com"
+              "example": "signer@example.com"
             },
             "whatsapp_phone_number": {
               "description": "E.164; normalized on save. A number written with `+` is read with the country code it names first, and as Brazilian if it isn't valid there; one without `+` is read as a Brazilian area code and number first.",
@@ -9959,6 +11003,9 @@ Create a signer in the workspace. An undeliverable e-mail returns `400` with cod
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -9969,6 +11016,11 @@ Create a signer in the workspace. An undeliverable e-mail returns `400` with cod
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -10026,6 +11078,9 @@ Retrieve a signer's information.
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -10036,6 +11091,11 @@ Retrieve a signer's information.
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -10081,7 +11141,7 @@ Update a signer's information. Only the fields sent change; send just the ones y
               "description": "Can't be changed or cleared while the signer has verified it on an in-flight document, or on a document of an envelope while another of their documents of it is in flight (`400`).",
               "type": "string",
               "format": "email",
-              "example": "person@example.com"
+              "example": "signer@example.com"
             },
             "whatsapp_phone_number": {
               "description": "E.164; normalized on save, and compared after normalizing, so the same number in another format is not a change. A number written with `+` is read with the country code it names first, and as Brazilian if it isn't valid there; one without `+` is read as a Brazilian area code and number first. Can't be changed or cleared while the signer has verified it on an in-flight document, or on a document of an envelope while another of their documents of it is in flight (`400`).",
@@ -10147,6 +11207,11 @@ Update a signer's information. Only the fields sent change; send just the ones y
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -10206,6 +11271,9 @@ Delete a signer.
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -10216,6 +11284,11 @@ Delete a signer.
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -10744,7 +11817,7 @@ Retrieve the document a signer has been invited to sign, using the signer access
     {
       "name": "expand",
       "in": "query",
-      "description": "`envelope` adds the envelope the code belongs to, its id and name, also once the code is closed and when the code's own document was taken out (the code still reaches the rest); `null` for a link outside an envelope or whose envelope was deleted. Without it the document reads as it always has.",
+      "description": "`envelope` adds the envelope the code belongs to, its id and name, also once the code is closed and when the code's own document was taken out (the code still reaches the rest); `null` for a link outside an envelope or whose envelope was deleted. `require_scroll_to_end` adds whether the document was sent asking the signer to scroll it to its end before signing (not once the code is closed). Without them the document reads as it always has.",
       "required": false,
       "style": "form",
       "explode": false,
@@ -10753,7 +11826,8 @@ Retrieve the document a signer has been invited to sign, using the signer access
         "items": {
           "type": "string",
           "enum": [
-            "envelope"
+            "envelope",
+            "require_scroll_to_end"
           ]
         }
       }
@@ -10930,6 +12004,9 @@ Sign a document with input fields (collect method): submit the signer's item val
       "schema": {
         "type": "string"
       }
+    },
+    {
+      "$ref": "#/components/parameters/ScrolledToEnd"
     }
   ],
   "requestBody": {
@@ -10942,8 +12019,7 @@ Sign a document with input fields (collect method): submit the signer's item val
             "required": [
               "itemId",
               "fieldId",
-              "pageId",
-              "value"
+              "pageId"
             ],
             "properties": {
               "itemId": {
@@ -10962,9 +12038,22 @@ Sign a document with input fields (collect method): submit the signer's item val
                 "example": "615213ed81b071f4293b2fc2"
               },
               "value": {
-                "description": "String representation of the value. A `signature` or `initial` item is stamped with the signer's stored image of that type, not with this value. A `signatureDate` item ignores it: the server records the date and time of signing, in UTC-3 (São Paulo time).",
-                "type": "string",
-                "example": "Signed by Sonny Bayer"
+                "description": "String representation of the value (a `number` item also takes a JSON number, and `null` or no `value` leaves an optional item empty); a `checkbox` item takes JSON `true` (ticked) or `false` instead, and a `choice` item one of its field's `choices`, exactly; a required `checkbox` must be `true`. A `signature` or `initial` item is stamped with the signer's stored image of that type, not with this value. A `signatureDate` item ignores it: the server records the date and time of signing, in UTC-3 (São Paulo time).",
+                "example": "Signed by Sonny Bayer",
+                "oneOf": [
+                  {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
               }
             },
             "type": "object"
@@ -11001,7 +12090,7 @@ Sign a document with input fields (collect method): submit the signer's item val
       }
     },
     "400": {
-      "description": "Signer data must be confirmed before signing (virtual assignments; `SignerDataUnconfirmed`), the signer's code was not verified (`EmailVerificationRequired`, `WhatsappVerificationRequired`, `IdentityVerificationRequired`), a digital-certificate signer has not accepted the terms (`TermsNotAccepted`), the signer has no stored `signature` or `initial` image (collect assignments), the signer must sign with a digital certificate through the digital certificate endpoints (`DigitalCertificateRequired`), an entry names a page, field or item that is not one of this signer's, the entries leave out a field the signer must give (named in the message), or the signer's step has not started yet (sequential signing). Nothing is signed when an entry is refused.",
+      "description": "Signer data must be confirmed before signing (virtual assignments; `SignerDataUnconfirmed`), the signer's code was not verified (`EmailVerificationRequired`, `WhatsappVerificationRequired`, `IdentityVerificationRequired`), a digital-certificate signer has not accepted the terms (`TermsNotAccepted`), the signer has no stored `signature` or `initial` image (collect assignments; `SignatureMissing`, `InitialsMissing`), the signer must sign with a digital certificate through the digital certificate endpoints (`DigitalCertificateRequired`), an entry names a page, field or item that is not one of this signer's, an entry's `value` its field refuses (the message says why), the entries leave out a field the signer must give (named in the message), the document was sent with `require_scroll_to_end` and the request has no `scrolled_to_end=true` (`ScrollToEndRequired`), or the signer's step has not started yet (sequential signing). Nothing is signed when an entry is refused.",
       "content": {
         "application/json": {
           "schema": {
@@ -11028,7 +12117,10 @@ Sign a document with input fields (collect method): submit the signer's item val
                       "EmailVerificationRequired",
                       "WhatsappVerificationRequired",
                       "IdentityVerificationRequired",
-                      "TermsNotAccepted"
+                      "TermsNotAccepted",
+                      "SignatureMissing",
+                      "InitialsMissing",
+                      "ScrollToEndRequired"
                     ],
                     "example": "SignerDataUnconfirmed"
                   }
@@ -11266,10 +12358,15 @@ The signer declines to sign the document, giving a reason. Uses the signer acces
 
 Sign multiple documents
 
-Sign several documents in one request, for a signer with multiple pending documents. Each document must be prepared for the **virtual** signature method. A listed document the signer already signed is left as it is. Uses the signer access code.
+Sign several documents in one request, for a signer with multiple pending documents. Each document must be prepared for the **virtual** signature method. A listed document the signer already signed is left as it is. `scrolled_to_end=true` states it for every listed document. Uses the signer access code.
 
 ```json
 {
+  "parameters": [
+    {
+      "$ref": "#/components/parameters/ScrolledToEnd"
+    }
+  ],
   "requestBody": {
     "required": true,
     "content": {
@@ -11326,7 +12423,7 @@ Sign several documents in one request, for a signer with multiple pending docume
       }
     },
     "400": {
-      "description": "A listed document is not a virtual document of this signer, is not pending signature, waits for an earlier signing step, or, for the code of a document of an envelope, is not part of that envelope; the signer must first confirm their data (`SignerDataUnconfirmed`); the signer's code or identity check is not done yet (`EmailVerificationRequired`, `WhatsappVerificationRequired`, `IdentityVerificationRequired`); a digital-certificate signer has not accepted the terms (`TermsNotAccepted`); or the signer signs with a digital certificate (`DigitalCertificateRequired`).",
+      "description": "A listed document is not a virtual document of this signer, is not pending signature, waits for an earlier signing step, or, for the code of a document of an envelope, is not part of that envelope; the signer must first confirm their data (`SignerDataUnconfirmed`); the signer's code or identity check is not done yet (`EmailVerificationRequired`, `WhatsappVerificationRequired`, `IdentityVerificationRequired`); a digital-certificate signer has not accepted the terms (`TermsNotAccepted`); the signer signs with a digital certificate (`DigitalCertificateRequired`); or a listed document was sent with `require_scroll_to_end` and the request has no `scrolled_to_end=true` (`ScrollToEndRequired`, checked for every listed document before any is signed; the message names it and says to sign it from its own link, and one the signer already signed is left as it is). Nothing is signed.",
       "content": {
         "application/json": {
           "schema": {
@@ -11353,7 +12450,8 @@ Sign several documents in one request, for a signer with multiple pending docume
                       "EmailVerificationRequired",
                       "WhatsappVerificationRequired",
                       "IdentityVerificationRequired",
-                      "TermsNotAccepted"
+                      "TermsNotAccepted",
+                      "ScrollToEndRequired"
                     ],
                     "example": "SignerDataUnconfirmed"
                   }
@@ -11856,7 +12954,7 @@ Record that the signer accepted the terms of use. Uses the signer access code.
                           "null"
                         ],
                         "format": "email",
-                        "example": "person@example.com"
+                        "example": "signer@example.com"
                       },
                       "has_accepted_terms": {
                         "type": "boolean",
@@ -12054,7 +13152,7 @@ The signer stops the automatic reminders of their request (Create assignment's `
       }
     },
     "400": {
-      "description": "The signer's step has not started yet (sequential signing), or the access code is missing.",
+      "description": "The signer's step has not started yet (sequential signing), or a user's token or key was sent without an access code.",
       "content": {
         "application/json": {
           "schema": {
@@ -12064,7 +13162,7 @@ The signer stops the automatic reminders of their request (Create assignment's `
       }
     },
     "401": {
-      "description": "No request has this access code.",
+      "description": "No access code nor other credential was sent, or no request has this access code.",
       "content": {
         "application/json": {
           "schema": {
@@ -12965,10 +14063,11 @@ The link in the completion and re-send messages. Valid 7 days in the completion 
     {
       "name": "token",
       "in": "path",
-      "description": "The link token.",
+      "description": "The link token: 64 lowercase hexadecimal characters.",
       "required": true,
       "schema": {
-        "type": "string"
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
       }
     }
   ],
@@ -12985,10 +14084,86 @@ The link in the completion and re-send messages. Valid 7 days in the completion 
       }
     },
     "302": {
-      "description": "Expired or unknown link: redirected to the expired-link page."
+      "description": "Expired or unknown link, or a document not certified yet: redirected to the expired-link page."
     },
     "404": {
-      "description": "`/pades` on a document that has no PAdES version.",
+      "description": "The certified PDF is not in storage, or an `artifactName` query parameter names another artifact than `certificated` or `pades` (`Artifact is not available.`): the link gives only the certified copy.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 404
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "Artifact 'certificated' does not exist."
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "example": {
+            "status": 404,
+            "data": null,
+            "message": "Artifact 'certificated' does not exist."
+          }
+        }
+      }
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": []
+}
+```
+
+## `GET /v1/signers/downloads/{token}/pades`
+
+Download the PAdES version from a sent link
+
+The PAdES version of the document behind a completion or re-send link, on documents that have one. The link is valid as for **Download the certified copy from a sent link**, and an expired or unknown one is redirected the same way.
+
+```json
+{
+  "parameters": [
+    {
+      "name": "token",
+      "in": "path",
+      "description": "The link token: 64 lowercase hexadecimal characters.",
+      "required": true,
+      "schema": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    }
+  ],
+  "responses": {
+    "200": {
+      "description": "The PAdES PDF",
+      "content": {
+        "application/pdf": {
+          "schema": {
+            "type": "string",
+            "format": "binary"
+          }
+        }
+      }
+    },
+    "302": {
+      "description": "Expired or unknown link, or a document not certified yet: redirected to the expired-link page."
+    },
+    "404": {
+      "description": "The document has no PAdES version.",
       "content": {
         "application/json": {
           "schema": {
@@ -13011,6 +14186,11 @@ The link in the completion and re-send messages. Valid 7 days in the completion 
                 "type": "object"
               }
             ]
+          },
+          "example": {
+            "status": 404,
+            "data": null,
+            "message": "Artifact 'pades' does not exist."
           }
         }
       }
@@ -13187,6 +14367,11 @@ Precomputed per-account document-funnel KPIs. `granularity=monthly` (default) re
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "account:read"
+      ]
     }
   ]
 }
@@ -13254,6 +14439,10 @@ The authenticated user's document-funnel KPIs summed across all accounts they cu
       "$ref": "#/components/responses/ValidationError",
       "description": "Invalid month"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden",
+      "description": "An OAuth access token."
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
@@ -13318,6 +14507,9 @@ List the tags of a workspace.
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -13328,6 +14520,11 @@ List the tags of a workspace.
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -13428,6 +14625,9 @@ Create a tag in the workspace. Names are unique per workspace (case-insensitive)
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -13438,6 +14638,11 @@ Create a tag in the workspace. Names are unique per workspace (case-insensitive)
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -13521,6 +14726,9 @@ Update a tag's name or color.
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -13531,6 +14739,11 @@ Update a tag's name or color.
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -13616,6 +14829,11 @@ Delete a tag. Pass `?force=true` to detach it from any documents/templates it is
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:write"
+      ]
     }
   ]
 }
@@ -13625,7 +14843,7 @@ Delete a tag. Pass `?force=true` to detach it from any documents/templates it is
 
 List teams
 
-The workspace's teams, by name. A document or envelope filed under a team is seen by its members (or only by its sender, as the team is set up) and by owners. Requires the `teams:read` OAuth scope.
+The workspace's teams, by name. A document or envelope filed under a team is seen by its members (or only by its sender, as the team is set up) and by owners; a template filed under a team by all its members, whatever the team's visibility, and by owners. Requires the `teams:read` OAuth scope.
 
 ```json
 {
@@ -13678,6 +14896,11 @@ The workspace's teams, by name. A document or envelope filed under a team is see
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "teams:read"
+      ]
     }
   ]
 }
@@ -13768,6 +14991,11 @@ Owners only. Requires the `teams:write` OAuth scope.
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "teams:write"
+      ]
     }
   ]
 }
@@ -13864,6 +15092,11 @@ Owners only. Requires the `teams:write` OAuth scope.
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "teams:write"
+      ]
     }
   ]
 }
@@ -13873,7 +15106,7 @@ Owners only. Requires the `teams:write` OAuth scope.
 
 Delete team
 
-Owners only. A team that still has documents or envelopes answers 409: move them first, or give `team_id` to move them in the same call. Requires the `teams:write` OAuth scope.
+Owners only. A team that still has documents, envelopes or templates answers 409: move them first, or give `team_id` to move them in the same call. Requires the `teams:write` OAuth scope.
 
 ```json
 {
@@ -13942,7 +15175,32 @@ Owners only. A team that still has documents or envelopes answers 409: move them
       "$ref": "#/components/responses/NotFound"
     },
     "409": {
-      "description": "The team still has documents or envelopes, and no `team_id` was given."
+      "description": "The team still has documents, envelopes or templates, and no `team_id` was given.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 409
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "This team still has documents, envelopes or templates: move them first."
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
@@ -13957,6 +15215,11 @@ Owners only. A team that still has documents or envelopes answers 409: move them
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "teams:write"
+      ]
     }
   ]
 }
@@ -13966,7 +15229,7 @@ Owners only. A team that still has documents or envelopes answers 409: move them
 
 Move everything a team holds
 
-Owners only. Files every document and envelope of the team under another team (`team_id`), or under none (`null`, never an empty string), where the whole workspace sees them. Moving into a team needs the plan's Teams; taking them out does not. Scheduled sends of the moved documents still go at their time. Requires the `teams:write` OAuth scope.
+Owners only. Files every document, envelope and template of the team under another team (`team_id`), or under none (`null`, never an empty string), where the whole workspace sees them. Moving into a team needs the plan's Teams; taking them out does not. Scheduled sends of the moved documents still go at their time. Requires the `teams:write` OAuth scope.
 
 ```json
 {
@@ -14026,6 +15289,10 @@ Owners only. Files every document and envelope of the team under another team (`
                       "envelopes": {
                         "type": "integer",
                         "example": 2
+                      },
+                      "templates": {
+                        "type": "integer",
+                        "example": 3
                       }
                     },
                     "type": "object"
@@ -14062,6 +15329,11 @@ Owners only. Files every document and envelope of the team under another team (`
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "teams:write"
+      ]
     }
   ]
 }
@@ -14168,6 +15440,11 @@ Owners only. Answers the team and, for each member added, their credentials and 
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "teams:write"
+      ]
     }
   ]
 }
@@ -14246,6 +15523,11 @@ Owners only. Requires the `teams:write` OAuth scope.
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "teams:write"
+      ]
     }
   ]
 }
@@ -14426,11 +15708,14 @@ The `status` field of a template is one of:
 
 | Status | Description |
 |--------|-------------|
-| `uploading` | The template is being uploaded. |
-| `uploaded` | The template has been uploaded. |
-| `processing` | The template is being processed. |
-| `ready` | The template is ready to use. |
-| `failed` | The template processing has failed. |
+| `New` | The template is created, before its file is stored. |
+| `Uploading` | The template is being uploaded. |
+| `Uploaded` | The template has been uploaded. |
+| `Processing` | The template is being processed. |
+| `Ready` | The template is ready to use. |
+| `Failed` | The template processing has failed. |
+
+In a workspace with teams, a template filed under a team the member does not belong to is left out unless they created it (a team's templates are seen by all its members, whatever its visibility), as are documents out of their sight.
 
 ```json
 {
@@ -14440,6 +15725,32 @@ The `status` field of a template is one of:
     },
     {
       "$ref": "#/components/parameters/Search"
+    },
+    {
+      "name": "status",
+      "in": "query",
+      "description": "Comma-separated statuses, as `status` spells them (the first letter's case is free), e.g. `Ready`; a status that does not exist answers `400`. A number is read as the status's number: `1` `Uploading`, `2` `Uploaded`, `3` `Processing`, `4` `Ready`, `5` `Failed` (another number matches none), and `0` `New` within a list (`0,4`); `0` alone, like an empty value, filters nothing.",
+      "schema": {
+        "type": "string",
+        "example": "Ready"
+      }
+    },
+    {
+      "name": "tags",
+      "in": "query",
+      "description": "Comma-separated tag IDs; returns the templates having ALL listed tags, none when one is not a tag of the workspace.",
+      "schema": {
+        "type": "string"
+      }
+    },
+    {
+      "name": "sort",
+      "in": "query",
+      "description": "`name` or `updated_at`, ascending; prefix with `-` for descending (`-updated_at`, the default). Other values are ignored.",
+      "schema": {
+        "type": "string",
+        "example": "-updated_at"
+      }
     },
     {
       "$ref": "#/components/parameters/Page"
@@ -14475,6 +15786,139 @@ The `status` field of a template is one of:
         }
       }
     },
+    "400": {
+      "description": "A `status` that does not exist.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 400
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "common\\\\resources\\\\TemplateStatus: the code 'Archived' does not exist."
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "templates:read"
+      ]
+    }
+  ]
+}
+```
+
+## `PUT /v1/accounts/{accountId}/templates/{templateId}/team`
+
+Move a template to a team
+
+Files the template under a team (`team_id`), or under none (`null` or an empty string, owners only). An owner moves any template; its creator moves it into a team they belong to. Documents sent from it afterwards go under its new team; those already sent stay where they are. Requires the `templates:write` OAuth scope.
+
+```json
+{
+  "parameters": [
+    {
+      "$ref": "#/components/parameters/AccountId"
+    },
+    {
+      "name": "templateId",
+      "in": "path",
+      "description": "The template ID.",
+      "required": true,
+      "schema": {
+        "type": "string"
+      }
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "required": [
+            "team_id"
+          ],
+          "properties": {
+            "team_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      }
+    }
+  },
+  "responses": {
+    "200": {
+      "description": "The template",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Envelope"
+              },
+              {
+                "properties": {
+                  "data": {
+                    "$ref": "#/components/schemas/Template"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "400": {
+      "$ref": "#/components/responses/ValidationError",
+      "description": "`team_id` missing, not text, naming no team of the workspace, or a team the creator does not belong to (in `errors`)."
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden",
+      "description": "Not an owner nor the template's creator, or its creator taking it out of its team; `team_id` names a team and the plan does not include Teams (`PlanRestricted`); or a role (a `read_only` member), a deactivated membership or an OAuth scope refuses it."
+    },
+    "404": {
+      "$ref": "#/components/responses/NotFound",
+      "description": "The template is not in the workspace, or is filed under a team the member does not see (`Template not found.`)."
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
@@ -14488,6 +15932,11 @@ The `status` field of a template is one of:
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "templates:write"
+      ]
     }
   ]
 }
@@ -14555,7 +16004,7 @@ Generate a new document from a template. The request is checked (roles, fields, 
                   "email": {
                     "description": "Used when `id` is not sent: the account's signer with this email is reused, or a new one is created with `name`. A signer whose address was recorded as typed by them while confirming their data is not reused.",
                     "type": "string",
-                    "example": "person@example.com"
+                    "example": "signer@example.com"
                   },
                   "name": {
                     "description": "Full name for a signer created from `email`.",
@@ -14597,13 +16046,47 @@ Generate a new document from a template. The request is checked (roles, fields, 
                     "description": "Positive integer that controls signing order. Signers sharing the same step sign in parallel; a step activates only after every signer in the previous step has signed. If supplied for any role it must be supplied for all, forming a contiguous sequence starting at 1. Copy receivers ignore this field.",
                     "type": "integer",
                     "example": 1
+                  },
+                  "sign_as": {
+                    "description": "The capacity this role's signer signs in, as **Create assignment** takes it: `Sign`, plain signing, when left out or `null`; any other value prints on the signer's row of the certificate page as the sender's statement, and is read back with **Get signer capacities** once the assignment is created. Matched exactly; anything else answers `400` before any document is made, and so does an `id` sent with it that is empty or neither text nor a number. Copy receivers ignore this field.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "Sign",
+                      "Approve",
+                      "Acknowledge",
+                      "Party",
+                      "Witness",
+                      "Intervening",
+                      "Receipt",
+                      "IssuerEndorserGuarantor",
+                      "IssuerEndorserGuarantorSurety",
+                      "Surety",
+                      "PartySurety",
+                      "JointDebtor",
+                      "PartyJointDebtor",
+                      "ContractingParty",
+                      "ContractedParty",
+                      "Landlord",
+                      "Tenant",
+                      "Buyer",
+                      "Seller",
+                      "AttorneyInFact",
+                      "LegalRepresentative",
+                      "Employer",
+                      "Employee",
+                      null
+                    ],
+                    "example": "Witness"
                   }
                 },
                 "type": "object"
               }
             },
             "editor_fields": {
-              "description": "Values for the fields placed on the template's `Editor` role, baked into the generated document. The `Editor` role takes no `signers` entry: it is filled only through this list. Every field placed on it needs an entry with a non-empty `value` (`400` otherwise); when it has no fields, send nothing. A CPF field's value written in digits must be a valid CPF (`400` naming the field); other text is stamped as given. In `signers`, every `Signer` role needs an entry (`400` otherwise), and a `CopyReceiver` role takes an entry only for someone who should receive the certified document; a copy receiver's `verification_method`, `notification_methods` and `step` are ignored.",
+              "description": "Values for the fields placed on the template's `Editor` role, baked into the generated document. The `Editor` role takes no `signers` entry: it is filled only through this list. Every field placed on it needs an entry with a non-empty `value` (`400` otherwise); when it has no fields, send nothing. A CPF field's value written in digits must be a valid CPF (`400` naming the field); other text is stamped as given. In `signers`, every `Signer` role needs an entry (`400` otherwise), and a `CopyReceiver` role takes an entry only for someone who should receive the certified document; a copy receiver's `verification_method`, `notification_methods`, `step` and `sign_as` are ignored.",
               "type": "array",
               "items": {
                 "required": [
@@ -14636,20 +16119,29 @@ Generate a new document from a template. The request is checked (roles, fields, 
               "example": "Message to the signers"
             },
             "expires_at": {
-              "description": "Assignment expiration date (ISO 8601). No expiration by default. Must be at least one hour in the future. A UTC offset in the value is honored (`2026-12-31T23:59:59-03:00` is `2027-01-01T02:59:59Z`); a value without one is read as UTC, and a date alone (`2026-12-31`) means 23:59 UTC that day.",
-              "type": "string",
-              "format": "date-time",
-              "example": "2024-07-30T23:59:00Z"
+              "description": "The assignment's expiration: an ISO 8601 date-time or date, or a Unix time; `null`, the number `0`, an empty string or left out, no expiration. Must be at least one hour in the future and no later than 2106-02-07T06:28:15Z. A UTC offset in the value is honored (`2026-12-31T23:59:59-03:00` is `2027-01-01T02:59:59Z`); a value without one is read as UTC, and a date alone (`2026-12-31`) means 23:59 UTC that day. A number, or text that is one, is Unix time in seconds; a value that can't be read as a date, an impossible one such as `2030-02-30` included, answers `400`.",
+              "example": "2099-12-31T23:59:59Z",
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "tags": {
-              "description": "Tag names to attach to the new document. Names that don't exist are auto-created. The template's default-document-tags are always applied; values here are merged on top (duplicates removed).",
+              "description": "Tag names to attach to the new document. Names that don't exist are auto-created; one a new tag can't take (over 64 characters once trimmed, each run of whitespace counted as one space) answers `400` with `errors`, before any document is made; the entry names the field `name`. The template's default-document-tags are always applied; values here are merged on top (duplicates removed).",
               "type": "array",
               "items": {
                 "type": "string"
               }
             },
             "team_id": {
-              "description": "Files the document under a team you belong to (owners: any team of the workspace); its members see it, as the team is set up. Left out or `null`, no team: everyone in the workspace sees it, as before.",
+              "description": "Files the document under a team you belong to (owners: any team of the workspace); its members see it, as the team is set up. Left out, `null` or an empty string, no team: everyone in the workspace sees it, as before. A template filed under a team files every document sent from it under that team instead, one the sender must belong to (owners: any): leave `team_id` out or name that team; another team answers `400`.",
               "type": [
                 "string",
                 "null"
@@ -14692,13 +16184,13 @@ Generate a new document from a template. The request is checked (roles, fields, 
     },
     "400": {
       "$ref": "#/components/responses/BadRequest",
-      "description": "The roles, signers, methods or editor fields sent cannot make a document, or the workspace lacks the documents or credits it needs (e.g. `Signer id or email is required.`). A field error comes with `errors`; a refused CPF is named in `message`."
+      "description": "The roles, signers, methods or editor fields sent cannot make a document, `team_id` names no team of the workspace, one the member does not belong to, or another team than the template's (`A document from a template filed under a team goes under that team.`), the template's team is not one the member belongs to, or the workspace lacks the documents (`InsufficientDocuments`) or credits (`InsufficientCredits`) it needs (e.g. `Signer id or email is required.`). A field refused by name, such as an attribute it doesn't take, `tags` or `team_id`, comes with `errors`; a refused signer, role or editor field (`Invalid email.`, `Name is required.`) carries `message` only, and a refused CPF is named in `message`. A `Signer` role's `sign_as` that isn't one of the codes answers `sign_as must be one of: …`, and an `id` sent with it that is empty or neither text nor a number `Signer ID must be a string.`; a copy receiver's `sign_as` is ignored."
     },
     "404": {
       "$ref": "#/components/responses/NotFound"
     },
     "409": {
-      "description": "The request costs more than `max_total_credits` (`CreditCeilingExceeded`), or another request with this `Idempotency-Key` is still running (`IdempotencyKeyInUse`).",
+      "description": "The request costs more than `max_total_credits` (`CreditCeilingExceeded`), or another request with this `Idempotency-Key` is still running (`IdempotencyKeyInUse`). With no `code`: the `Idempotency-Key` already made a document the member does not see (`This Idempotency-Key was already used for another request.`), or the template moved to another team while the document was being made (`The template moved to another team meanwhile: try again.`), and nothing is sent.",
       "content": {
         "application/json": {
           "schema": {
@@ -14739,7 +16231,7 @@ Generate a new document from a template. The request is checked (roles, fields, 
       }
     },
     "403": {
-      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or a role.",
+      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent, or Teams for a `team_id` sent (`PlanRestricted`), as for any document sent from a template filed under a team, or an OAuth app's token lacks `templates:write` (`InsufficientScope`); also a deactivated membership (`InactiveWorkspaceMember`) or a role.",
       "content": {
         "application/json": {
           "schema": {
@@ -14763,7 +16255,8 @@ Generate a new document from a template. The request is checked (roles, fields, 
                     "enum": [
                       "PlanRestricted",
                       "FreePlanSignerLimit",
-                      "InsufficientScope"
+                      "InsufficientScope",
+                      "InactiveWorkspaceMember"
                     ],
                     "example": "PlanRestricted"
                   }
@@ -14788,6 +16281,11 @@ Generate a new document from a template. The request is checked (roles, fields, 
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "templates:write"
+      ]
     }
   ]
 }
@@ -14797,7 +16295,7 @@ Generate a new document from a template. The request is checked (roles, fields, 
 
 Estimate document-from-template cost
 
-Estimate the cost of creating a document from a template without creating it. Contact information is not required — only the role_id and optionally a verification or notification method are needed. Each document always consumes 1 document from the plan's monthly allowance; if exhausted, the ExtraDocument cost is charged from credits (needs_extra_document = true). blocking_reason may be PendingPayment, InsufficientDocuments, or InsufficientCredits.
+Estimate the cost of creating a document from a template without creating it. Contact information is not required — only the role_id and optionally a verification or notification method are needed. Each document always consumes 1 document from the plan's monthly allowance; if exhausted, the ExtraDocument cost is charged from credits (needs_extra_document = true). blocking_reason may be PendingPayment, InsufficientDocuments, or InsufficientCredits. Teams are not checked here: once the workspace's plan lacks Teams, sending from a template filed under a team answers `403` (`PlanRestricted`).
 
 ```json
 {
@@ -14857,6 +16355,39 @@ Estimate the cost of creating a document from a template without creating it. Co
                     "example": [
                       "Whatsapp"
                     ]
+                  },
+                  "sign_as": {
+                    "description": "Checked as **Create document from template** checks it (`400` for anything else); `null` reads as `Sign`; it doesn't change the price.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "Sign",
+                      "Approve",
+                      "Acknowledge",
+                      "Party",
+                      "Witness",
+                      "Intervening",
+                      "Receipt",
+                      "IssuerEndorserGuarantor",
+                      "IssuerEndorserGuarantorSurety",
+                      "Surety",
+                      "PartySurety",
+                      "JointDebtor",
+                      "PartyJointDebtor",
+                      "ContractingParty",
+                      "ContractedParty",
+                      "Landlord",
+                      "Tenant",
+                      "Buyer",
+                      "Seller",
+                      "AttorneyInFact",
+                      "LegalRepresentative",
+                      "Employer",
+                      "Employee",
+                      null
+                    ]
                   }
                 },
                 "type": "object"
@@ -14893,7 +16424,7 @@ Estimate the cost of creating a document from a template without creating it. Co
       }
     },
     "400": {
-      "description": "The roles, signers or methods sent cannot make a document (the same rules as creating it).",
+      "description": "The roles, signers or methods sent cannot make a document (the same rules as creating it), such as a `Signer` role's `sign_as` that isn't one of the codes (`sign_as must be one of: …`); a copy receiver's `sign_as` is ignored.",
       "content": {
         "application/json": {
           "schema": {
@@ -14921,7 +16452,7 @@ Estimate the cost of creating a document from a template without creating it. Co
       }
     },
     "403": {
-      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership or a role.",
+      "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent (`PlanRestricted`), or an OAuth app's token lacks `templates:write` (`InsufficientScope`); also a deactivated membership (`InactiveWorkspaceMember`) or a role.",
       "content": {
         "application/json": {
           "schema": {
@@ -14945,7 +16476,8 @@ Estimate the cost of creating a document from a template without creating it. Co
                     "enum": [
                       "PlanRestricted",
                       "FreePlanSignerLimit",
-                      "InsufficientScope"
+                      "InsufficientScope",
+                      "InactiveWorkspaceMember"
                     ],
                     "example": "PlanRestricted"
                   }
@@ -14958,7 +16490,7 @@ Estimate the cost of creating a document from a template without creating it. Co
       }
     },
     "404": {
-      "description": "The template is not in the workspace, or the workspace does not exist.",
+      "description": "The template is not in the workspace, or is filed under a team the member does not see, or the workspace does not exist.",
       "content": {
         "application/json": {
           "schema": {
@@ -14998,6 +16530,11 @@ Estimate the cost of creating a document from a template without creating it. Co
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "templates:write"
+      ]
     }
   ]
 }
@@ -15013,7 +16550,7 @@ Returns the profile of the user owning the access token. Not available to OAuth 
 {
   "responses": {
     "200": {
-      "description": "The current user",
+      "description": "The current user and their workspaces",
       "content": {
         "application/json": {
           "schema": {
@@ -15025,7 +16562,7 @@ Returns the profile of the user owning the access token. Not available to OAuth 
               {
                 "properties": {
                   "data": {
-                    "$ref": "#/components/schemas/AuthUser"
+                    "$ref": "#/components/schemas/UserWithAccounts"
                   }
                 },
                 "type": "object"
@@ -15037,6 +16574,9 @@ Returns the profile of the user owning the access token. Not available to OAuth 
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -15093,6 +16633,9 @@ Retrieve the account's oldest webhook endpoint — which events it is subscribed
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -15103,6 +16646,11 @@ Retrieve the account's oldest webhook endpoint — which events it is subscribed
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "account:read"
+      ]
     }
   ]
 }
@@ -15159,7 +16707,7 @@ Update the account's oldest webhook endpoint (creating it if the account has non
               "description": "Email that receives important webhook-communication notices.",
               "type": "string",
               "format": "email",
-              "example": "person@example.com"
+              "example": "signer@example.com"
             }
           },
           "type": "object"
@@ -15197,6 +16745,9 @@ Update the account's oldest webhook endpoint (creating it if the account has non
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -15207,6 +16758,11 @@ Update the account's oldest webhook endpoint (creating it if the account has non
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "webhooks:write"
+      ]
     }
   ]
 }
@@ -15252,6 +16808,9 @@ Deactivate the account's oldest webhook endpoint. While inactive, no events are 
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -15262,6 +16821,11 @@ Deactivate the account's oldest webhook endpoint. While inactive, no events are 
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "webhooks:write"
+      ]
     }
   ]
 }
@@ -15305,6 +16869,9 @@ List all available event types that can be subscribed to via webhooks. Requires 
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -15315,6 +16882,11 @@ List all available event types that can be subscribed to via webhooks. Requires 
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -15433,6 +17005,11 @@ Retrieve the delivery history for webhooks sent to the account's endpoints — u
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -15495,6 +17072,9 @@ Sends the entry's event to the entry's endpoint once, now, even while the endpoi
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -15505,6 +17085,11 @@ Sends the entry's event to the entry's endpoint once, now, even while the endpoi
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "webhooks:write"
+      ]
     }
   ]
 }
@@ -15564,6 +17149,9 @@ List the account's webhook endpoints, oldest first. Requires the `account:read` 
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -15574,6 +17162,11 @@ List the account's webhook endpoints, oldest first. Requires the `account:read` 
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "account:read"
+      ]
     }
   ]
 }
@@ -15613,7 +17206,7 @@ Register a URL to receive the account's webhook events. An account can have 1 en
               "description": "Contact email for delivery-failure notices.",
               "type": "string",
               "format": "email",
-              "example": "person@example.com"
+              "example": "signer@example.com"
             },
             "events": {
               "description": "Event types to deliver (see `GET /v1/webhooks/event-types`).",
@@ -15691,7 +17284,7 @@ Register a URL to receive the account's webhook events. An account can have 1 en
     },
     "403": {
       "$ref": "#/components/responses/Forbidden",
-      "description": "The account already has as many endpoints as its plan allows."
+      "description": "Not an owner, or the account already has as many endpoints as its plan allows."
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
@@ -15706,6 +17299,11 @@ Register a URL to receive the account's webhook events. An account can have 1 en
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "webhooks:write"
+      ]
     }
   ]
 }
@@ -15771,6 +17369,9 @@ Stop delivering events to the endpoint registered with `url` and free its slot, 
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -15781,6 +17382,11 @@ Stop delivering events to the endpoint registered with `url` and free its slot, 
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "webhooks:write"
+      ]
     }
   ]
 }
@@ -15838,6 +17444,9 @@ Retrieve one webhook endpoint. Requires the `account:read` OAuth scope.
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -15848,6 +17457,11 @@ Retrieve one webhook endpoint. Requires the `account:read` OAuth scope.
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "account:read"
+      ]
     }
   ]
 }
@@ -15889,7 +17503,7 @@ Change a webhook endpoint. Only the fields sent are updated; `url` cannot be one
             "email": {
               "type": "string",
               "format": "email",
-              "example": "person@example.com"
+              "example": "signer@example.com"
             },
             "events": {
               "type": "array",
@@ -15966,6 +17580,9 @@ Change a webhook endpoint. Only the fields sent are updated; `url` cannot be one
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -15976,6 +17593,11 @@ Change a webhook endpoint. Only the fields sent are updated; `url` cannot be one
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "webhooks:write"
+      ]
     }
   ]
 }
@@ -16035,6 +17657,9 @@ Stop delivering events to an endpoint and free its slot. Requires the `webhooks:
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -16045,6 +17670,11 @@ Stop delivering events to an endpoint and free its slot. Requires the `webhooks:
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "webhooks:write"
+      ]
     }
   ]
 }
@@ -16105,6 +17735,9 @@ Return the secret used to sign deliveries to this endpoint (see **Webhook Payloa
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -16210,6 +17843,9 @@ Replace the endpoint's signing secret and return the new one. The old secret sto
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -16220,6 +17856,11 @@ Replace the endpoint's signing secret and return the new one. The old secret sto
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "webhooks:write"
+      ]
     }
   ]
 }
@@ -16280,6 +17921,9 @@ Sends the endpoint one `webhook_test` event now, signed and sent like any delive
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -16290,6 +17934,11 @@ Sends the endpoint one `webhook_test` event now, signed and sent like any delive
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "webhooks:write"
+      ]
     }
   ]
 }
@@ -16359,7 +18008,7 @@ RFC 9728. Identifies this API as a protected resource, the
 
 List WhatsApp notifications
 
-List all WhatsApp notification messages sent for an assignment. The response includes the rendered template text split into `header`, `body` and `buttons` — exactly what the signer would see. Production responses omit button URLs. Requires the `documents:read` OAuth scope.
+List all WhatsApp notification messages sent for an assignment. The response includes the rendered template text split into `header`, `body` and `buttons` — exactly what the signer would see. Production responses omit button URLs. For a `read_only` member they are stripped in every environment, and a six-digit code in `body` reads `*******`. Requires the `documents:read` OAuth scope.
 
 ```json
 {
@@ -16411,6 +18060,9 @@ List all WhatsApp notification messages sent for an assignment. The response inc
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -16421,6 +18073,11 @@ List all WhatsApp notification messages sent for an assignment. The response inc
     },
     {
       "apiKeyAuth": []
+    },
+    {
+      "oauth2": [
+        "documents:read"
+      ]
     }
   ]
 }
@@ -16496,7 +18153,7 @@ A user uploaded a document. **Subject:** User · **Object:** Document · **Paylo
           "subject": {
             "id": "d6zqpbyog2v3xvxerwn8la94",
             "name": "Mariana Costa",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "telephone": "+5511987654321",
             "government_id": "12345678909",
             "is_email_verified": true,
@@ -16611,7 +18268,7 @@ The document was normalized to PDF and its pages are available, so it can be pre
           "subject": {
             "id": "d6zqpbyog2v3xvxerwn8la94",
             "name": "Mariana Costa",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "telephone": "+5511987654321",
             "government_id": "12345678909",
             "is_email_verified": true,
@@ -16742,7 +18399,7 @@ A user prepared the document (assigned its fields to signers). **Subject:** User
           "subject": {
             "id": "d6zqpbyog2v3xvxerwn8la94",
             "name": "Mariana Costa",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "telephone": "+5511987654321",
             "government_id": "12345678909",
             "is_email_verified": true,
@@ -16778,7 +18435,7 @@ A user prepared the document (assigned its fields to signers). **Subject:** User
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790000300,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -16786,7 +18443,7 @@ A user prepared the document (assigned its fields to signers). **Subject:** User
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": false,
@@ -16808,7 +18465,7 @@ A user prepared the document (assigned its fields to signers). **Subject:** User
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false
@@ -16837,7 +18494,7 @@ A user prepared the document (assigned its fields to signers). **Subject:** User
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false,
@@ -16946,7 +18603,7 @@ A user created an assignment (a signature request) for the document. The payload
           "message": null,
           "payload": {
             "user_name": "Mariana Costa",
-            "user_email": "person@example.com",
+            "user_email": "signer@example.com",
             "user_telephone": "+5511987654321"
           },
           "origin": {
@@ -16957,7 +18614,7 @@ A user created an assignment (a signature request) for the document. The payload
           "subject": {
             "id": "d6zqpbyog2v3xvxerwn8la94",
             "name": "Mariana Costa",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "telephone": "+5511987654321",
             "government_id": "12345678909",
             "is_email_verified": true,
@@ -16993,7 +18650,7 @@ A user created an assignment (a signature request) for the document. The payload
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790000300,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -17001,7 +18658,7 @@ A user created an assignment (a signature request) for the document. The payload
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": false,
@@ -17023,7 +18680,7 @@ A user created an assignment (a signature request) for the document. The payload
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false
@@ -17052,7 +18709,7 @@ A user created an assignment (a signature request) for the document. The payload
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false,
@@ -17161,7 +18818,7 @@ A signer was invited to sign the document: when the assignment is created, or fo
           "message": null,
           "payload": {
             "signer_full_name": "João da Silva",
-            "signer_email": "person@example.com",
+            "signer_email": "signer@example.com",
             "signer_whatsapp_phone_number": "+5548999990000",
             "notification_method": "email"
           },
@@ -17170,7 +18827,7 @@ A signer was invited to sign the document: when the assignment is created, or fo
           "subject": {
             "id": "d6zqpbyog2v3xvxerwn8la94",
             "name": "Mariana Costa",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "telephone": "+5511987654321",
             "government_id": "12345678909",
             "is_email_verified": true,
@@ -17206,7 +18863,7 @@ A signer was invited to sign the document: when the assignment is created, or fo
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790000301,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -17214,7 +18871,7 @@ A signer was invited to sign the document: when the assignment is created, or fo
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": false,
@@ -17236,7 +18893,7 @@ A signer was invited to sign the document: when the assignment is created, or fo
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false
@@ -17265,7 +18922,7 @@ A signer was invited to sign the document: when the assignment is created, or fo
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false,
@@ -17374,7 +19031,7 @@ A reminder went out to a signer with `PUT /v1/documents/{documentId}/assignments
           "message": null,
           "payload": {
             "signer_full_name": "João da Silva",
-            "signer_email": "person@example.com",
+            "signer_email": "signer@example.com",
             "signer_whatsapp_phone_number": "+5548999990000",
             "notification_method": "email"
           },
@@ -17426,7 +19083,7 @@ A reminder went out to a signer with `PUT /v1/documents/{documentId}/assignments
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790000301,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -17434,7 +19091,7 @@ A reminder went out to a signer with `PUT /v1/documents/{documentId}/assignments
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": false,
@@ -17456,7 +19113,7 @@ A reminder went out to a signer with `PUT /v1/documents/{documentId}/assignments
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false
@@ -17485,7 +19142,7 @@ A reminder went out to a signer with `PUT /v1/documents/{documentId}/assignments
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false,
@@ -17597,7 +19254,7 @@ WhatsApp or the e-mail service reported that an invitation or a reminder to the 
               "message": null,
               "payload": {
                 "signer_full_name": "João da Silva",
-                "signer_email": "person@example.com",
+                "signer_email": "signer@example.com",
                 "signer_whatsapp_phone_number": "+5548999990000",
                 "notification_method": "whatsapp"
               },
@@ -17606,7 +19263,7 @@ WhatsApp or the e-mail service reported that an invitation or a reminder to the 
               "subject": {
                 "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                 "full_name": "João da Silva",
-                "email": "person@example.com",
+                "email": "signer@example.com",
                 "whatsapp_phone_number": "+5548999990000",
                 "government_id": null,
                 "has_accepted_terms": false,
@@ -17637,7 +19294,7 @@ WhatsApp or the e-mail service reported that an invitation or a reminder to the 
                   "id": "66b2f2b3c4d5e6f7a8b9c0d1",
                   "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
                   "created_at": 1790000301,
-                  "sender_email": "person@example.com",
+                  "sender_email": "signer@example.com",
                   "method": "virtual",
                   "expires_at": 1792592000,
                   "message": "Olá João, segue o contrato para assinatura.",
@@ -17645,7 +19302,7 @@ WhatsApp or the e-mail service reported that an invitation or a reminder to the 
                     {
                       "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                       "full_name": "João da Silva",
-                      "email": "person@example.com",
+                      "email": "signer@example.com",
                       "whatsapp_phone_number": "+5548999990000",
                       "government_id": null,
                       "has_accepted_terms": false,
@@ -17676,7 +19333,7 @@ WhatsApp or the e-mail service reported that an invitation or a reminder to the 
                       "signer": {
                         "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                         "full_name": "João da Silva",
-                        "email": "person@example.com",
+                        "email": "signer@example.com",
                         "whatsapp_phone_number": "+5548999990000",
                         "government_id": null,
                         "has_accepted_terms": false
@@ -17705,7 +19362,7 @@ WhatsApp or the e-mail service reported that an invitation or a reminder to the 
                       {
                         "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                         "full_name": "João da Silva",
-                        "email": "person@example.com",
+                        "email": "signer@example.com",
                         "whatsapp_phone_number": "+5548999990000",
                         "government_id": null,
                         "has_accepted_terms": false,
@@ -17749,7 +19406,7 @@ WhatsApp or the e-mail service reported that an invitation or a reminder to the 
               "message": null,
               "payload": {
                 "signer_full_name": "João da Silva",
-                "signer_email": "person@example.com",
+                "signer_email": "signer@example.com",
                 "signer_whatsapp_phone_number": "+5548999990000",
                 "notification_method": "email"
               },
@@ -17758,7 +19415,7 @@ WhatsApp or the e-mail service reported that an invitation or a reminder to the 
               "subject": {
                 "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                 "full_name": "João da Silva",
-                "email": "person@example.com",
+                "email": "signer@example.com",
                 "whatsapp_phone_number": "+5548999990000",
                 "government_id": null,
                 "has_accepted_terms": false,
@@ -17789,7 +19446,7 @@ WhatsApp or the e-mail service reported that an invitation or a reminder to the 
                   "id": "66b2f2b3c4d5e6f7a8b9c0d1",
                   "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
                   "created_at": 1790000301,
-                  "sender_email": "person@example.com",
+                  "sender_email": "signer@example.com",
                   "method": "virtual",
                   "expires_at": 1792592000,
                   "message": "Olá João, segue o contrato para assinatura.",
@@ -17797,7 +19454,7 @@ WhatsApp or the e-mail service reported that an invitation or a reminder to the 
                     {
                       "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                       "full_name": "João da Silva",
-                      "email": "person@example.com",
+                      "email": "signer@example.com",
                       "whatsapp_phone_number": "+5548999990000",
                       "government_id": null,
                       "has_accepted_terms": false,
@@ -17828,7 +19485,7 @@ WhatsApp or the e-mail service reported that an invitation or a reminder to the 
                       "signer": {
                         "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                         "full_name": "João da Silva",
-                        "email": "person@example.com",
+                        "email": "signer@example.com",
                         "whatsapp_phone_number": "+5548999990000",
                         "government_id": null,
                         "has_accepted_terms": false
@@ -17857,7 +19514,7 @@ WhatsApp or the e-mail service reported that an invitation or a reminder to the 
                       {
                         "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                         "full_name": "João da Silva",
-                        "email": "person@example.com",
+                        "email": "signer@example.com",
                         "whatsapp_phone_number": "+5548999990000",
                         "government_id": null,
                         "has_accepted_terms": false,
@@ -17968,7 +19625,7 @@ The e-mail service reported an e-mailed invitation or reminder delivered to the 
           "message": null,
           "payload": {
             "signer_full_name": "João da Silva",
-            "signer_email": "person@example.com",
+            "signer_email": "signer@example.com",
             "signer_whatsapp_phone_number": "+5548999990000",
             "notification_method": "email"
           },
@@ -17977,7 +19634,7 @@ The e-mail service reported an e-mailed invitation or reminder delivered to the 
           "subject": {
             "id": "66b2f0c9a1b2c3d4e5f6a7b8",
             "full_name": "João da Silva",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": false,
@@ -18008,7 +19665,7 @@ The e-mail service reported an e-mailed invitation or reminder delivered to the 
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790000301,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -18016,7 +19673,7 @@ The e-mail service reported an e-mailed invitation or reminder delivered to the 
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": false,
@@ -18047,7 +19704,7 @@ The e-mail service reported an e-mailed invitation or reminder delivered to the 
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false
@@ -18076,7 +19733,7 @@ The e-mail service reported an e-mailed invitation or reminder delivered to the 
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false,
@@ -18185,7 +19842,7 @@ An e-mailed invitation or reminder to the signer was opened, or a link in it cli
           "message": null,
           "payload": {
             "signer_full_name": "João da Silva",
-            "signer_email": "person@example.com",
+            "signer_email": "signer@example.com",
             "signer_whatsapp_phone_number": "+5548999990000",
             "notification_method": "email"
           },
@@ -18194,7 +19851,7 @@ An e-mailed invitation or reminder to the signer was opened, or a link in it cli
           "subject": {
             "id": "66b2f0c9a1b2c3d4e5f6a7b8",
             "full_name": "João da Silva",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": false,
@@ -18225,7 +19882,7 @@ An e-mailed invitation or reminder to the signer was opened, or a link in it cli
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790000301,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -18233,7 +19890,7 @@ An e-mailed invitation or reminder to the signer was opened, or a link in it cli
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": false,
@@ -18264,7 +19921,7 @@ An e-mailed invitation or reminder to the signer was opened, or a link in it cli
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false
@@ -18293,7 +19950,7 @@ An e-mailed invitation or reminder to the signer was opened, or a link in it cli
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false,
@@ -18411,7 +20068,7 @@ A user created a signer. **Subject:** User · **Object:** Signer · **Payload:**
           "subject": {
             "id": "d6zqpbyog2v3xvxerwn8la94",
             "name": "Mariana Costa",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "telephone": "+5511987654321",
             "government_id": "12345678909",
             "is_email_verified": true,
@@ -18426,7 +20083,7 @@ A user created a signer. **Subject:** User · **Object:** Signer · **Payload:**
           "object": {
             "id": "66b2f0c9a1b2c3d4e5f6a7b8",
             "full_name": "João da Silva",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": false,
@@ -18512,7 +20169,7 @@ The signer confirmed their email with the verification code sent for this docume
           "message": null,
           "payload": {
             "signer_full_name": "João da Silva",
-            "signer_email": "person@example.com"
+            "signer_email": "signer@example.com"
           },
           "origin": {
             "ip": "203.0.113.7",
@@ -18522,7 +20179,7 @@ The signer confirmed their email with the verification code sent for this docume
           "subject": {
             "id": "66b2f0c9a1b2c3d4e5f6a7b8",
             "full_name": "João da Silva",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
@@ -18553,7 +20210,7 @@ The signer confirmed their email with the verification code sent for this docume
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790003700,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -18561,7 +20218,7 @@ The signer confirmed their email with the verification code sent for this docume
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": false,
@@ -18583,7 +20240,7 @@ The signer confirmed their email with the verification code sent for this docume
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false
@@ -18612,7 +20269,7 @@ The signer confirmed their email with the verification code sent for this docume
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false,
@@ -18731,7 +20388,7 @@ The signer confirmed their WhatsApp number with the verification code sent for t
           "subject": {
             "id": "66b2f0c9a1b2c3d4e5f6a7b8",
             "full_name": "João da Silva",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
@@ -18762,7 +20419,7 @@ The signer confirmed their WhatsApp number with the verification code sent for t
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790003700,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -18770,7 +20427,7 @@ The signer confirmed their WhatsApp number with the verification code sent for t
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": false,
@@ -18792,7 +20449,7 @@ The signer confirmed their WhatsApp number with the verification code sent for t
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false
@@ -18821,7 +20478,7 @@ The signer confirmed their WhatsApp number with the verification code sent for t
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false,
@@ -18930,7 +20587,7 @@ The signer confirmed their data before signing. **Subject:** Signer · **Object:
           "message": null,
           "payload": {
             "signer_full_name": "João da Silva",
-            "signer_email": "person@example.com",
+            "signer_email": "signer@example.com",
             "signer_whatsapp_phone_number": "+5548999990000",
             "verification_method": "Email"
           },
@@ -18942,7 +20599,7 @@ The signer confirmed their data before signing. **Subject:** Signer · **Object:
           "subject": {
             "id": "66b2f0c9a1b2c3d4e5f6a7b8",
             "full_name": "João da Silva",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
@@ -18973,7 +20630,7 @@ The signer confirmed their data before signing. **Subject:** Signer · **Object:
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790003800,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -18981,7 +20638,7 @@ The signer confirmed their data before signing. **Subject:** Signer · **Object:
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": false,
@@ -19003,7 +20660,7 @@ The signer confirmed their data before signing. **Subject:** Signer · **Object:
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false
@@ -19032,7 +20689,7 @@ The signer confirmed their data before signing. **Subject:** Signer · **Object:
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false,
@@ -19150,7 +20807,7 @@ The signer opened the document for the first time. **Subject:** Signer · **Obje
           "subject": {
             "id": "66b2f0c9a1b2c3d4e5f6a7b8",
             "full_name": "João da Silva",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
@@ -19181,7 +20838,7 @@ The signer opened the document for the first time. **Subject:** Signer · **Obje
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790003600,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -19189,7 +20846,7 @@ The signer opened the document for the first time. **Subject:** Signer · **Obje
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": false,
@@ -19211,7 +20868,7 @@ The signer opened the document for the first time. **Subject:** Signer · **Obje
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false
@@ -19240,7 +20897,7 @@ The signer opened the document for the first time. **Subject:** Signer · **Obje
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false,
@@ -19379,7 +21036,7 @@ The signer passed identity-document verification (directly, or approved by the a
           "subject": {
             "id": "66b2f0c9a1b2c3d4e5f6a7b8",
             "full_name": "João da Silva",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
@@ -19410,7 +21067,7 @@ The signer passed identity-document verification (directly, or approved by the a
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790003600,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -19418,7 +21075,7 @@ The signer passed identity-document verification (directly, or approved by the a
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": false,
@@ -19440,7 +21097,7 @@ The signer passed identity-document verification (directly, or approved by the a
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false
@@ -19469,7 +21126,7 @@ The signer passed identity-document verification (directly, or approved by the a
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false,
@@ -19585,7 +21242,7 @@ The signer's identity-document verification ended without approval. **Subject:**
           "subject": {
             "id": "66b2f0c9a1b2c3d4e5f6a7b8",
             "full_name": "João da Silva",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
@@ -19616,7 +21273,7 @@ The signer's identity-document verification ended without approval. **Subject:**
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790003600,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -19624,7 +21281,7 @@ The signer's identity-document verification ended without approval. **Subject:**
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": false,
@@ -19646,7 +21303,7 @@ The signer's identity-document verification ended without approval. **Subject:**
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false
@@ -19675,7 +21332,7 @@ The signer's identity-document verification ended without approval. **Subject:**
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false,
@@ -19794,7 +21451,7 @@ The provider could not decide the signer's identity verification and it awaits t
           "subject": {
             "id": "66b2f0c9a1b2c3d4e5f6a7b8",
             "full_name": "João da Silva",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
@@ -19825,7 +21482,7 @@ The provider could not decide the signer's identity verification and it awaits t
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790003600,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -19833,7 +21490,7 @@ The provider could not decide the signer's identity verification and it awaits t
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": false,
@@ -19855,7 +21512,7 @@ The provider could not decide the signer's identity verification and it awaits t
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false
@@ -19884,7 +21541,7 @@ The provider could not decide the signer's identity verification and it awaits t
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false,
@@ -20005,7 +21662,7 @@ A user of the account approved the signer's identity after review. `reason_codes
           "subject": {
             "id": "66b2f0c9a1b2c3d4e5f6a7b8",
             "full_name": "João da Silva",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
@@ -20036,7 +21693,7 @@ A user of the account approved the signer's identity after review. `reason_codes
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790003600,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -20044,7 +21701,7 @@ A user of the account approved the signer's identity after review. `reason_codes
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": false,
@@ -20066,7 +21723,7 @@ A user of the account approved the signer's identity after review. `reason_codes
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false
@@ -20095,7 +21752,7 @@ A user of the account approved the signer's identity after review. `reason_codes
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false,
@@ -20213,7 +21870,7 @@ A user of the account rejected the signer's identity after review. The document 
           "subject": {
             "id": "66b2f0c9a1b2c3d4e5f6a7b8",
             "full_name": "João da Silva",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
@@ -20244,7 +21901,7 @@ A user of the account rejected the signer's identity after review. The document 
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790003600,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -20252,7 +21909,7 @@ A user of the account rejected the signer's identity after review. The document 
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": false,
@@ -20274,7 +21931,7 @@ A user of the account rejected the signer's identity after review. The document 
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false
@@ -20303,7 +21960,7 @@ A user of the account rejected the signer's identity after review. The document 
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false,
@@ -20421,7 +22078,7 @@ The signer signed the document. **Subject:** Signer · **Object:** Document · *
           "subject": {
             "id": "66b2f0c9a1b2c3d4e5f6a7b8",
             "full_name": "João da Silva",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
@@ -20452,7 +22109,7 @@ The signer signed the document. **Subject:** Signer · **Object:** Document · *
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790003900,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -20460,7 +22117,7 @@ The signer signed the document. **Subject:** Signer · **Object:** Document · *
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": true,
@@ -20482,7 +22139,7 @@ The signer signed the document. **Subject:** Signer · **Object:** Document · *
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": true
@@ -20511,7 +22168,7 @@ The signer signed the document. **Subject:** Signer · **Object:** Document · *
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": true,
@@ -20629,7 +22286,7 @@ The signer declined to sign the document. **Subject:** Signer · **Object:** Doc
           "subject": {
             "id": "66b2f0c9a1b2c3d4e5f6a7b8",
             "full_name": "João da Silva",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "whatsapp_phone_number": "+5548999990000",
             "government_id": null,
             "has_accepted_terms": true,
@@ -20660,7 +22317,7 @@ The signer declined to sign the document. **Subject:** Signer · **Object:** Doc
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790003900,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -20668,7 +22325,7 @@ The signer declined to sign the document. **Subject:** Signer · **Object:** Doc
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": false,
@@ -20690,7 +22347,7 @@ The signer declined to sign the document. **Subject:** Signer · **Object:** Doc
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false
@@ -20719,7 +22376,7 @@ The signer declined to sign the document. **Subject:** Signer · **Object:** Doc
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false,
@@ -20837,7 +22494,7 @@ A user of the account cancelled the document. **Subject:** User · **Object:** D
           "subject": {
             "id": "d6zqpbyog2v3xvxerwn8la94",
             "name": "Mariana Costa",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "telephone": "+5511987654321",
             "government_id": "12345678909",
             "is_email_verified": true,
@@ -20873,7 +22530,7 @@ A user of the account cancelled the document. **Subject:** User · **Object:** D
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790003900,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -20881,7 +22538,7 @@ A user of the account cancelled the document. **Subject:** User · **Object:** D
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": false,
@@ -20903,7 +22560,7 @@ A user of the account cancelled the document. **Subject:** User · **Object:** D
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false
@@ -20932,7 +22589,7 @@ A user of the account cancelled the document. **Subject:** User · **Object:** D
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false,
@@ -21088,7 +22745,7 @@ The signing deadline is less than 24 hours away and the signers still to sign we
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790000301,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1790543200,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -21096,7 +22753,7 @@ The signing deadline is less than 24 hours away and the signers still to sign we
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": false,
@@ -21118,7 +22775,7 @@ The signing deadline is less than 24 hours away and the signers still to sign we
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false
@@ -21147,7 +22804,7 @@ The signing deadline is less than 24 hours away and the signers still to sign we
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false,
@@ -21303,7 +22960,7 @@ The signing deadline passed with signatures missing; the document's status is no
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790000301,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1790588200,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -21311,7 +22968,7 @@ The signing deadline passed with signatures missing; the document's status is no
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": false,
@@ -21333,7 +22990,7 @@ The signing deadline passed with signatures missing; the document's status is no
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false
@@ -21362,7 +23019,7 @@ The signing deadline passed with signatures missing; the document's status is no
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false,
@@ -21508,7 +23165,7 @@ The last signer signed and the signed document is available: its status is `cert
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790003960,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -21516,7 +23173,7 @@ The last signer signed and the signed document is available: its status is `cert
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": true,
@@ -21538,7 +23195,7 @@ The last signer signed and the signed document is available: its status is `cert
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": true
@@ -21567,7 +23224,7 @@ The last signer signed and the signed document is available: its status is `cert
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": true,
@@ -21794,7 +23451,7 @@ A user created a template. **Subject:** User · **Object:** Template · **Payloa
           "subject": {
             "id": "d6zqpbyog2v3xvxerwn8la94",
             "name": "Mariana Costa",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "telephone": "+5511987654321",
             "government_id": "12345678909",
             "is_email_verified": true,
@@ -21808,6 +23465,7 @@ A user created a template. **Subject:** User · **Object:** Template · **Payloa
           },
           "object": {
             "id": "66b2f1a7d8e9f0a1b2c3d4e5",
+            "team_id": null,
             "name": "Contrato padrão",
             "document_name": "Contrato padrão.pdf",
             "message": null,
@@ -21900,7 +23558,7 @@ The template was processed and is ready to use. **Subject:** User · **Object:**
           "subject": {
             "id": "d6zqpbyog2v3xvxerwn8la94",
             "name": "Mariana Costa",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "telephone": "+5511987654321",
             "government_id": "12345678909",
             "is_email_verified": true,
@@ -21914,6 +23572,7 @@ The template was processed and is ready to use. **Subject:** User · **Object:**
           },
           "object": {
             "id": "66b2f1a7d8e9f0a1b2c3d4e5",
+            "team_id": null,
             "name": "Contrato padrão",
             "document_name": "Contrato padrão.pdf",
             "message": null,
@@ -22033,6 +23692,7 @@ The template could not be processed. **Subject:** Account · **Object:** Templat
           },
           "object": {
             "id": "66b2f1a7d8e9f0a1b2c3d4e5",
+            "team_id": null,
             "name": "Contrato padrão",
             "document_name": "Contrato padrão.pdf",
             "message": null,
@@ -22139,7 +23799,7 @@ A user created or changed the contract terms of the document. Read them with `GE
               "subject": {
                 "id": "d6zqpbyog2v3xvxerwn8la94",
                 "name": "Mariana Costa",
-                "email": "person@example.com",
+                "email": "signer@example.com",
                 "telephone": "+5511987654321",
                 "government_id": "12345678909",
                 "is_email_verified": true,
@@ -22175,7 +23835,7 @@ A user created or changed the contract terms of the document. Read them with `GE
                   "id": "66b2f2b3c4d5e6f7a8b9c0d1",
                   "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
                   "created_at": 1790003900,
-                  "sender_email": "person@example.com",
+                  "sender_email": "signer@example.com",
                   "method": "virtual",
                   "expires_at": 1792592000,
                   "message": "Olá João, segue o contrato para assinatura.",
@@ -22183,7 +23843,7 @@ A user created or changed the contract terms of the document. Read them with `GE
                     {
                       "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                       "full_name": "João da Silva",
-                      "email": "person@example.com",
+                      "email": "signer@example.com",
                       "whatsapp_phone_number": "+5548999990000",
                       "government_id": null,
                       "has_accepted_terms": false,
@@ -22205,7 +23865,7 @@ A user created or changed the contract terms of the document. Read them with `GE
                       "signer": {
                         "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                         "full_name": "João da Silva",
-                        "email": "person@example.com",
+                        "email": "signer@example.com",
                         "whatsapp_phone_number": "+5548999990000",
                         "government_id": null,
                         "has_accepted_terms": false
@@ -22234,7 +23894,7 @@ A user created or changed the contract terms of the document. Read them with `GE
                       {
                         "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                         "full_name": "João da Silva",
-                        "email": "person@example.com",
+                        "email": "signer@example.com",
                         "whatsapp_phone_number": "+5548999990000",
                         "government_id": null,
                         "has_accepted_terms": false,
@@ -22318,7 +23978,7 @@ A user created or changed the contract terms of the document. Read them with `GE
                   "id": "66b2f2b3c4d5e6f7a8b9c0d1",
                   "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
                   "created_at": 1790003900,
-                  "sender_email": "person@example.com",
+                  "sender_email": "signer@example.com",
                   "method": "virtual",
                   "expires_at": 1792592000,
                   "message": "Olá João, segue o contrato para assinatura.",
@@ -22326,7 +23986,7 @@ A user created or changed the contract terms of the document. Read them with `GE
                     {
                       "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                       "full_name": "João da Silva",
-                      "email": "person@example.com",
+                      "email": "signer@example.com",
                       "whatsapp_phone_number": "+5548999990000",
                       "government_id": null,
                       "has_accepted_terms": false,
@@ -22348,7 +24008,7 @@ A user created or changed the contract terms of the document. Read them with `GE
                       "signer": {
                         "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                         "full_name": "João da Silva",
-                        "email": "person@example.com",
+                        "email": "signer@example.com",
                         "whatsapp_phone_number": "+5548999990000",
                         "government_id": null,
                         "has_accepted_terms": false
@@ -22377,7 +24037,7 @@ A user created or changed the contract terms of the document. Read them with `GE
                       {
                         "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                         "full_name": "João da Silva",
-                        "email": "person@example.com",
+                        "email": "signer@example.com",
                         "whatsapp_phone_number": "+5548999990000",
                         "government_id": null,
                         "has_accepted_terms": false,
@@ -22527,7 +24187,7 @@ The contract's notice period started: its end date minus its notice period is to
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790003960,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -22535,7 +24195,7 @@ The contract's notice period started: its end date minus its notice period is to
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": true,
@@ -22557,7 +24217,7 @@ The contract's notice period started: its end date minus its notice period is to
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": true
@@ -22586,7 +24246,7 @@ The contract's notice period started: its end date minus its notice period is to
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": true,
@@ -22735,7 +24395,7 @@ The contract ends within `days_before` days: 45 and 30. Each is sent once per te
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790003960,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -22743,7 +24403,7 @@ The contract ends within `days_before` days: 45 and 30. Each is sent once per te
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": true,
@@ -22765,7 +24425,7 @@ The contract ends within `days_before` days: 45 and 30. Each is sent once per te
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": true
@@ -22794,7 +24454,7 @@ The contract ends within `days_before` days: 45 and 30. Each is sent once per te
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": true,
@@ -22945,7 +24605,7 @@ The contract ended without auto-renew; its status is now `expired`. Sent on the 
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790003960,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -22953,7 +24613,7 @@ The contract ended without auto-renew; its status is now `expired`. Sent on the 
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": true,
@@ -22975,7 +24635,7 @@ The contract ended without auto-renew; its status is now `expired`. Sent on the 
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": true
@@ -23004,7 +24664,7 @@ The contract ended without auto-renew; its status is now `expired`. Sent on the 
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": true,
@@ -23130,7 +24790,7 @@ The contract started its next term: by auto-renew on the run after it ended (sub
               "subject": {
                 "id": "d6zqpbyog2v3xvxerwn8la94",
                 "name": "Mariana Costa",
-                "email": "person@example.com",
+                "email": "signer@example.com",
                 "telephone": "+5511987654321",
                 "government_id": "12345678909",
                 "is_email_verified": true,
@@ -23166,7 +24826,7 @@ The contract started its next term: by auto-renew on the run after it ended (sub
                   "id": "66b2f2b3c4d5e6f7a8b9c0d1",
                   "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
                   "created_at": 1790003900,
-                  "sender_email": "person@example.com",
+                  "sender_email": "signer@example.com",
                   "method": "virtual",
                   "expires_at": 1792592000,
                   "message": "Olá João, segue o contrato para assinatura.",
@@ -23174,7 +24834,7 @@ The contract started its next term: by auto-renew on the run after it ended (sub
                     {
                       "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                       "full_name": "João da Silva",
-                      "email": "person@example.com",
+                      "email": "signer@example.com",
                       "whatsapp_phone_number": "+5548999990000",
                       "government_id": null,
                       "has_accepted_terms": false,
@@ -23196,7 +24856,7 @@ The contract started its next term: by auto-renew on the run after it ended (sub
                       "signer": {
                         "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                         "full_name": "João da Silva",
-                        "email": "person@example.com",
+                        "email": "signer@example.com",
                         "whatsapp_phone_number": "+5548999990000",
                         "government_id": null,
                         "has_accepted_terms": false
@@ -23225,7 +24885,7 @@ The contract started its next term: by auto-renew on the run after it ended (sub
                       {
                         "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                         "full_name": "João da Silva",
-                        "email": "person@example.com",
+                        "email": "signer@example.com",
                         "whatsapp_phone_number": "+5548999990000",
                         "government_id": null,
                         "has_accepted_terms": false,
@@ -23309,7 +24969,7 @@ The contract started its next term: by auto-renew on the run after it ended (sub
                   "id": "66b2f2b3c4d5e6f7a8b9c0d1",
                   "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
                   "created_at": 1790003900,
-                  "sender_email": "person@example.com",
+                  "sender_email": "signer@example.com",
                   "method": "virtual",
                   "expires_at": 1792592000,
                   "message": "Olá João, segue o contrato para assinatura.",
@@ -23317,7 +24977,7 @@ The contract started its next term: by auto-renew on the run after it ended (sub
                     {
                       "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                       "full_name": "João da Silva",
-                      "email": "person@example.com",
+                      "email": "signer@example.com",
                       "whatsapp_phone_number": "+5548999990000",
                       "government_id": null,
                       "has_accepted_terms": false,
@@ -23339,7 +24999,7 @@ The contract started its next term: by auto-renew on the run after it ended (sub
                       "signer": {
                         "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                         "full_name": "João da Silva",
-                        "email": "person@example.com",
+                        "email": "signer@example.com",
                         "whatsapp_phone_number": "+5548999990000",
                         "government_id": null,
                         "has_accepted_terms": false
@@ -23368,7 +25028,7 @@ The contract started its next term: by auto-renew on the run after it ended (sub
                       {
                         "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                         "full_name": "João da Silva",
-                        "email": "person@example.com",
+                        "email": "signer@example.com",
                         "whatsapp_phone_number": "+5548999990000",
                         "government_id": null,
                         "has_accepted_terms": false,
@@ -23493,7 +25153,7 @@ A user terminated the contract; its status is now `terminated`. **Subject:** Use
           "subject": {
             "id": "d6zqpbyog2v3xvxerwn8la94",
             "name": "Mariana Costa",
-            "email": "person@example.com",
+            "email": "signer@example.com",
             "telephone": "+5511987654321",
             "government_id": "12345678909",
             "is_email_verified": true,
@@ -23529,7 +25189,7 @@ A user terminated the contract; its status is now `terminated`. **Subject:** Use
               "id": "66b2f2b3c4d5e6f7a8b9c0d1",
               "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
               "created_at": 1790003900,
-              "sender_email": "person@example.com",
+              "sender_email": "signer@example.com",
               "method": "virtual",
               "expires_at": 1792592000,
               "message": "Olá João, segue o contrato para assinatura.",
@@ -23537,7 +25197,7 @@ A user terminated the contract; its status is now `terminated`. **Subject:** Use
                 {
                   "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                   "full_name": "João da Silva",
-                  "email": "person@example.com",
+                  "email": "signer@example.com",
                   "whatsapp_phone_number": "+5548999990000",
                   "government_id": null,
                   "has_accepted_terms": false,
@@ -23559,7 +25219,7 @@ A user terminated the contract; its status is now `terminated`. **Subject:** Use
                   "signer": {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false
@@ -23588,7 +25248,7 @@ A user terminated the contract; its status is now `terminated`. **Subject:** Use
                   {
                     "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                     "full_name": "João da Silva",
-                    "email": "person@example.com",
+                    "email": "signer@example.com",
                     "whatsapp_phone_number": "+5548999990000",
                     "government_id": null,
                     "has_accepted_terms": false,
@@ -23761,7 +25421,7 @@ A signed amendment, renewal or termination document updated the contract terms o
                   "id": "66b2f2b3c4d5e6f7a8b9c0d1",
                   "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
                   "created_at": 1790003960,
-                  "sender_email": "person@example.com",
+                  "sender_email": "signer@example.com",
                   "method": "virtual",
                   "expires_at": 1792592000,
                   "message": "Olá João, segue o contrato para assinatura.",
@@ -23769,7 +25429,7 @@ A signed amendment, renewal or termination document updated the contract terms o
                     {
                       "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                       "full_name": "João da Silva",
-                      "email": "person@example.com",
+                      "email": "signer@example.com",
                       "whatsapp_phone_number": "+5548999990000",
                       "government_id": null,
                       "has_accepted_terms": true,
@@ -23791,7 +25451,7 @@ A signed amendment, renewal or termination document updated the contract terms o
                       "signer": {
                         "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                         "full_name": "João da Silva",
-                        "email": "person@example.com",
+                        "email": "signer@example.com",
                         "whatsapp_phone_number": "+5548999990000",
                         "government_id": null,
                         "has_accepted_terms": true
@@ -23820,7 +25480,7 @@ A signed amendment, renewal or termination document updated the contract terms o
                       {
                         "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                         "full_name": "João da Silva",
-                        "email": "person@example.com",
+                        "email": "signer@example.com",
                         "whatsapp_phone_number": "+5548999990000",
                         "government_id": null,
                         "has_accepted_terms": true,
@@ -23896,7 +25556,7 @@ A signed amendment, renewal or termination document updated the contract terms o
               "subject": {
                 "id": "d6zqpbyog2v3xvxerwn8la94",
                 "name": "Mariana Costa",
-                "email": "person@example.com",
+                "email": "signer@example.com",
                 "telephone": "+5511987654321",
                 "government_id": "12345678909",
                 "is_email_verified": true,
@@ -23935,7 +25595,7 @@ A signed amendment, renewal or termination document updated the contract terms o
                   "id": "66b2f2b3c4d5e6f7a8b9c0d1",
                   "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
                   "created_at": 1790003960,
-                  "sender_email": "person@example.com",
+                  "sender_email": "signer@example.com",
                   "method": "virtual",
                   "expires_at": 1792592000,
                   "message": "Olá João, segue o contrato para assinatura.",
@@ -23943,7 +25603,7 @@ A signed amendment, renewal or termination document updated the contract terms o
                     {
                       "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                       "full_name": "João da Silva",
-                      "email": "person@example.com",
+                      "email": "signer@example.com",
                       "whatsapp_phone_number": "+5548999990000",
                       "government_id": null,
                       "has_accepted_terms": true,
@@ -23965,7 +25625,7 @@ A signed amendment, renewal or termination document updated the contract terms o
                       "signer": {
                         "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                         "full_name": "João da Silva",
-                        "email": "person@example.com",
+                        "email": "signer@example.com",
                         "whatsapp_phone_number": "+5548999990000",
                         "government_id": null,
                         "has_accepted_terms": true
@@ -23994,7 +25654,7 @@ A signed amendment, renewal or termination document updated the contract terms o
                       {
                         "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                         "full_name": "João da Silva",
-                        "email": "person@example.com",
+                        "email": "signer@example.com",
                         "whatsapp_phone_number": "+5548999990000",
                         "government_id": null,
                         "has_accepted_terms": true,
@@ -24128,7 +25788,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               "subject": {
                 "id": "d6zqpbyog2v3xvxerwn8la94",
                 "name": "Mariana Costa",
-                "email": "person@example.com",
+                "email": "signer@example.com",
                 "telephone": "+5511987654321",
                 "government_id": "12345678909",
                 "is_email_verified": true,
@@ -24164,7 +25824,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                   "id": "66b2f2b3c4d5e6f7a8b9c0d1",
                   "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
                   "created_at": 1790003900,
-                  "sender_email": "person@example.com",
+                  "sender_email": "signer@example.com",
                   "method": "virtual",
                   "expires_at": 1792592000,
                   "message": "Olá João, segue o contrato para assinatura.",
@@ -24172,7 +25832,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                     {
                       "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                       "full_name": "João da Silva",
-                      "email": "person@example.com",
+                      "email": "signer@example.com",
                       "whatsapp_phone_number": "+5548999990000",
                       "government_id": null,
                       "has_accepted_terms": false,
@@ -24194,7 +25854,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                       "signer": {
                         "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                         "full_name": "João da Silva",
-                        "email": "person@example.com",
+                        "email": "signer@example.com",
                         "whatsapp_phone_number": "+5548999990000",
                         "government_id": null,
                         "has_accepted_terms": false
@@ -24223,7 +25883,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                       {
                         "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                         "full_name": "João da Silva",
-                        "email": "person@example.com",
+                        "email": "signer@example.com",
                         "whatsapp_phone_number": "+5548999990000",
                         "government_id": null,
                         "has_accepted_terms": false,
@@ -24284,7 +25944,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               "subject": {
                 "id": "d6zqpbyog2v3xvxerwn8la94",
                 "name": "Mariana Costa",
-                "email": "person@example.com",
+                "email": "signer@example.com",
                 "telephone": "+5511987654321",
                 "government_id": "12345678909",
                 "is_email_verified": true,
@@ -24320,7 +25980,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                   "id": "66b2f2b3c4d5e6f7a8b9c0d1",
                   "document_id": "66b2f0e1c3a4d5e6f7a8b9c0",
                   "created_at": 1790003900,
-                  "sender_email": "person@example.com",
+                  "sender_email": "signer@example.com",
                   "method": "virtual",
                   "expires_at": 1792592000,
                   "message": "Olá João, segue o contrato para assinatura.",
@@ -24328,7 +25988,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                     {
                       "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                       "full_name": "João da Silva",
-                      "email": "person@example.com",
+                      "email": "signer@example.com",
                       "whatsapp_phone_number": "+5548999990000",
                       "government_id": null,
                       "has_accepted_terms": false,
@@ -24350,7 +26010,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                       "signer": {
                         "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                         "full_name": "João da Silva",
-                        "email": "person@example.com",
+                        "email": "signer@example.com",
                         "whatsapp_phone_number": "+5548999990000",
                         "government_id": null,
                         "has_accepted_terms": false
@@ -24379,7 +26039,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                       {
                         "id": "66b2f0c9a1b2c3d4e5f6a7b8",
                         "full_name": "João da Silva",
-                        "email": "person@example.com",
+                        "email": "signer@example.com",
                         "whatsapp_phone_number": "+5548999990000",
                         "government_id": null,
                         "has_accepted_terms": false,
@@ -24468,12 +26128,12 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "example": null
         },
         "code": {
-          "description": "On the refusals a client can act on: see Reading a refusal. Other refusals have only `message`.",
+          "description": "On the refusals a client can act on: see Reading a refusal, and the route's own description.",
           "type": "string",
           "example": "PlanRestricted"
         },
         "errors": {
-          "description": "On a `400` about a field (a model's validation, a missing or an unknown field): one entry per field in error; `message` stays the first entry's. Other `400`s have only `message`. See Reading a refusal.",
+          "description": "On a `400` about a field (a model's validation, a missing or an unknown field): one entry per field in error, or one with `field` `null` about the request as a whole; `message` stays the first entry's. See Reading a refusal.",
           "type": "array",
           "items": {
             "required": [
@@ -24483,7 +26143,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
             ],
             "properties": {
               "field": {
-                "description": "The field as sent, a dot for a nested one (`address.line1`); `null` when the request as a whole is refused.",
+                "description": "The field as sent, a dot for a nested one (`address.line1`) and brackets for an item of a list (`user_ids[0]`); `null` when the request as a whole is refused.",
                 "type": [
                   "string",
                   "null"
@@ -24520,7 +26180,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
         "email": {
           "type": "string",
           "format": "email",
-          "example": "person@example.com"
+          "example": "signer@example.com"
         },
         "telephone": {
           "type": [
@@ -24552,9 +26212,18 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           ],
           "enum": [
             "pt-BR",
-            "en"
+            "en",
+            null
           ],
           "example": "en"
+        },
+        "is_password_set": {
+          "type": "boolean",
+          "example": true
+        },
+        "is_mfa_enabled": {
+          "type": "boolean",
+          "example": false
         },
         "created_at": {
           "type": "string",
@@ -24574,6 +26243,10 @@ A user linked the document to a contract as its amendment, renewal or terminatio
     },
     "AuthAccount": {
       "properties": {
+        "resource": {
+          "type": "string",
+          "example": "account"
+        },
         "id": {
           "type": "string",
           "example": "6401df46d6a6b0c692d9ec49"
@@ -24581,6 +26254,31 @@ A user linked the document to a contract as its amendment, renewal or terminatio
         "name": {
           "type": "string",
           "example": "JS"
+        },
+        "primary_color": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "secondary_color": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notification_sender_type": {
+          "type": "string",
+          "enum": [
+            "User",
+            "Account"
+          ],
+          "example": "User"
+        },
+        "require_mfa": {
+          "description": "Whether the workspace requires two-factor authentication of its members' logins in the dashboard and in Assinafy's own apps (an owner's setting: `PUT /v1/accounts/{accountId}`). API keys and other applications' OAuth tokens are not affected.",
+          "type": "boolean",
+          "example": false
         },
         "roles": {
           "type": "array",
@@ -24599,6 +26297,21 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "type": "string",
           "format": "date-time",
           "example": "2023-03-03T11:51:34Z"
+        }
+      },
+      "type": "object"
+    },
+    "UserWithAccounts": {
+      "description": "The user and the workspaces they belong to, as their login lists them.",
+      "properties": {
+        "user": {
+          "$ref": "#/components/schemas/AuthUser"
+        },
+        "accounts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/AuthAccount"
+          }
         }
       },
       "type": "object"
@@ -24625,7 +26338,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
             "null"
           ],
           "format": "email",
-          "example": "person@example.com"
+          "example": "signer@example.com"
         },
         "whatsapp_phone_number": {
           "description": "E.164 format; normalized on save. A number written with `+` is read with the country code it names first, and as Brazilian if it isn't valid there; one without `+` is read as a Brazilian area code and number first.",
@@ -24822,7 +26535,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "example": null
         },
         "team_id": {
-          "description": "The team the document is filed under; `null` when everyone in the workspace sees it.",
+          "description": "The team the document is filed under; `null` when everyone in the workspace sees it. Left out for a signer's access code.",
           "type": [
             "string",
             "null"
@@ -24851,7 +26564,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
         },
         "signing_url": {
           "type": "string",
-          "example": "https://api.assinafy.com.br/v1/sign/doc1"
+          "example": "https://app.assinafy.com.br/sign/doc1"
         },
         "verification_code": {
           "description": "The code printed on the certificate page. Anyone can check it with `GET /v1/documents/{verification_code}/verify` or on `verification_url`. `null` until the document is `certificated`, and on documents certificated before verification codes existed.",
@@ -25034,6 +26747,11 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               "type": "boolean",
               "example": false
             },
+            "require_scroll_to_end": {
+              "description": "Only on `GET /v1/sign` with `?expand=require_scroll_to_end`, while the code is open: whether the document was sent with `require_scroll_to_end`. When `true`, the page holds the signing action until the signer has scrolled the document to its end, then signs with `?scrolled_to_end=true`.",
+              "type": "boolean",
+              "example": false
+            },
             "certified_copy": {
               "description": "Whether the signer can ask for the certified copy again (`POST /v1/sign/certified-copy`).",
               "required": [
@@ -25112,6 +26830,11 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           ],
           "example": "User"
         },
+        "require_mfa": {
+          "description": "Whether the workspace requires two-factor authentication of its members' logins in the dashboard and in Assinafy's own apps (an owner's setting: `PUT /v1/accounts/{accountId}`). API keys and other applications' OAuth tokens are not affected.",
+          "type": "boolean",
+          "example": false
+        },
         "roles": {
           "type": "array",
           "items": {
@@ -25137,12 +26860,13 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "type": "object"
         },
         "signing_features": {
-          "description": "Only with `?expand=signing_features` on `GET /v1/accounts/{accountId}`: which signing features the workspace's subscription includes now (its plan's and any granted to it), so a client offers only the identity checks and notices it can use. `DigitalCertificate` and `VerificationIdDocumentFaceMatchBasic` gate the `DigitalCertificate` and `IdDocumentFaceMatchBasic` verification methods, `WhatsappNotification` the `Whatsapp` notification method (and so the `Whatsapp` verification method). `false` means creating an assignment, or a document from a template, with that method (or estimating its cost) answers `403`. `Embed` gates embedded signing: with `false`, the embed origins endpoints, `\"embedded\": true` on a signer and minting an embed session answer `403` with code `PlanRestricted`. `true` is not a promise: credits, the assignment's own rules (a `DigitalCertificate` signer needs a `virtual` assignment) and a change of plan still apply. Requires the `account:read` OAuth scope.",
+          "description": "Only with `?expand=signing_features` on `GET /v1/accounts/{accountId}`: which signing features the workspace's subscription includes now (its plan's and any granted to it), so a client offers only the identity checks, notices, embedded signing and teams it can use. `DigitalCertificate` and `VerificationIdDocumentFaceMatchBasic` gate the `DigitalCertificate` and `IdDocumentFaceMatchBasic` verification methods, `WhatsappNotification` the `Whatsapp` notification method (and so the `Whatsapp` verification method). `false` means creating an assignment, or a document from a template, with that method (or estimating its cost) answers `403`. `Embed` gates embedded signing: with `false`, the embed origins endpoints, `\"embedded\": true` on a signer and minting an embed session answer `403` with code `PlanRestricted`. `true` is not a promise: credits, the assignment's own rules (a `DigitalCertificate` signer needs a `virtual` assignment) and a change of plan still apply. Requires the `account:read` OAuth scope.",
           "required": [
             "DigitalCertificate",
             "VerificationIdDocumentFaceMatchBasic",
             "WhatsappNotification",
-            "Embed"
+            "Embed",
+            "Teams"
           ],
           "properties": {
             "DigitalCertificate": {
@@ -25164,6 +26888,11 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               "description": "Embedded signing: the signing screen inside your own app (see **Embedded Signing Guide**).",
               "type": "boolean",
               "example": false
+            },
+            "Teams": {
+              "description": "Teams (see **Teams**): without it, creating or changing a team, adding members and filing under one answer `403` with code `PlanRestricted`.",
+              "type": "boolean",
+              "example": false
             }
           },
           "type": "object"
@@ -25180,8 +26909,9 @@ A user linked the document to a contract as its amendment, renewal or terminatio
       "description": "A reusable field definition.",
       "properties": {
         "resource": {
+          "description": "Always `field_definition` in single-resource responses; list items carry none.",
           "type": "string",
-          "example": "field"
+          "example": "field_definition"
         },
         "id": {
           "type": "string",
@@ -25192,8 +26922,29 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "example": "Signature"
         },
         "type": {
+          "description": "One of the types `GET /v1/field-types` lists, or a built-in one. A `checkbox` takes `true` (ticked) or `false`; a `choice` takes one of its `choices`, exactly. A required `checkbox` must be `true`.",
           "type": "string",
           "example": "signature"
+        },
+        "choices": {
+          "description": "A pick-one field's options (type `choice`): 2 to 20 different plain texts of up to 100 characters: no line break or other control character, `<`, `>` or HTML entity (`&amp;`), no space at either end, and only characters Windows-1252 has (the certificate prints them in it). Only a `choice` definition has them. On an assignment's item, the choices offered when the assignment was created: editing the definition changes them for later assignments only.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "example": [
+            "Mensal",
+            "Anual"
+          ]
+        },
+        "display": {
+          "description": "How a pick-one (type `choice`) is shown on the signing page: `menu`, a dropdown, or `radio`, one button per choice. Only a `choice` definition has it; on an assignment's item it is the definition's as it is now. The certificate prints the chosen text either way.",
+          "type": "string",
+          "enum": [
+            "menu",
+            "radio"
+          ],
+          "example": "menu"
         },
         "regex": {
           "type": [
@@ -25224,8 +26975,13 @@ A user linked the document to a contract as its amendment, renewal or terminatio
       "type": "object"
     },
     "Team": {
-      "description": "A team of a workspace, for workspaces whose plan includes Teams (others answer creating or changing a team, adding members, and a `team_id` sent, `403` with code `PlanRestricted`; a workspace that loses the feature keeps its teams, still read, unwound and enforced). Its documents and envelopes are seen by its members, or only by their sender, as `visibility` says; owners see every team's.",
+      "description": "A team of a workspace, for workspaces whose plan includes Teams (others answer creating or changing a team, adding members, and a `team_id` sent, `403` with code `PlanRestricted`; a workspace that loses the feature keeps its teams, still read, unwound and enforced). Its documents and envelopes are seen by its members, or only by their sender, as `visibility` says; its templates by all its members, whatever `visibility` says; owners see every team's.",
       "properties": {
+        "resource": {
+          "description": "Present in single-resource responses.",
+          "type": "string",
+          "example": "team"
+        },
         "id": {
           "type": "string",
           "example": "7a1c2d3e4f5a6b7c8d9e0f1a2b3c"
@@ -25328,6 +27084,22 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "type": "string",
           "format": "date-time",
           "example": "2026-05-14T12:00:00Z"
+        },
+        "in_use": {
+          "description": "Only when `expand` asks for it, on any tag route: whether a document or template carries the tag, or a template gives it to the documents it creates. In a workspace with teams, asking for it answers `403` to a member who does not see every team.",
+          "type": "boolean"
+        },
+        "documents_count": {
+          "description": "Only when `expand` asks for it, on any tag route: how many documents carry the tag. In a workspace with teams, asking for it answers `403` to a member who does not see every team.",
+          "type": "integer"
+        },
+        "templates_count": {
+          "description": "Only when `expand` asks for it: how many templates carry the tag, of those the member sees (in a workspace with teams, a template filed under a team counts only for its members, the member who created it, owners and credentials that see every team).",
+          "type": "integer"
+        },
+        "default_for_templates_count": {
+          "description": "Only when `expand` asks for it: how many templates give the tag to the documents they create, of those the member sees, as `templates_count` counts them.",
+          "type": "integer"
         }
       },
       "type": "object"
@@ -26054,7 +27826,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
             "null"
           ],
           "format": "email",
-          "example": "person@example.com"
+          "example": "signer@example.com"
         },
         "method": {
           "type": "string",
@@ -26195,6 +27967,40 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                 "description": "As on an assignment: the signer signs inside your app, through an embed session, on every document of the envelope, the ones added later too. Their `signing_urls` entry has no link (`url` is `null`). An embed session minted on any of their documents still waiting for them lists the documents of the envelope they still have to sign, and the code their invitation carries verifies them there.",
                 "type": "boolean",
                 "default": false
+              },
+              "sign_as": {
+                "description": "As on an assignment: the capacity the signer signs in, here on every document of the envelope they are on, the ones added later too. `Sign`, plain signing, when left out or `null`; any other value prints on their row of each document's certificate page and is read back per document with **Get signer capacities**. Matched exactly; anything else answers `400` naming `signers[i].sign_as`. The estimate checks it and prices nothing for it.",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "Sign",
+                  "Approve",
+                  "Acknowledge",
+                  "Party",
+                  "Witness",
+                  "Intervening",
+                  "Receipt",
+                  "IssuerEndorserGuarantor",
+                  "IssuerEndorserGuarantorSurety",
+                  "Surety",
+                  "PartySurety",
+                  "JointDebtor",
+                  "PartyJointDebtor",
+                  "ContractingParty",
+                  "ContractedParty",
+                  "Landlord",
+                  "Tenant",
+                  "Buyer",
+                  "Seller",
+                  "AttorneyInFact",
+                  "LegalRepresentative",
+                  "Employer",
+                  "Employee",
+                  null
+                ],
+                "example": "Witness"
               }
             },
             "type": "object"
@@ -26327,7 +28133,6 @@ A user linked the document to a contract as its amendment, renewal or terminatio
         "team_id",
         "documents",
         "counts",
-        "signing_urls",
         "created_at"
       ],
       "properties": {
@@ -26428,7 +28233,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                         "string",
                         "null"
                       ],
-                      "example": "person@example.com"
+                      "example": "signer@example.com"
                     },
                     "whatsapp_phone_number": {
                       "type": [
@@ -26738,6 +28543,14 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "type": "string",
           "example": "fa88b732db84d01427d4cdd1092"
         },
+        "team_id": {
+          "description": "The team the template is filed under, all of whose members see it whatever the team's visibility (a `sender` team limits only its documents and envelopes), and under which the documents sent from it go; `null` when everyone in the workspace sees it.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "example": null
+        },
         "name": {
           "type": "string",
           "example": "template.pdf"
@@ -26757,9 +28570,17 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           ]
         },
         "status": {
-          "description": "One of uploading, uploaded, processing, ready, failed.",
+          "description": "As the list's `status` filter takes it: `Uploading` and `Uploaded` while the file is stored, `Processing` while its pages are read, then `Ready`, or `Failed`.",
           "type": "string",
-          "example": "ready"
+          "enum": [
+            "New",
+            "Uploading",
+            "Uploaded",
+            "Processing",
+            "Ready",
+            "Failed"
+          ],
+          "example": "Ready"
         },
         "pages": {
           "type": "array",
@@ -26782,6 +28603,14 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               },
               "name": {
                 "type": "string"
+              },
+              "color": {
+                "description": "6-char hex without leading #.",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "example": "ff8800"
               }
             },
             "type": "object"
@@ -26797,6 +28626,14 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               },
               "name": {
                 "type": "string"
+              },
+              "color": {
+                "description": "6-char hex without leading #.",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "example": "ff8800"
               }
             },
             "type": "object"
@@ -26804,11 +28641,13 @@ A user linked the document to a contract as its amendment, renewal or terminatio
         },
         "created_at": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "example": "2026-05-14T12:00:00Z"
         },
         "updated_at": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "example": "2026-05-14T12:00:00Z"
         }
       },
       "type": "object"
@@ -26915,7 +28754,10 @@ A user linked the document to a contract as its amendment, renewal or terminatio
       "description": "The address of the person or company behind a workspace.",
       "properties": {
         "line1": {
-          "type": "string",
+          "type": [
+            "string",
+            "null"
+          ],
           "example": "Av. Paulista"
         },
         "line2": {
@@ -26926,11 +28768,17 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "example": "Sala 201"
         },
         "house_number": {
-          "type": "string",
+          "type": [
+            "string",
+            "null"
+          ],
           "example": "150"
         },
         "neighborhood": {
-          "type": "string",
+          "type": [
+            "string",
+            "null"
+          ],
           "example": "Centro"
         },
         "city": {
@@ -26950,7 +28798,10 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "example": "SP"
         },
         "postal_code": {
-          "type": "string",
+          "type": [
+            "string",
+            "null"
+          ],
           "example": "01310000"
         }
       },
@@ -26959,28 +28810,47 @@ A user linked the document to a contract as its amendment, renewal or terminatio
     "AccountIdentity": {
       "description": "The person or company behind a workspace: CPF or CNPJ, legal name, address and contact.",
       "properties": {
+        "resource": {
+          "description": "",
+          "type": "string"
+        },
         "id": {
-          "description": "Identity ID.",
-          "type": "string",
+          "description": "Identity ID. `null`, as every identity field, until an identity is saved.",
+          "type": [
+            "string",
+            "null"
+          ],
           "example": "c1a"
         },
         "taxpayer_id": {
           "description": "CPF (11 digits) or CNPJ (14 chars, may be alphanumeric).",
-          "type": "string",
+          "type": [
+            "string",
+            "null"
+          ],
           "example": "12345678000195"
         },
         "name": {
-          "type": "string",
+          "type": [
+            "string",
+            "null"
+          ],
           "example": "Clínica Sorriso"
         },
         "phone_number": {
-          "type": "string",
+          "type": [
+            "string",
+            "null"
+          ],
           "example": "48999999999"
         },
         "email": {
-          "type": "string",
+          "type": [
+            "string",
+            "null"
+          ],
           "format": "email",
-          "example": "person@example.com"
+          "example": "signer@example.com"
         },
         "municipal_inscription": {
           "type": [
@@ -27072,7 +28942,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
             "string",
             "null"
           ],
-          "example": "person@example.com"
+          "example": "signer@example.com"
         },
         "updated_at": {
           "type": [
@@ -27116,7 +28986,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "description": "Contact email for delivery-failure notices.",
           "type": "string",
           "format": "email",
-          "example": "person@example.com"
+          "example": "signer@example.com"
         },
         "events": {
           "description": "Event types delivered to this endpoint (see **List webhook event types**).",
@@ -27756,6 +29626,11 @@ A user linked the document to a contract as its amendment, renewal or terminatio
     },
     "AuthSession": {
       "description": "A JWT access token plus the authenticated user and the accounts they belong to.",
+      "required": [
+        "access_token",
+        "user",
+        "accounts"
+      ],
       "properties": {
         "access_token": {
           "type": "string",
@@ -27769,6 +29644,37 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "items": {
             "$ref": "#/components/schemas/AuthAccount"
           }
+        }
+      },
+      "type": "object"
+    },
+    "MfaChallenge": {
+      "description": "The user has two-factor authentication on: no access token yet. The login completes with `mfa_token` and a code from a second factor.",
+      "required": [
+        "mfa_required",
+        "mfa_token",
+        "methods"
+      ],
+      "properties": {
+        "mfa_required": {
+          "description": "Always `true`.",
+          "type": "boolean",
+          "example": true
+        },
+        "mfa_token": {
+          "description": "Single-use; expires 5 minutes after the login.",
+          "type": "string",
+          "example": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
+        },
+        "methods": {
+          "description": "The second factors the user set up: `Totp`, an authenticator app.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "example": [
+            "Totp"
+          ]
         }
       },
       "type": "object"
@@ -28532,12 +30438,17 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                 "type": "object"
               }
             ]
+          },
+          "example": {
+            "status": 401,
+            "data": null,
+            "message": "Your request was made with invalid credentials."
           }
         }
       }
     },
     "Forbidden": {
-      "description": "Authenticated but not allowed to perform this action.",
+      "description": "Authenticated but not allowed to perform this action: for example, the member's role does not reach it (an owner's route, or most changes for a `read_only` member), the membership is deactivated, or an OAuth app's token lacks the scope (`InsufficientScope`) or may not reach the route.",
       "content": {
         "application/json": {
           "schema": {
@@ -28564,8 +30475,49 @@ A user linked the document to a contract as its amendment, renewal or terminatio
         }
       }
     },
+    "UserInactive": {
+      "description": "The user has been deactivated (code `UserInactive`).",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 403
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "This user has been deactivated. Contact support."
+                  },
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "UserInactive"
+                    ],
+                    "example": "UserInactive"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "example": {
+            "status": 403,
+            "data": null,
+            "message": "This user has been deactivated. Contact support.",
+            "code": "UserInactive"
+          }
+        }
+      }
+    },
     "DocumentsReadForbidden": {
-      "description": "An OAuth app's token lacks `documents:read` (`InsufficientScope`). Also a member deactivated in the workspace, a workspace scheduled for deletion, or an OAuth token of another workspace.",
+      "description": "An OAuth app's token lacks `documents:read` (`InsufficientScope`). Also a member deactivated in the workspace (`InactiveWorkspaceMember`), a workspace scheduled for deletion, or an OAuth token of another workspace.",
       "content": {
         "application/json": {
           "schema": {
@@ -28583,7 +30535,8 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                   "code": {
                     "type": "string",
                     "enum": [
-                      "InsufficientScope"
+                      "InsufficientScope",
+                      "InactiveWorkspaceMember"
                     ]
                   }
                 },
@@ -28595,7 +30548,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
       }
     },
     "DocumentsWriteForbidden": {
-      "description": "An OAuth app's token lacks `documents:write` (`InsufficientScope`). Also a member deactivated in the workspace, a workspace scheduled for deletion, or an OAuth token of another workspace.",
+      "description": "An OAuth app's token lacks `documents:write` (`InsufficientScope`). Also a `read_only` member, a member deactivated in the workspace (`InactiveWorkspaceMember`), a workspace scheduled for deletion, or an OAuth token of another workspace.",
       "content": {
         "application/json": {
           "schema": {
@@ -28613,7 +30566,8 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                   "code": {
                     "type": "string",
                     "enum": [
-                      "InsufficientScope"
+                      "InsufficientScope",
+                      "InactiveWorkspaceMember"
                     ]
                   }
                 },
@@ -28625,7 +30579,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
       }
     },
     "EnvelopesFeatureForbidden": {
-      "description": "The workspace's plan lacks the Envelopes feature, or a signer's method or embedded signing the plan lacks (`PlanRestricted`); a free workspace exceeds its signer limit (`FreePlanSignerLimit`); or an OAuth app's token lacks `documents:write` (`InsufficientScope`). Also a member deactivated in the workspace, a workspace scheduled for deletion, or an OAuth token of another workspace.",
+      "description": "The workspace's plan lacks the Envelopes feature, a signer's method or embedded signing, or, for a `reminder` sent, automatic reminders (`PlanRestricted`); a free workspace exceeds its signer limit (`FreePlanSignerLimit`); or an OAuth app's token lacks `documents:write` (`InsufficientScope`). Also a `read_only` member, a member deactivated in the workspace (`InactiveWorkspaceMember`), a workspace scheduled for deletion, or an OAuth token of another workspace.",
       "content": {
         "application/json": {
           "schema": {
@@ -28645,7 +30599,8 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                     "enum": [
                       "PlanRestricted",
                       "FreePlanSignerLimit",
-                      "InsufficientScope"
+                      "InsufficientScope",
+                      "InactiveWorkspaceMember"
                     ]
                   }
                 },
@@ -28782,7 +30737,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                 "properties": {
                   "status": {
                     "type": "integer",
-                    "example": 422
+                    "example": 400
                   },
                   "message": {
                     "type": "string",
@@ -28852,6 +30807,35 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                 "type": "object"
               }
             ]
+          }
+        }
+      }
+    },
+    "PersonalSettingsForbidden": {
+      "description": "A third-party OAuth application's token cannot reach it, whatever its scopes; the tokens of Assinafy's own apps can, unless the user is deactivated in the token's workspace (`InactiveWorkspaceMember`). Also once the user's deletion is scheduled, until they cancel it (`PUT /v1/users/self/cancel-delete`), or, with an app's token, once its workspace is scheduled for deletion.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 403
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "example": {
+            "status": 403,
+            "data": null,
+            "message": "This endpoint cannot be accessed with an OAuth application token."
           }
         }
       }
@@ -29014,7 +30998,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
       }
     },
     "ContractPlanRestricted": {
-      "description": "Contract tracking is not available to the workspace (`PlanRestricted`): its current subscription lacks it (a custom contract that leaves it out, or an administrator's removal), or it is turned off for the whole service. It comes with every standard plan, the free plan too.",
+      "description": "Contract tracking is not available to the workspace (`PlanRestricted`): its current subscription lacks it (a custom contract that leaves it out, or an administrator's removal), or it is turned off for the whole service. It comes with every standard plan, the free plan too. A `read_only` member or another role refusal answers `403` too, without a `code`; a deactivated membership's carries `InactiveWorkspaceMember`, and an OAuth app's token without `documents:write` `InsufficientScope`.",
       "content": {
         "application/json": {
           "schema": {
@@ -29036,7 +31020,9 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                   "code": {
                     "type": "string",
                     "enum": [
-                      "PlanRestricted"
+                      "PlanRestricted",
+                      "InactiveWorkspaceMember",
+                      "InsufficientScope"
                     ],
                     "example": "PlanRestricted"
                   }
@@ -29192,10 +31178,19 @@ A user linked the document to a contract as its amendment, renewal or terminatio
         "type": "string"
       }
     },
+    "ScrolledToEnd": {
+      "name": "scrolled_to_end",
+      "in": "query",
+      "description": "`true`, `1` or `yes`, in any letter case: the signing page states, with the signature, that the signer scrolled the document to its end; any other value is no statement. A document sent with `require_scroll_to_end` (**Create assignment**) is signed only with it: without it the signature answers `400` with code `ScrollToEndRequired` and nothing is signed. On such a document, its time is kept on the signer's request and the signer's row of the certificate page reads \"O signatário declarou ter percorrido o documento até o fim\"; on any other it is ignored. It is the page's statement, not a proof: any client can send it.",
+      "schema": {
+        "type": "boolean",
+        "example": true
+      }
+    },
     "SignedRender": {
       "name": "artifact",
       "in": "query",
-      "description": "`certificated`: the page, or the thumbnail, as it is in the signed document, with its signatures and stamps. Only for a certificated document, and only for the workspace's members and apps: `404` when the document isn't certificated or the caller uses a signer's access code. The first request for a page renders it with the pages around it, ten at a time, so it takes longer than the next ones; a request that finds the document's pages being rendered waits up to 30 seconds, then answers `503` with `Retry-After` if they still aren't ready; it answers `503` at once when the API is already rendering as many pages as it allows. Sent with `Cache-Control: no-store`. The certificate pages at the end of the signed file have no page ID and no render, and the visible seal of a document signed with a digital certificate is only in its `pades` file. Any other value is ignored.",
+      "description": "`certificated`: the page, or the thumbnail, as it is in the signed document, with its signatures and stamps. Only for a certificated document, and only for the workspace's members and apps: `404` when the document isn't certificated or the caller uses a signer's access code. The first request for a page renders it with the pages around it, ten at a time, and the first for the thumbnail renders the first page alone, so it takes longer than the next ones; a request that finds the document's pages being rendered waits up to 30 seconds, then answers `503` with `Retry-After` if they still aren't ready; it answers `503` at once when the API is already rendering as many pages as it allows. Sent with `Cache-Control: no-store`. The certificate pages at the end of the signed file have no page ID and no render, and the visible seal of a document signed with a digital certificate is only in its `pades` file. Any other value is ignored.",
       "schema": {
         "type": "string"
       }
@@ -29348,6 +31343,77 @@ A user linked the document to a contract as its amendment, renewal or terminatio
         ]
       }
     },
+    "AssignmentCreateVirtualTwoCapacities": {
+      "summary": "Create without input, one contact signing in two capacities (method: virtual)",
+      "value": {
+        "method": "virtual",
+        "signers": [
+          {
+            "id": "615605f50e968054a5b7c9b8",
+            "sign_as": "LegalRepresentative"
+          },
+          {
+            "id": "615605f50e968054a5b7c9b8",
+            "sign_as": "AttorneyInFact"
+          },
+          {
+            "id": "615605f50e968054a5b7c9b9",
+            "sign_as": "Witness"
+          }
+        ]
+      }
+    },
+    "AssignmentCreateCollectTwoCapacities": {
+      "summary": "Create with input fields, one contact signing in two capacities (method: collect)",
+      "value": {
+        "method": "collect",
+        "signers": [
+          {
+            "id": "61521202f665dffcef5f6b24",
+            "sign_as": "LegalRepresentative"
+          },
+          {
+            "id": "61521202f665dffcef5f6b24",
+            "sign_as": "AttorneyInFact"
+          }
+        ],
+        "entries": [
+          {
+            "page_id": "615213ed81b071f4293b2fc2",
+            "fields": [
+              {
+                "signer_id": "61521202f665dffcef5f6b24",
+                "field_id": "6152120297080d55bdd13197",
+                "sign_as": "LegalRepresentative",
+                "display_settings": {
+                  "left": 69,
+                  "top": 282,
+                  "width": 421,
+                  "height": 45.86,
+                  "fontFamily": "Arial",
+                  "fontSize": 18,
+                  "backgroundColor": "rgb(185, 218, 255)"
+                }
+              },
+              {
+                "signer_id": "61521202f665dffcef5f6b24",
+                "field_id": "6152120297080d55bdd13197",
+                "sign_as": "AttorneyInFact",
+                "display_settings": {
+                  "left": 639,
+                  "top": 285,
+                  "width": 421,
+                  "height": 45.86,
+                  "fontFamily": "Arial",
+                  "fontSize": 18,
+                  "backgroundColor": "rgb(185, 218, 255)"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
     "AssignmentCreatedVirtual": {
       "summary": "Virtual assignment created",
       "value": {
@@ -29358,7 +31424,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "id": "615605f8f0cc742d680c62c5",
           "document_id": "615213edf8a58f132e1b2384",
           "created_at": "2021-09-30T18:46:16Z",
-          "sender_email": "person@example.com",
+          "sender_email": "signer@example.com",
           "method": "virtual",
           "expires_at": null,
           "message": null,
@@ -29366,7 +31432,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
             {
               "id": "615605f50e968054a5b7c9b8",
               "full_name": "John Dove",
-              "email": "person@example.com",
+              "email": "signer@example.com",
               "whatsapp_phone_number": null,
               "government_id": null,
               "has_accepted_terms": false,
@@ -29392,7 +31458,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
             {
               "id": "615605f50e968054a5b7c9b9",
               "full_name": "Jane Doe",
-              "email": "person@example.com",
+              "email": "signer@example.com",
               "whatsapp_phone_number": "+5548999990000",
               "government_id": null,
               "has_accepted_terms": false,
@@ -29415,7 +31481,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               "signer": {
                 "id": "615605f50e968054a5b7c9b8",
                 "full_name": "John Dove",
-                "email": "person@example.com",
+                "email": "signer@example.com",
                 "whatsapp_phone_number": null,
                 "government_id": null,
                 "has_accepted_terms": false
@@ -29442,7 +31508,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               "signer": {
                 "id": "615605f50e968054a5b7c9b9",
                 "full_name": "Jane Doe",
-                "email": "person@example.com",
+                "email": "signer@example.com",
                 "whatsapp_phone_number": "+5548999990000",
                 "government_id": null,
                 "has_accepted_terms": false
@@ -29471,7 +31537,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               {
                 "id": "615605f50e968054a5b7c9b8",
                 "full_name": "John Dove",
-                "email": "person@example.com",
+                "email": "signer@example.com",
                 "whatsapp_phone_number": null,
                 "government_id": null,
                 "has_accepted_terms": false,
@@ -29480,7 +31546,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               {
                 "id": "615605f50e968054a5b7c9b9",
                 "full_name": "Jane Doe",
-                "email": "person@example.com",
+                "email": "signer@example.com",
                 "whatsapp_phone_number": "+5548999990000",
                 "government_id": null,
                 "has_accepted_terms": false,
@@ -29508,7 +31574,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "id": "615606ef81d199996981dbce",
           "document_id": "615213edf8a58f132e1b2384",
           "created_at": "2021-09-30T18:50:23Z",
-          "sender_email": "person@example.com",
+          "sender_email": "signer@example.com",
           "method": "collect",
           "expires_at": null,
           "message": null,
@@ -29516,7 +31582,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
             {
               "id": "61521202f665dffcef5f6b24",
               "full_name": "Kennith Kuphal",
-              "email": "person@example.com",
+              "email": "signer@example.com",
               "whatsapp_phone_number": null,
               "government_id": null,
               "has_accepted_terms": false,
@@ -29542,7 +31608,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
             {
               "id": "615212039529a822e24b6913",
               "full_name": "Sonny Bayer",
-              "email": "person@example.com",
+              "email": "signer@example.com",
               "whatsapp_phone_number": "+5548999990001",
               "government_id": null,
               "has_accepted_terms": false,
@@ -29571,7 +31637,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               "signer": {
                 "id": "61521202f665dffcef5f6b24",
                 "full_name": "Kennith Kuphal",
-                "email": "person@example.com",
+                "email": "signer@example.com",
                 "whatsapp_phone_number": null,
                 "government_id": null,
                 "has_accepted_terms": false
@@ -29612,7 +31678,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               "signer": {
                 "id": "615212039529a822e24b6913",
                 "full_name": "Sonny Bayer",
-                "email": "person@example.com",
+                "email": "signer@example.com",
                 "whatsapp_phone_number": "+5548999990001",
                 "government_id": null,
                 "has_accepted_terms": false
@@ -29649,7 +31715,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               {
                 "id": "61521202f665dffcef5f6b24",
                 "full_name": "Kennith Kuphal",
-                "email": "person@example.com",
+                "email": "signer@example.com",
                 "whatsapp_phone_number": null,
                 "government_id": null,
                 "has_accepted_terms": false,
@@ -29658,7 +31724,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               {
                 "id": "615212039529a822e24b6913",
                 "full_name": "Sonny Bayer",
-                "email": "person@example.com",
+                "email": "signer@example.com",
                 "whatsapp_phone_number": "+5548999990001",
                 "government_id": null,
                 "has_accepted_terms": false,
@@ -29672,6 +31738,60 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               "url": "https://app.assinafy.com.br/sign/615213edf8a58f132e1b2384?email=tromp.deon%40kemmer.com",
               "embedded": false
             }
+          ]
+        }
+      }
+    },
+    "LoginSession": {
+      "summary": "Signed in",
+      "value": {
+        "status": 200,
+        "message": "",
+        "data": {
+          "access_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...",
+          "user": {
+            "id": "bgjazeo5r9v2lq7l36dx48np",
+            "name": "John Smith",
+            "email": "signer@example.com",
+            "telephone": "17989206641",
+            "government_id": "15774136604",
+            "is_email_verified": false,
+            "has_accepted_terms": true,
+            "language": "en",
+            "is_password_set": true,
+            "is_mfa_enabled": false,
+            "created_at": "2023-03-03T11:51:34Z",
+            "to_be_deleted_at": null
+          },
+          "accounts": [
+            {
+              "resource": "account",
+              "id": "6401df46d6a6b0c692d9ec49",
+              "name": "JS",
+              "primary_color": null,
+              "secondary_color": null,
+              "notification_sender_type": "User",
+              "require_mfa": false,
+              "roles": [
+                "owner"
+              ],
+              "is_delete_allowed": true,
+              "created_at": "2023-03-03T11:51:34Z"
+            }
+          ]
+        }
+      }
+    },
+    "LoginMfaChallenge": {
+      "summary": "Two-factor authentication on: the challenge",
+      "value": {
+        "status": 200,
+        "message": "",
+        "data": {
+          "mfa_required": true,
+          "mfa_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...",
+          "methods": [
+            "Totp"
           ]
         }
       }
@@ -30107,13 +32227,13 @@ A user linked the document to a contract as its amendment, renewal or terminatio
     },
     "signerAccessCode": {
       "type": "apiKey",
-      "description": "Signer access code used by signer-facing (Signing) endpoints instead of a user token: the code in the signer's signing link, sent as the `signer-access-code` query or body parameter, always as text (a number or any other JSON type counts as no code). It can be used again and has no expiry; it stops working when the signing request is removed. Treat it as a secret.",
+      "description": "Signer access code used by signer-facing (Signing) endpoints instead of a user token: the code in the signer's signing link, sent as the `signer-access-code` query or body parameter, always as text (a number or any other JSON type counts as no code). It can be used again until 30 minutes after its signer is done (signed, or the document was declined, cancelled, expired or failed; for an envelope, done with every document of it they are on); from then on it shows the signer's status, sends the certified copy again and brands the page, and every other endpoint answers `410` (see **Signing**). Once the signing request is removed, as when its workspace is deleted, it reaches only those same endpoints, and every other one answers `401`. Treat it as a secret.",
       "name": "signer-access-code",
       "in": "query"
     },
     "oauth2": {
       "type": "oauth2",
-      "description": "OAuth 2.1 authorization code flow with mandatory PKCE (S256), for applications and AI assistants acting in a user's workspace with that user's permission — as opposed to `apiKeyAuth`/`bearerAuth`, which authenticate the workspace or user directly. A token carries only the scopes the user approved and works for one workspace. Endpoints are published by the authorization server at `https://auth.assinafy.com.br/.well-known/oauth-authorization-server`. An OAuth token cannot reach billing, account lifecycle, credential management or admin surfaces regardless of scope. A missing scope answers `403` with `WWW-Authenticate: Bearer error=\"insufficient_scope\"` naming it. See **OAuth Integration Guide** for the full flow.",
+      "description": "OAuth 2.1 authorization code flow with mandatory PKCE (S256), for applications and AI assistants acting in a user's workspace with that user's permission — as opposed to `apiKeyAuth`/`bearerAuth`, which authenticate the workspace or user directly. A token carries only the scopes the user approved and works for one workspace. Endpoints are published by the authorization server at `https://auth.assinafy.com.br/.well-known/oauth-authorization-server`. An OAuth token cannot reach billing, account lifecycle, credential management or admin surfaces regardless of scope. A missing scope answers `403` with `WWW-Authenticate: Bearer error=\"insufficient_scope\"` naming it or, for a scope an action checks itself, `message`. See **OAuth Integration Guide** for the full flow.",
       "flows": {
         "authorizationCode": {
           "authorizationUrl": "https://auth.assinafy.com.br/oauth/authorize",
@@ -30126,7 +32246,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
             "templates:write": "Create, update and delete templates, their pages, roles, fields and tags.",
             "account:read": "Read the workspace's profile, theme and logo, its document KPIs (stats), its webhook subscription and endpoints, and which signing features it can use.",
             "webhooks:write": "Change the workspace's webhook subscription (delivery URL, events, contact email), deactivate it, manage webhook endpoints and re-send a delivery.",
-            "teams:read": "List the workspace's teams.",
+            "teams:read": "List the workspace's teams. Assinafy's own apps also read the workspace's members with it.",
             "teams:write": "Create, change (name and visibility) and delete the workspace's teams, add or remove their members, and move everything a team holds to another team or to none (where the whole workspace sees it), for an owner who authorized the app. Never a member's credentials.",
             "openid": "Identify the authenticated user (OpenID Connect `sub` claim) and enable the `/v1/oauth/userinfo` endpoint.",
             "profile": "Include the user's name in the `id_token`/userinfo claims.",

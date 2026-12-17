@@ -17,6 +17,8 @@ Certificates require a valid CPF or CNPJ; biometrics require a valid CPF; biomet
 flow. When biometric review is required, certification waits for account approval in Assinafy.
 See [methods and requirements](user-guide.en.md#verification-and-notification-methods).
 
+The same signer options reach estimation and creation. An empty notification list selects the matching channel, defaulting to Email for certificates and biometrics. For [two capacities](sdk/SIGNER_DELIVERY.md#signer-capacity-on-the-certificate), repeat the exact existing signer ID with two different explicit `sign_as` values and identical methods, step and `embedded` setting. This counts as one participant, including for a certificate step. [Embedded signing](sdk/EMBEDDED_SIGNING.md) supports Email and Whatsapp and requires a fresh session per opening.
+
 ### Step 0 — Validate locally, before spending a request
 
 Core validates the optional source, credentials, file selection, signer identities,

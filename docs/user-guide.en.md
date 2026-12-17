@@ -464,7 +464,7 @@ Existing terms remain readable if the plan stops including that feature.
    signed artifacts remain intact.
 
 The [CLI below](#wp-assinafy-contract-listgetupdaterelatedrenewterminate) and the bundled SDK
-3.2.0 `contracts()` resource exposes list, get, update, related, renew and terminate, including
+3.3.0 `contracts()` resource exposes list, get, update, related, renew and terminate, including
 advanced metadata and external references. Sending `external_references` replaces its entire
 list. Full bodies, response shapes and errors are in [SDK methods](sdk-reference.md) and
 [REST payloads](api-payloads.md). Contract terms are maintained in Assinafy; the hourly
@@ -544,7 +544,9 @@ Each signer row takes:
 | `whatsapp_phone_number` (or `phone`) | `string` | E.164. Bare 10/11-digit national numbers get `+55`. For WhatsApp, a contact found by email must have the same number. |
 | `step` | `int` | Supply for every signer or omit for every signer. Defaults to 1; explicit steps start at 1 without gaps. DigitalCertificate signers need their own step. |
 | `verification_method` | `string` | `Email`, `Whatsapp`, `DigitalCertificate` or `IdDocumentFaceMatchBasic`. The last two require an existing signer ID: a valid CPF or CNPJ for certificates, and a valid CPF for biometrics. |
-| `notification_methods` | `array<string>` | Exactly one `Email` or `Whatsapp` channel. Email/Whatsapp verification requires the matching channel; DigitalCertificate and IdDocumentFaceMatchBasic support either. |
+| `notification_methods` | `array<string>` | One `Email` or `Whatsapp` channel. Omit or pass `[]` to infer it. Email/Whatsapp verification requires the matching channel; DigitalCertificate and IdDocumentFaceMatchBasic support either. |
+| `sign_as` | `string` | Optional [capacity](sdk/SIGNER_DELIVERY.md#signer-capacity-on-the-certificate), default `Sign`. For two capacities repeat the exact existing ID twice with distinct explicit values and the same verification, channel, step and embedding. |
+| `embedded` | `bool` | Set to `true` for Email or Whatsapp with the Embed feature. Invitations still go out. [Create each session on the server](sdk/EMBEDDED_SIGNING.md) with an API key or user session. |
 | `id` | `string` | An existing Assinafy signer id, used as-is instead of the look-up-then-create. |
 
 Optional top-level keys:
@@ -1191,7 +1193,7 @@ local validation, configuration and transport helpers.
 The HTTP examples show `X-Api-Key` for legacy and Sandbox connections. Production OAuth uses
 `Authorization: Bearer {ACCESS_TOKEN}` on the same endpoints.
 
-### `contracts()` — SDK 3.2.0
+### `contracts()` — SDK 3.3.0
 
 Use the existing connected `Assinafy\WP\ClientFactory` client to obtain `$client->contracts()`.
 The native CLM page and CLI use this same resource; it targets the configured workspace.

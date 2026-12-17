@@ -80,7 +80,7 @@ final class SendService {
 	 * - `attachment_id` (int) or `file_path` (string) — the PDF. An attachment must carry
 	 *   the `application/pdf` mime type.
 	 * - `signers` (array) — one or more rows of `{name|full_name, email, phone?, step?,
-	 *   verification_method?, notification_methods?, id?}`.
+	 *   verification_method?, notification_methods?, id?, sign_as?, embedded?}`.
 	 * - `message` (string, optional) — falls back to the configured default message.
 	 * - `expires_at` (string, optional) — ISO 8601 date or datetime, at least one
 	 *   hour in the future; falls back to the configured expiry in days. `0` days means no expiry.
@@ -292,11 +292,6 @@ final class SendService {
 
 		if ( $signers instanceof WP_Error ) {
 			return $signers;
-		}
-
-		$sequence = SendAttempt::sequence_problem( $signers );
-		if ( null !== $sequence ) {
-			return $sequence;
 		}
 
 		$expires_at = $this->expires_at( $args );

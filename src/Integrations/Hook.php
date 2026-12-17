@@ -48,7 +48,7 @@ use WP_Error;
  *
  * Also required:
  *
- * - `signers` (array<int, array<string, mixed>>) One entry per signer. Each entry takes:
+ * - `signers` (array<int, array<string, mixed>>) One entry per signing capacity. Each entry takes:
  *     - `full_name`             (string) Required unless an existing signer ID is given.
  *     - `email`                 (string) Required for the default `Email` verification.
  *     - `whatsapp_phone_number` (string) Optional, E.164. Bills credits and needs a paid plan.
@@ -56,6 +56,9 @@ use WP_Error;
  *                                        The last two require an existing eligible signer ID.
  *     - `notification_methods`  (array)  One matching channel. Certificate and biometric signers
  *                                        can choose either Email or Whatsapp.
+ *     - `sign_as`               (string) Optional capacity. Repeat an existing ID only for two
+ *                                        distinct capacities with identical signing settings.
+ *     - `embedded`              (bool)   Enable iframe signing for Email or Whatsapp.
  *     - `step`                  (int)    Optional, default 1. Signers sharing a step sign in
  *                                        parallel; a higher step is notified only once every
  *                                        lower step has completed.
@@ -85,7 +88,7 @@ use WP_Error;
  *         array(
  *             'attachment_id'   => 412,
  *             'signers'         => array(
- *                 array( 'full_name' => 'Jane Doe', 'email' => 'jane@example.com' ),
+ *                 array( 'full_name' => 'Jane Doe', 'email' => 'jane@example.com', 'step' => 1 ),
  *                 array( 'full_name' => 'Sam Roe', 'email' => 'sam@example.com', 'step' => 2 ),
  *             ),
  *             'message'         => 'Please review and sign the attached agreement.',

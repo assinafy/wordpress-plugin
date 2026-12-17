@@ -78,11 +78,60 @@ final class SignersTest extends TestCase {
 		return array(
 			'email mismatch'      => array( 'Email', array( 'Whatsapp' ) ),
 			'whatsapp mismatch'   => array( 'Whatsapp', array( 'Email' ) ),
-			'empty notification'  => array( 'DigitalCertificate', array() ),
 			'multiple channels'   => array( 'IdDocumentFaceMatchBasic', array( 'Email', 'Whatsapp' ) ),
 			'unsupported channel' => array( 'IdDocumentFaceMatchBasic', array( 'Sms' ) ),
 			'unsupported method'  => array( 'Bypass', array( 'Email' ) ),
 		);
+	}
+
+	/** An empty list means the API default for the chosen verification. */
+	public function test_empty_notifications_infer_the_channel(): void {
+		foreach ( array(
+			'Email'                    => 'Email',
+			'Whatsapp'                 => 'Whatsapp',
+			'DigitalCertificate'       => 'Email',
+			'IdDocumentFaceMatchBasic' => 'Email',
+		) as $method => $channel ) {
+			$row    = array(
+				'id'                   => 'abcdef123456',
+				'verification_method'  => $method,
+				'notification_methods' => array(),
+			);
+			$result = Signers::normalize( array( $row ) );
+			$this->assertIsArray( $result );
+			$this->assertSame( array( $channel ), $result[0]['notification_methods'] );
+		}
+	}
+
+	/** Two capacities still occupy a single certificate step. */
+	public function test_certificate_step_counts_people_once(): void {
+		$holder = array(
+			'id'                  => 'abcdef123456',
+			'verification_method' => 'DigitalCertificate',
+		);
+		$rows   = array( $holder + array( 'sign_as' => 'Sign' ), $holder + array( 'sign_as' => 'Witness' ) );
+		$this->assertIsArray( Signers::normalize( $rows ) );
+		$rows[] = array( 'id' => 'abcdef123457' );
+		$this->assertInstanceOf( WP_Error::class, Signers::normalize( $rows ) );
+	}
+
+	public function test_invalid_signing_options_are_rejected(): void {
+		$base = array( 'id' => 'abcdef123456' );
+		foreach ( array(
+			array( 'sign_as' => 'Unknown' ),
+			array( 'embedded' => 'false' ),
+			array( 'step' => true ),
+			array(
+				'embedded'            => true,
+				'verification_method' => 'DigitalCertificate',
+			),
+			array(
+				'embedded'            => true,
+				'verification_method' => 'IdDocumentFaceMatchBasic',
+			),
+		) as $options ) {
+			$this->assertInstanceOf( WP_Error::class, Signers::normalize( array( $base + $options ) ) );
+		}
 	}
 
 	/** Supplying only a notification method must infer the matching verification method. */

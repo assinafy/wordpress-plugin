@@ -17,9 +17,14 @@ use Assinafy\SDK\Resources\AssignmentResource;
 /** Refuses certificate and biometric sends that the signer cannot complete. */
 final class IdentitySigner {
 
+	/** Certificate and biometric verification require a government ID. */
+	public static function required( string $verification ): bool {
+		return in_array( $verification, array( AssignmentResource::VERIFICATION_DIGITAL_CERTIFICATE, AssignmentResource::VERIFICATION_ID_DOCUMENT_FACE_MATCH_BASIC ), true );
+	}
+
 	/** @param array<string, mixed> $assignment_signer Normalized assignment row. */
 	public static function assert_eligible( AssinafyClient $client, array $assignment_signer, string $signer_id ): void {
-		if ( ! in_array( $assignment_signer['verification_method'], array( AssignmentResource::VERIFICATION_DIGITAL_CERTIFICATE, AssignmentResource::VERIFICATION_ID_DOCUMENT_FACE_MATCH_BASIC ), true ) ) {
+		if ( ! self::required( $assignment_signer['verification_method'] ) ) {
 			return;
 		}
 

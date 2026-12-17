@@ -18,6 +18,8 @@ configurado na Assinafy; biometria também exige consentimento no fluxo hospedad
 Quando há revisão biométrica, a certificação aguarda aprovação no painel da Assinafy.
 Veja [métodos e requisitos](user-guide.md#métodos-de-verificação-e-de-notificação).
 
+A estimativa e a criação recebem as mesmas opções de assinatura. Uma lista de notificações vazia usa o canal correspondente ou Email para certificado e biometria. Para [duas qualidades](sdk/SIGNER_DELIVERY.md#signer-capacity-on-the-certificate), repita o ID exato do contato existente com dois valores explícitos distintos de `sign_as` e os mesmos métodos, etapa e opção `embedded`. A etapa conta um participante, inclusive para certificado. A [assinatura incorporada](sdk/EMBEDDED_SIGNING.md) aceita Email e Whatsapp e exige uma sessão nova por abertura.
+
 ### Passo 0 — Validar localmente, antes de gastar uma requisição
 
 O core valida a origem opcional, as credenciais, a seleção de arquivo, as identidades dos

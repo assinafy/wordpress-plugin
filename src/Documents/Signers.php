@@ -71,7 +71,7 @@ final class Signers {
 			);
 		}
 
-		return $normalized;
+		return SigningOrder::problem( $normalized ) ?? $normalized;
 	}
 
 	/**
@@ -129,15 +129,7 @@ final class Signers {
 			)
 		);
 
-		if ( isset( $signer['step'] ) ) {
-			$step = filter_var( $signer['step'], FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
-			if ( false === $step ) {
-				return new WP_Error( 'assinafy_signer_incomplete', __( 'Signer steps must be positive whole numbers.', 'assinafy' ) );
-			}
-			$row['step'] = $step;
-		}
-
-		return self::contact_problem( $id, $verification, $email, $phone ) ?? $row;
+		return self::contact_problem( $id, $verification, $email, $phone ) ?? SigningOrder::options( $signer, $row );
 	}
 
 
@@ -173,7 +165,7 @@ final class Signers {
 		if ( '' !== $id && ! DocumentRecord::is_valid_id( $id ) ) {
 			return new WP_Error( 'assinafy_signer_incomplete', __( 'The signer id is not valid.', 'assinafy' ) );
 		}
-		if ( '' === $id && ( in_array( $verification, array( AssignmentResource::VERIFICATION_DIGITAL_CERTIFICATE, AssignmentResource::VERIFICATION_ID_DOCUMENT_FACE_MATCH_BASIC ), true )
+		if ( '' === $id && ( IdentitySigner::required( $verification )
 			|| ( AssignmentResource::VERIFICATION_EMAIL === $verification && '' === $email )
 			|| ( AssignmentResource::VERIFICATION_WHATSAPP === $verification && '' === $phone ) ) ) {
 			return new WP_Error( 'assinafy_signer_incomplete', __( 'The selected verification method requires matching contact details, or an existing signer id with government ID for digital certificates and biometric verification.', 'assinafy' ) );
@@ -234,10 +226,11 @@ final class Signers {
 	 * @throws \InvalidArgumentException When the requested pairing is unsupported.
 	 */
 	private static function notification_methods( array $signer, string $verification ): array {
-		$identity = in_array( $verification, array( AssignmentResource::VERIFICATION_DIGITAL_CERTIFICATE, AssignmentResource::VERIFICATION_ID_DOCUMENT_FACE_MATCH_BASIC ), true );
-		$methods  = $signer['notification_methods'] ?? array(
-			$identity ? AssignmentResource::NOTIFICATION_EMAIL : $verification,
-		);
+		$identity = IdentitySigner::required( $verification );
+		$methods  = $signer['notification_methods'] ?? array();
+		if ( array() === $methods ) {
+			return array( $identity ? AssignmentResource::NOTIFICATION_EMAIL : $verification );
+		}
 		if ( ! in_array( $methods, array( array( 'Email' ), array( 'Whatsapp' ) ), true )
 			|| ( ! $identity && $methods !== array( $verification ) ) ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Translate the user-facing error here; consumers escape it when displaying HTML.

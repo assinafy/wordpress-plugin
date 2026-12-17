@@ -7,6 +7,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-17
+
+### Added
+
+- Support embedded Email and WhatsApp signers and two distinct signing capacities for an existing contact through the document send hook.
+- Bundle PHP SDK 3.3.0 with template team moves, workspace MFA policy, tag usage counts and scroll confirmation.
+
+### Fixed
+
+- Infer a matching notification channel for empty notification lists and reject invalid signing options before uploading a PDF.
+
 ## [1.9.0] - 2026-12-12
 
 ### Added

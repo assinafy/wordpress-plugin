@@ -602,6 +602,46 @@ final class SendServiceTest extends AssinafyTestCase {
 		$this->assertStringContainsString( '/signers?', $this->requests[0]['url'] );
 	}
 
+	/** One invitation can cover two capacities for the same contact. */
+	public function test_two_capacities_reach_pricing_and_creation(): void {
+		$this->fake_successful_send();
+		$contact = array(
+			'id'                   => self::SIGNER_ID,
+			'verification_method'  => 'Email',
+			'notification_methods' => array( 'Email' ),
+			'embedded'             => true,
+			'step'                 => 1,
+		);
+		$rows    = array( $contact + array( 'sign_as' => 'Party' ), $contact + array( 'sign_as' => 'Witness' ) );
+		$this->assertIsInt( $this->service->send( $this->args( array( 'signers' => $rows ) ) ) );
+		$this->assertCount( 3, $this->requests );
+		foreach ( array_slice( $this->requests, 1 ) as $request ) {
+			$this->assertEquals( $rows, json_decode( $request['args']['body'], true )['signers'] );
+		}
+	}
+
+	public function test_incompatible_capacities_never_upload(): void {
+		$first = array(
+			'id'      => self::SIGNER_ID,
+			'sign_as' => 'Party',
+		);
+		$other = array(
+			'id'      => self::SIGNER_ID,
+			'sign_as' => 'Witness',
+		);
+		foreach ( array(
+			array( $first, $first ),
+			array( $first, $other, $other ),
+			array( $first, $other + array( 'embedded' => true ) ),
+			array( $first, $other + array( 'verification_method' => 'Whatsapp' ) ),
+			array( $first + array( 'step' => 1 ), $other + array( 'step' => 2 ) ),
+			array( $first, array( 'id' => self::SIGNER_ID ) ),
+		) as $rows ) {
+			$this->assertInstanceOf( WP_Error::class, $this->service->send( $this->args( array( 'signers' => $rows ) ) ) );
+		}
+		$this->assertSame( array(), $this->requests );
+	}
+
 	/** Two different local rows cannot become one remote participant after lookup. */
 	public function test_signers_must_still_be_unique_after_remote_resolution(): void {
 		$this->fake_successful_send();

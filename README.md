@@ -13,7 +13,7 @@ Gerencie termos contratuais, aditivos, renovações e encerramento pelo admin ou
 
 Instale o ZIP da versão em **Plugins → Adicionar novo → Enviar plugin** e ative-o.
 Um checkout do código-fonte precisa de `composer install` para gerar `vendor-prefixed`; o ZIP já inclui as dependências de execução.
-O plugin usa o HTTP nativo do WordPress com o PHP SDK 3.2.0. PHP tem períodos de suporte ativo e de segurança, sem uma edição LTS separada.
+O plugin usa o HTTP nativo do WordPress com o PHP SDK 3.3.0. PHP tem períodos de suporte ativo e de segurança, sem uma edição LTS separada.
 
 ## Conectar
 
@@ -49,6 +49,8 @@ Veja [payloads e estados de recuperação](docs/document-flow.md) e [exemplos av
 | Biometria | `IdDocumentFaceMatchBasic` | `Email` ou `Whatsapp` | Signatário existente com CPF válido, recurso habilitado, consentimento e fluxo de identidade hospedado |
 
 A tela de envio aceita signatários por e-mail. Hooks avançados e o SDK incluído expõem os demais métodos.
+No hook `assinafy_send_document`, use `embedded: true` para incorporar a assinatura por Email ou Whatsapp.
+Para assinar em duas qualidades, repita o mesmo `id` com dois valores distintos de `sign_as` e mantenha os mesmos métodos, etapa e opção de incorporação. O contato recebe um convite e assina uma vez.
 Uma revisão de identidade pendente deve ser resolvida na Assinafy antes da certificação. O WordPress nunca coleta chaves privadas de certificados ou evidências biométricas.
 
 ## Webhooks e contratos

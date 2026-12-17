@@ -112,30 +112,6 @@ final class SendAttempt {
 	}
 
 	/**
-	 * Reject duplicate participants and invalid signing order before consuming an upload.
-	 *
-	 * @param array<int, array<string, mixed>> $signers Normalized rows.
-	 * @return WP_Error|null A refusal or null when the sequence is usable.
-	 */
-	public static function sequence_problem( array $signers ): ?WP_Error {
-		$identities = array_map( static fn( array $row ): string => strtolower( (string) ( $row['id'] ?? $row['email'] ?? $row['whatsapp_phone_number'] ?? '' ) ), $signers );
-		$steps      = array_column( $signers, 'step' );
-		$unique     = array_unique( $steps );
-		sort( $unique );
-		if ( count( array_unique( $identities ) ) !== count( $signers )
-			|| ( array() !== $steps && ( count( $steps ) !== count( $signers ) || $unique !== range( 1, count( $unique ) ) ) ) ) {
-			return new WP_Error( 'assinafy_signer_incomplete', __( 'Signers must be unique, and their signing steps must start at 1 without gaps.', 'assinafy' ) );
-		}
-		$counts = array_count_values( array_map( static fn( array $row ): int => (int) ( $row['step'] ?? 1 ), $signers ) );
-		foreach ( $signers as $row ) {
-			if ( AssignmentResource::VERIFICATION_DIGITAL_CERTIFICATE === $row['verification_method'] && $counts[ (int) ( $row['step'] ?? 1 ) ] > 1 ) {
-				return new WP_Error( 'assinafy_signer_incomplete', __( 'A digital certificate signer must have a signing step of their own.', 'assinafy' ) );
-			}
-		}
-		return null;
-	}
-
-	/**
 	 * Upload once and save its identity before requesting any signatures.
 	 *
 	 * @param AssinafyClient $client Configured client.
@@ -221,19 +197,23 @@ final class SendAttempt {
 	 */
 	private function resolve_signers( AssinafyClient $client, array $signers ): array {
 		$resolved = array();
+		$seen     = array();
 		foreach ( $signers as $signer ) {
 			$id = $signer['id'] ?? $this->contact( $client, $signer )['id'] ?? null;
 			if ( ! is_string( $id ) || ! DocumentRecord::is_valid_id( $id ) ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Consumers escape the translated message at display time.
 				throw new \UnexpectedValueException( __( 'Assinafy returned no valid signer id.', 'assinafy' ) );
 			}
-			IdentitySigner::assert_eligible( $client, $signer, $id );
-			$resolved[] = array( 'id' => $id ) + array_intersect_key( $signer, array_flip( array( 'verification_method', 'notification_methods', 'step' ) ) );
-		}
-		$ids = array_column( $resolved, 'id' );
-		if ( count( array_unique( $ids ) ) !== count( $ids ) ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The eventual UI consumer escapes this translated failure.
-			throw new \UnexpectedValueException( __( 'Signers must resolve to unique Assinafy contacts.', 'assinafy' ) );
+			$key = strtolower( $id );
+			if ( isset( $seen[ $key ] ) && ( ! $seen[ $key ] || ! isset( $signer['id'] ) ) ) {
+				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The eventual UI consumer escapes this translated failure.
+				throw new \UnexpectedValueException( __( 'Signers must resolve to unique Assinafy contacts.', 'assinafy' ) );
+			}
+			if ( ! isset( $seen[ $key ] ) ) {
+				IdentitySigner::assert_eligible( $client, $signer, $id );
+				$seen[ $key ] = isset( $signer['id'] );
+			}
+			$resolved[] = array( 'id' => $id ) + array_intersect_key( $signer, array_flip( array( 'verification_method', 'notification_methods', 'step', 'sign_as', 'embedded' ) ) );
 		}
 		return $resolved;
 	}

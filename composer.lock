@@ -4,26 +4,26 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "190a2534c3fd4c683698ea513f6b790d",
+    "content-hash": "e39f26b4c425c6c0230686f373e893be",
     "packages": [
         {
             "name": "assinafy/php-sdk",
-            "version": "v3.2.0",
+            "version": "v3.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/assinafy/php-sdk.git",
-                "reference": "ecae9cf61d6c68ba0f236a7a99cc55c25b10cce3"
+                "reference": "7331d1abafbf1d518e08e92c93f79b401f54c945"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/assinafy/php-sdk/zipball/ecae9cf61d6c68ba0f236a7a99cc55c25b10cce3",
-                "reference": "ecae9cf61d6c68ba0f236a7a99cc55c25b10cce3",
+                "url": "https://api.github.com/repos/assinafy/php-sdk/zipball/7331d1abafbf1d518e08e92c93f79b401f54c945",
+                "reference": "7331d1abafbf1d518e08e92c93f79b401f54c945",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
                 "ext-mbstring": "*",
-                "guzzlehttp/guzzle": "^7.17.0 || ^8.6.0",
+                "guzzlehttp/guzzle": "^7.19.1 || ^8.8.1",
                 "php": "^8.2",
                 "psr/log": "^1.1 || ^2.0 || ^3.0"
             },
@@ -61,9 +61,9 @@
             ],
             "support": {
                 "issues": "https://github.com/assinafy/php-sdk/issues",
-                "source": "https://github.com/assinafy/php-sdk/tree/v3.2.0"
+                "source": "https://github.com/assinafy/php-sdk/tree/v3.3.0"
             },
-            "time": "2026-12-11T22:10:42+00:00"
+            "time": "2026-12-17T20:29:19+00:00"
         },
         {
             "name": "psr/log",
@@ -4992,16 +4992,16 @@
         },
         {
             "name": "symfony/cache",
-            "version": "v7.4.26",
+            "version": "v7.4.27",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/cache.git",
-                "reference": "062a3bf80ed2ac44f837e164549c731fb1769c86"
+                "reference": "3c9eab0b094f9eb899272342fc7cef9be2593427"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/cache/zipball/062a3bf80ed2ac44f837e164549c731fb1769c86",
-                "reference": "062a3bf80ed2ac44f837e164549c731fb1769c86",
+                "url": "https://api.github.com/repos/symfony/cache/zipball/3c9eab0b094f9eb899272342fc7cef9be2593427",
+                "reference": "3c9eab0b094f9eb899272342fc7cef9be2593427",
                 "shasum": ""
             },
             "require": {
@@ -5071,7 +5071,7 @@
                 "psr6"
             ],
             "support": {
-                "source": "https://github.com/symfony/cache/tree/v7.4.26"
+                "source": "https://github.com/symfony/cache/tree/v7.4.27"
             },
             "funding": [
                 {
@@ -5091,7 +5091,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-10T10:32:46+00:00"
+            "time": "2026-12-16T07:05:10+00:00"
         },
         {
             "name": "symfony/cache-contracts",

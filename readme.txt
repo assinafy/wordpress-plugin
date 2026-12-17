@@ -4,7 +4,7 @@ Tags: electronic-signature, signature, pdf, contracts, woocommerce
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.9.0
+Stable tag: 1.10.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ An Assinafy account is required. Connect your production workspace with OAuth fr
 * Invite as many signers as you need, each with a name, an email address and an optional WhatsApp number.
 * Control the order: signers sharing a number are invited together, a higher number waits for every lower number to sign.
 * Track each request as its own record under **Assinafy &rarr; Documents**, with a status badge and a per-signer progress line.
-* Copy the signing link for any signer who has already been invited.
+* Copy a signing link when Assinafy provides one for the current step. Embedded and WhatsApp-only signers have no copyable link.
 * Resend an invitation, move the deadline, rename the document before it is sent, or cancel the request.
 * Download the original PDF, the signed PDF, the signature certificate page, the PAdES file and the complete bundle. Downloads are proxied through WordPress behind a capability check, so no Assinafy URL is ever exposed to a browser.
 * Keep status current automatically: Assinafy can notify this site over a webhook, and an hourly background job reconciles anything a webhook missed.
@@ -146,7 +146,7 @@ What is sent, and when:
 
 * **Testing the connection, or registering the webhook** (when you press either button): your account id. Registering also sends this site's webhook URL and the notification address you type into the field.
 * **Pricing a request** (immediately before a send): the number of signers and the verification method chosen for each. No file and no personal data.
-* **Sending a document for signature** (when you press Send, when a WooCommerce order is completed, when an enabled form adapter processes an eligible submission, or when the `assinafy_send_document` action fires): the PDF file, the document name, and for every signer their full name, email address and/or WhatsApp number, signing order, verification method and notification method, plus your optional message and the deadline.
+* **Sending a document for signature** (when you press Send, when a WooCommerce order is completed, when an enabled form adapter processes an eligible submission, or when the `assinafy_send_document` action fires): the PDF file, the document name, and for every signer their full name, email address and/or WhatsApp number, signing order, verification method, notification method, optional capacity and embedded signing preference, plus your optional message and the deadline.
 * **Checking status** (hourly, on a webhook delivery, when you open a document, and on `wp assinafy sync`): the Assinafy document id.
 * **Resending, moving a deadline, cancelling or renaming** (when you press the button): the Assinafy document or assignment id, and the new deadline or name.
 * **Downloading a file** (when you press a download link): the Assinafy document id and the name of the file requested.
@@ -158,6 +158,11 @@ Assinafy delivers status notifications back to this site over the webhook endpoi
 Service terms: [Terms of Use](https://www.assinafy.com.br/termos-de-uso) and [Privacy Policy](https://www.assinafy.com.br/politica-de-privacidade).
 
 == Changelog ==
+
+= 1.10.0 =
+* Send a virtual assignment with two capacities for one existing contact or enable embedded signing for Email and WhatsApp through the send hook.
+* Infer the notification channel when a signer supplies an empty list.
+* Includes PHP SDK 3.3.0 with template team moves, tag usage counts and scroll confirmation.
 
 = 1.9.0 =
 * Includes PHP SDK 3.2.0 with teams, workspace identity and signer language preferences.
