@@ -7,13 +7,13 @@ Manage contract terms, amendments, renewals and termination in the admin or WP-C
 
 ## Requirements and installation
 
-- WordPress 6.8 or newer; PHP 8.2–8.5 with libsodium. PHP 8.5 is recommended for new deployments.
+- WordPress 6.8 or newer; PHP 8.2–8.6 with libsodium. PHP 8.5 is recommended for new deployments.
 - An Assinafy workspace with the required plan features and sufficient document/credit balance.
 - HTTPS for the WordPress admin and unique server-side encryption material; see [configuration](docs/user-guide.en.md#3-configuration).
 
 Install the release ZIP through **Plugins → Add New → Upload Plugin**, then activate it.
 A source checkout needs `composer install` to generate `vendor-prefixed`; the release ZIP includes runtime dependencies.
-The plugin uses WordPress HTTP with PHP SDK 3.3.0. PHP follows active/security support windows, without a separate LTS edition.
+The plugin uses WordPress HTTP with PHP SDK 3.4.0. PHP follows active/security support windows, without a separate LTS edition.
 
 ## Connect
 
@@ -74,6 +74,7 @@ The following workflows use the bundled SDK. The WordPress connection requests o
 - **[Envelopes](docs/sdk/ENVELOPES.md)** — Upload each PDF, wait for `metadata_ready`, map signers to documents and estimate the complete envelope. Set a credit ceiling and reuse the same idempotency key on retry. Track each assignment and download the available artifacts.
 - **[Embedded signing](docs/sdk/EMBEDDED_SIGNING.md)** — Register the exact origin and mark an Email or Whatsapp signer as embedded. Use an API key or user session on the server to mint a single-use URL for each iframe opening. Marketplace OAuth cannot mint these sessions. Check the message origin and refetch document status.
 - **[Teams and identity](docs/sdk/WORKSPACE.md)** — Teams control document visibility. Team management needs separate OAuth permissions or an authorized API key. Workspace identity requires an owner outside marketplace OAuth.
+- **[Retention](docs/sdk-reference.md#document-retention)** — With an owner API key or user session, check the retention period, keep documents and restore hidden files before erasure. Marketplace OAuth cannot manage retention. Remote retention leaves local records intact.
 - **[Notifications](docs/sdk/SIGNER_DELIVERY.md)** — Check delivery history, set the signer's language and manage reminders. Subscribed sites can receive `signature_request_delivered` and `signature_request_opened`. Neither event proves a signature.
 
 The SDK also supports [scheduled sends](docs/sdk/SCHEDULED_SENDS.md), observers, branding, certified-copy delivery, notification policies and usage.
@@ -87,7 +88,7 @@ The SDK also supports [scheduled sends](docs/sdk/SCHEDULED_SENDS.md), observers,
 
 ## Development
 
-Use PHP 8.2–8.5 and a supported Node.js LTS release, at least 24.18.0.
+Use PHP 8.2–8.6 and a supported Node.js LTS release, at least 24.18.0.
 
 ```sh
 composer install

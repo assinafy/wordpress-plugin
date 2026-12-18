@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-17T20:53:09+00:00\n"
-"Project-Id-Version: Assinafy 1.10.0\n"
+"POT-Creation-Date: 2026-12-18T14:55:36+00:00\n"
+"Project-Id-Version: Assinafy 1.11.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/assinafy\n"
 "X-Domain: assinafy\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -1028,7 +1028,7 @@ msgstr ""
 msgid "Assinafy returned a different signer. Reload the signer before sending."
 msgstr ""
 
-#: src/Documents/IdentitySigner.php:37
+#: src/Documents/IdentitySigner.php:43
 msgid "Digital certificate signers need a CPF or CNPJ, and biometric signers need a CPF configured in Assinafy."
 msgstr ""
 

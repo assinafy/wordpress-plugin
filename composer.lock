@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e39f26b4c425c6c0230686f373e893be",
+    "content-hash": "ba1fbc22a04e9b364a723608a49f63c1",
     "packages": [
         {
             "name": "assinafy/php-sdk",
-            "version": "v3.3.0",
+            "version": "v3.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/assinafy/php-sdk.git",
-                "reference": "7331d1abafbf1d518e08e92c93f79b401f54c945"
+                "reference": "40255fd3b6da9d5c43d4917c03c625b4f4b2d30a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/assinafy/php-sdk/zipball/7331d1abafbf1d518e08e92c93f79b401f54c945",
-                "reference": "7331d1abafbf1d518e08e92c93f79b401f54c945",
+                "url": "https://api.github.com/repos/assinafy/php-sdk/zipball/40255fd3b6da9d5c43d4917c03c625b4f4b2d30a",
+                "reference": "40255fd3b6da9d5c43d4917c03c625b4f4b2d30a",
                 "shasum": ""
             },
             "require": {
@@ -61,9 +61,9 @@
             ],
             "support": {
                 "issues": "https://github.com/assinafy/php-sdk/issues",
-                "source": "https://github.com/assinafy/php-sdk/tree/v3.3.0"
+                "source": "https://github.com/assinafy/php-sdk/tree/v3.4.0"
             },
-            "time": "2026-12-17T20:29:19+00:00"
+            "time": "2026-12-18T14:39:38+00:00"
         },
         {
             "name": "psr/log",

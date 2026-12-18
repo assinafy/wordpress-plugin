@@ -677,7 +677,7 @@ final class SendServiceTest extends AssinafyTestCase {
 	 * @dataProvider supported_channels
 	 */
 	public function test_supported_signers_keep_their_notifications( string $method, string $channel ): void {
-		$this->fake_successful_send();
+		$this->fake_successful_send( government_id: 'DigitalCertificate' === $method ? 'AB123456000199' : '52998224725' );
 		$result = $this->service->send(
 			$this->args(
 				array(
@@ -951,8 +951,20 @@ final class SendServiceTest extends AssinafyTestCase {
 		$this->assertCount( 0, array_filter( $this->requests, static fn( array $request ): bool => str_ends_with( $request['url'], '/assignments' ) ) );
 	}
 
-	/** An explicitly missing government ID is rejected before the PDF upload. */
-	public function test_identity_signer_without_government_id_is_refused_before_upload(): void {
+	/** @return array<string, array{string|null}> */
+	public static function ineligible_biometric_ids(): array {
+		return array(
+			'missing'              => array( null ),
+			'company'              => array( '12345678000199' ),
+			'alphanumeric company' => array( 'AB123456000199' ),
+		);
+	}
+
+	/**
+	 * @dataProvider ineligible_biometric_ids
+	 * @param string|null $government_id Signer identifier.
+	 */
+	public function test_biometric_signer_without_cpf_is_refused_before_upload( ?string $government_id ): void {
 		$this->fake_response(
 			'/signers/' . self::SIGNER_ID,
 			200,
@@ -960,7 +972,7 @@ final class SendServiceTest extends AssinafyTestCase {
 				'status' => 200,
 				'data'   => array(
 					'id'            => self::SIGNER_ID,
-					'government_id' => null,
+					'government_id' => $government_id,
 				),
 			)
 		);
@@ -1084,8 +1096,9 @@ final class SendServiceTest extends AssinafyTestCase {
 	 * Queue a signer lookup, upload, successful estimate and assignment.
 	 *
 	 * @param string $account Account id receiving the upload.
+	 * @param string $government_id Normalized CPF or CNPJ on the existing contact.
 	 */
-	private function fake_successful_send( string $account = self::ACCOUNT_ID ): void {
+	private function fake_successful_send( string $account = self::ACCOUNT_ID, string $government_id = '52998224725' ): void {
 		$this->fake_response(
 			'/accounts/' . $account . '/documents',
 			200,
@@ -1130,7 +1143,7 @@ final class SendServiceTest extends AssinafyTestCase {
 				'status' => 200,
 				'data'   => array(
 					'id'            => self::SIGNER_ID,
-					'government_id' => '52998224725',
+					'government_id' => $government_id,
 				),
 			)
 		);

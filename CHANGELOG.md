@@ -7,6 +7,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-18
+
+### Added
+
+- Bundle PHP SDK 3.4.0 for document retention, restoration and monthly plan email preferences.
+
+### Fixed
+
+- Reject a signer with a CNPJ before uploading a PDF for biometric verification. Digital certificates still support a CPF or CNPJ.
+
 ## [1.10.0] - 2026-12-17
 
 ### Added

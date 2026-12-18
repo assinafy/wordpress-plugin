@@ -4,7 +4,7 @@ Tags: electronic-signature, signature, pdf, contracts, woocommerce
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.10.0
+Stable tag: 1.11.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -158,6 +158,11 @@ Assinafy delivers status notifications back to this site over the webhook endpoi
 Service terms: [Terms of Use](https://www.assinafy.com.br/termos-de-uso) and [Privacy Policy](https://www.assinafy.com.br/politica-de-privacidade).
 
 == Changelog ==
+
+= 1.11.0 =
+
+* Manage document retention and monthly plan email alerts through PHP SDK 3.4.0.
+* Reject a company ID for biometric verification before uploading the PDF.
 
 = 1.10.0 =
 * Send a virtual assignment with two capacities for one existing contact or enable embedded signing for Email and WhatsApp through the send hook.

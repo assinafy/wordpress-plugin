@@ -719,6 +719,33 @@ final class ApiContractTest extends AssinafyTestCase {
 	}
 
 
+	/** A restored document stays exempt when the workspace period changes. */
+	public function test_retention_restoration(): void {
+		$retention = $this->client()->retention();
+		$path      = '/accounts/' . self::ACCOUNT_ID . '/document-retention';
+		$hidden    = array(
+			'id'        => self::DOCUMENT_ID,
+			'name'      => null,
+			'hidden_on' => '2027-01-08',
+			'erases_on' => '2027-02-07',
+		);
+		$kept      = array(
+			'deletes_on' => null,
+			'kept'       => true,
+		);
+		$this->fake_response( $path . '/hidden?', 200, array( 'data' => array( $hidden ) ) );
+		$this->fake_response( $path . '/hidden/' . self::DOCUMENT_ID . '/restore', 200, array( 'data' => $kept ) );
+		$this->fake_response( $path, 200, array( 'data' => array( 'period' => null ) ) );
+		$this->fake_response( '/documents/' . self::DOCUMENT_ID . '/retention', 200, array( 'data' => $kept ) );
+
+		$page = $retention->hidden();
+		$this->assertSame( $hidden, $page['data'][0] );
+		$id = $page['data'][0]['id'];
+		$this->assertSame( $kept, $retention->restore( $id ) );
+		$this->assertSame( array( 'period' => null ), $retention->setPeriod( null ) );
+		$this->assertSame( $kept, $retention->get( $id ) );
+	}
+
 	/** Follow an embedded envelope signer from pricing through language selection. */
 	public function test_embedded_envelope_signer_flow(): void {
 		$client = $this->client();

@@ -464,7 +464,7 @@ Existing terms remain readable if the plan stops including that feature.
    signed artifacts remain intact.
 
 The [CLI below](#wp-assinafy-contract-listgetupdaterelatedrenewterminate) and the bundled SDK
-3.3.0 `contracts()` resource exposes list, get, update, related, renew and terminate, including
+3.4.0 `contracts()` resource exposes list, get, update, related, renew and terminate, including
 advanced metadata and external references. Sending `external_references` replaces its entire
 list. Full bodies, response shapes and errors are in [SDK methods](sdk-reference.md) and
 [REST payloads](api-payloads.md). Contract terms are maintained in Assinafy; the hourly
@@ -1193,7 +1193,7 @@ local validation, configuration and transport helpers.
 The HTTP examples show `X-Api-Key` for legacy and Sandbox connections. Production OAuth uses
 `Authorization: Bearer {ACCESS_TOKEN}` on the same endpoints.
 
-### `contracts()` — SDK 3.3.0
+### `contracts()` — SDK 3.4.0
 
 Use the existing connected `Assinafy\WP\ClientFactory` client to obtain `$client->contracts()`.
 The native CLM page and CLI use this same resource; it targets the configured workspace.
@@ -1694,7 +1694,7 @@ Four tools, each with its own configuration file at the repository root:
 
 | Tool | Config | What it is for |
 |---|---|---|
-| PHPCS | `phpcs.xml.dist` | WordPress-Extra + WordPress.WP.I18n + PHPCompatibilityWP. Escaping, sanitising, nonces, prepared SQL, text-domain correctness and PHP 8.2–8.5 cross-version syntax. |
+| PHPCS | `phpcs.xml.dist` | WordPress-Extra + WordPress.WP.I18n + PHPCompatibilityWP. Escaping, sanitising, nonces, prepared SQL, text-domain correctness and PHP 8.2–8.6 cross-version syntax. |
 | PHPStan | `phpstan.neon.dist` | Type correctness at **level 8**, with `szepeviktor/phpstan-wordpress` teaching it WordPress's signatures and the WooCommerce stubs. |
 | PHPMD | `phpmd.xml.dist` | Complexity and dead code in the shipped tree: cyclomatic and NPath complexity, method and class length, unused private members. |
 | PHPUnit | `phpunit.xml.dist` | The unit suite. No WordPress, no database, no Docker. |
@@ -1735,7 +1735,7 @@ GitHub Actions holds everything: the merge gates and the release plumbing.
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `ci.yml` → `unit` | PR, push to `main`, called by Release | Unit suite on PHP 8.2, 8.3, 8.4 and 8.5 with newest dependencies, plus PHP 8.2 and 8.5 with `--prefer-lowest --prefer-stable` |
+| `ci.yml` → `unit` | PR, push to `main`, called by Release | Unit suite on PHP 8.2, 8.3, 8.4, 8.5 and 8.6 with newest dependencies, plus PHP 8.2, 8.5 and 8.6 with `--prefer-lowest --prefer-stable` |
 | `ci.yml` → `quality` | same | PHPCS, then PHPStan, then PHPMD. All three blocking |
 | `ci.yml` → `integration` | same | WordPress 6.8 / WooCommerce 10.2.2 and latest / latest, plus separate AJAX and multisite runs |
 | `ci.yml` → `browser` | same | Chromium against wp-env: PDF chooser, signer validation and native document action forms |

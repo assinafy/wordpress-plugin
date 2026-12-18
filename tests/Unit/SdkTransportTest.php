@@ -13,6 +13,7 @@ use Assinafy\SDK\AssinafyClient;
 use Assinafy\SDK\Resources\AccountResource;
 use Assinafy\SDK\Resources\AssignmentResource;
 use Assinafy\SDK\Resources\ContractResource;
+use Assinafy\SDK\Resources\DocumentRetentionResource;
 use Assinafy\SDK\Resources\EmbeddedSigningResource;
 use Assinafy\SDK\Resources\EnvelopeResource;
 use Assinafy\SDK\Resources\SignerDocumentResource;
@@ -39,6 +40,11 @@ final class SdkTransportTest extends TransportTestCase {
 			'documents' => array( $document ),
 		);
 		return array(
+			'retention period'           => array( 'retention', 'getPeriod', array(), 'GET', 'document-retention', null ),
+			'set retention'              => array( 'retention', 'setPeriod', array( 'P12M' ), 'PUT', 'document-retention', array( 'period' => 'P12M' ) ),
+			'disable retention'          => array( 'retention', 'setPeriod', array( null ), 'PUT', 'document-retention', array( 'period' => null ) ),
+			'hidden documents'           => array( 'retention', 'hidden', array(), 'GET', 'document-retention/hidden?page=1&per-page=20', null ),
+			'restore document'           => array( 'retention', 'restore', array( 'document-id' ), 'PUT', 'document-retention/hidden/document-id/restore', null ),
 			'teams'                      => array( 'teams', 'list', array(), 'GET', 'teams', null ),
 			'create team'                => array(
 				'teams',
@@ -88,9 +94,12 @@ final class SdkTransportTest extends TransportTestCase {
 	public static function document_operations(): array {
 		$send_at = time() + 2 * HOUR_IN_SECONDS;
 		return array(
-			'assignment reminder estimate' => array( 'estimateResendCost', array( 'document-id', 'assignment-id', 'signer-id' ), 'POST', 'documents/document-id/assignments/assignment-id/signers/signer-id/estimate-resend-cost', null ),
-			'whatsapp history'             => array( 'whatsappNotifications', array( 'document-id', 'assignment-id' ), 'GET', 'documents/document-id/assignments/assignment-id/whatsapp-notifications', null ),
+			'document retention'           => array( 'retention', 'get', array( 'document-id' ), 'GET', 'documents/document-id/retention', null ),
+			'keep document'                => array( 'retention', 'keep', array( 'document-id' ), 'PUT', 'documents/document-id/retention/keep', null ),
+			'assignment reminder estimate' => array( 'assignments', 'estimateResendCost', array( 'document-id', 'assignment-id', 'signer-id' ), 'POST', 'documents/document-id/assignments/assignment-id/signers/signer-id/estimate-resend-cost', null ),
+			'whatsapp history'             => array( 'assignments', 'whatsappNotifications', array( 'document-id', 'assignment-id' ), 'GET', 'documents/document-id/assignments/assignment-id/whatsapp-notifications', null ),
 			'assignment schedule'          => array(
+				'assignments',
 				'schedule',
 				array( 'document-id', array( array( 'id' => 'signer-id' ) ), $send_at ),
 				'POST',
@@ -101,17 +110,18 @@ final class SdkTransportTest extends TransportTestCase {
 					'send_at' => $send_at,
 				),
 			),
-			'signer capacities'            => array( 'signerCapacities', array( 'document-id' ), 'GET', 'documents/document-id/signer-capacities', null ),
-			'notification history'         => array( 'notificationHistory', array( 'document-id' ), 'GET', 'documents/document-id/notification-history', null ),
+			'signer capacities'            => array( 'assignments', 'signerCapacities', array( 'document-id' ), 'GET', 'documents/document-id/signer-capacities', null ),
+			'notification history'         => array( 'assignments', 'notificationHistory', array( 'document-id' ), 'GET', 'documents/document-id/notification-history', null ),
 		);
 	}
 
 	/**
 	 * @dataProvider workspace_operations
+	 * @dataProvider document_operations
 	 * @param array<mixed> $arguments SDK arguments.
 	 * @param array<mixed>|null $body Expected JSON body.
 	 */
-	public function test_workspace_operation( string $accessor, string $method, array $arguments, string $verb, string $path, ?array $body ): void {
+	public function test_resource_operation( string $accessor, string $method, array $arguments, string $verb, string $path, ?array $body ): void {
 		foreach ( array( null, 'test-workspace-token' ) as $token ) {
 			$config = $this->config( $token );
 			$client = new AssinafyClient( $config, new WpHttpClient( $config ) );
@@ -119,33 +129,14 @@ final class SdkTransportTest extends TransportTestCase {
 			$client->$accessor()->$method( ...$arguments );
 			$request = FakeHttp::last();
 			$this->assertSame( $verb, $request['args']['method'] );
-			$this->assertSame( $config->getBaseUrl() . '/accounts/' . self::ACCOUNT_ID . '/' . $path, $request['url'] );
+			$prefix = str_starts_with( $path, 'documents/' ) ? '/' : '/accounts/' . self::ACCOUNT_ID . '/';
+			$this->assertSame( $config->getBaseUrl() . $prefix . $path, $request['url'] );
 			$this->assertSame( $body, json_decode( (string) ( $request['args']['body'] ?? '' ), true ) );
 			$headers = FakeHttp::last_headers();
 			$this->assertSame( null === $token ? self::API_KEY : 'Bearer ' . $token, $headers[ null === $token ? 'x-api-key' : 'authorization' ] );
 			if ( 'envelopes' === $accessor && 'create' === $method ) {
 				$this->assertSame( 'request-key', $headers['idempotency-key'] );
 			}
-		}
-	}
-
-	/**
-	 * @dataProvider document_operations
-	 * @param array<mixed> $arguments SDK arguments.
-	 * @param array<mixed>|null $body Expected JSON body.
-	 */
-	public function test_document_operation( string $method, array $arguments, string $verb, string $path, ?array $body ): void {
-		foreach ( array( null, 'test-workspace-token' ) as $token ) {
-			$config = $this->config( $token );
-			$client = new AssinafyClient( $config, new WpHttpClient( $config ) );
-			FakeHttp::queue( 200, '{"status":200,"message":"","data":[]}' );
-			$client->assignments()->$method( ...$arguments );
-			$request = FakeHttp::last();
-			$this->assertSame( $verb, $request['args']['method'] );
-			$this->assertSame( $config->getBaseUrl() . '/' . $path, $request['url'] );
-			$this->assertSame( $body, json_decode( (string) ( $request['args']['body'] ?? '' ), true ) );
-			$headers = FakeHttp::last_headers();
-			$this->assertSame( null === $token ? self::API_KEY : 'Bearer ' . $token, $headers[ null === $token ? 'x-api-key' : 'authorization' ] );
 		}
 	}
 
@@ -233,7 +224,23 @@ final class SdkTransportTest extends TransportTestCase {
 		$client = new AssinafyClient( $config, new WpHttpClient( $config ) );
 		foreach ( array(
 			array( 'notificationPreferences', array(), 'GET', 'notification-preferences', null ),
-			array( 'updateNotificationPreferences', array( array( 'DocumentCompleted' => false ) ), 'PUT', 'notification-preferences', array( 'DocumentCompleted' => false ) ),
+			array(
+				'updateNotificationPreferences',
+				array(
+					array(
+						'DocumentCompleted' => false,
+						'PlanLimitNear'     => true,
+						'PlanLimitReached'  => false,
+					),
+				),
+				'PUT',
+				'notification-preferences',
+				array(
+					'DocumentCompleted' => false,
+					'PlanLimitNear'     => true,
+					'PlanLimitReached'  => false,
+				),
+			),
 			array( 'pushPreferences', array(), 'GET', 'push-preferences', null ),
 			array( 'updatePushPreferences', array( array( 'SignerViewed' => false ) ), 'PUT', 'push-preferences', array( 'SignerViewed' => false ) ),
 		) as [ $method, $arguments, $verb, $path, $body ] ) {
@@ -254,15 +261,16 @@ final class SdkTransportTest extends TransportTestCase {
 	/** A bundled SDK upgrade cannot add an unreviewed method to a sensitive resource. */
 	public function test_sensitive_sdk_resource_surface_is_explicit(): void {
 		$approved = array(
-			AccountResource::class         => array( 'addEmbedOrigin', 'create', 'delete', 'deleteEmbedOrigin', 'deleteLogo', 'downloadLogo', 'embedOrigins', 'get', 'identity', 'list', 'notificationPolicy', 'stats', 'theme', 'update', 'updateEmbedOrigin', 'updateIdentity', 'updateNotificationPolicy', 'uploadLogo', 'usage' ),
-			AssignmentResource::class      => array( 'create', 'estimateCost', 'estimateResendCost', 'identityVerification', 'identityVerificationImage', 'list', 'notificationHistory', 'resend', 'resetExpiration', 'reviewIdentityVerification', 'schedule', 'signerCapacities', 'whatsappNotifications' ),
-			ContractResource::class        => array( 'get', 'list', 'related', 'renew', 'terminate', 'update' ),
-			EmbeddedSigningResource::class => array( 'createSession', 'exchangeSession' ),
-			EnvelopeResource::class        => array( 'activities', 'addDocument', 'cancel', 'create', 'delete', 'download', 'estimateCost', 'estimateResendCost', 'get', 'list', 'moveToTeam', 'removeDocument', 'resend', 'schedule', 'update' ),
-			SignerDocumentResource::class  => array( 'current', 'declineMultiple', 'download', 'downloadFromToken', 'downloadOriginal', 'downloadPage', 'downloadThumbnail', 'get', 'list', 'listAsWorkspace', 'resendDownload', 'search', 'searchAsWorkspace', 'signMultiple' ),
-			SignerSessionResource::class   => array( 'acceptTerms', 'confirmData', 'currentDocument', 'decline', 'downloadSignature', 'identityVerification', 'logo', 'self', 'sendCertifiedCopy', 'setLanguage', 'sign', 'startIdentityVerification', 'stopReminders', 'theme', 'uploadSignature', 'verifyCode' ),
-			TeamResource::class            => array( 'addMembers', 'create', 'delete', 'list', 'moveContents', 'removeMember', 'update' ),
-			UserResource::class            => array( 'get', 'notificationPreferences', 'pushPreferences', 'stats', 'updateNotificationPreferences', 'updatePushPreferences' ),
+			AccountResource::class           => array( 'addEmbedOrigin', 'create', 'delete', 'deleteEmbedOrigin', 'deleteLogo', 'downloadLogo', 'embedOrigins', 'get', 'identity', 'list', 'notificationPolicy', 'stats', 'theme', 'update', 'updateEmbedOrigin', 'updateIdentity', 'updateNotificationPolicy', 'uploadLogo', 'usage' ),
+			AssignmentResource::class        => array( 'create', 'estimateCost', 'estimateResendCost', 'identityVerification', 'identityVerificationImage', 'list', 'notificationHistory', 'resend', 'resetExpiration', 'reviewIdentityVerification', 'schedule', 'signerCapacities', 'whatsappNotifications' ),
+			ContractResource::class          => array( 'get', 'list', 'related', 'renew', 'terminate', 'update' ),
+			DocumentRetentionResource::class => array( 'get', 'getPeriod', 'hidden', 'keep', 'restore', 'setPeriod' ),
+			EmbeddedSigningResource::class   => array( 'createSession', 'exchangeSession' ),
+			EnvelopeResource::class          => array( 'activities', 'addDocument', 'cancel', 'create', 'delete', 'download', 'estimateCost', 'estimateResendCost', 'get', 'list', 'moveToTeam', 'removeDocument', 'resend', 'schedule', 'update' ),
+			SignerDocumentResource::class    => array( 'current', 'declineMultiple', 'download', 'downloadFromToken', 'downloadOriginal', 'downloadPage', 'downloadThumbnail', 'get', 'list', 'listAsWorkspace', 'resendDownload', 'search', 'searchAsWorkspace', 'signMultiple' ),
+			SignerSessionResource::class     => array( 'acceptTerms', 'confirmData', 'currentDocument', 'decline', 'downloadSignature', 'identityVerification', 'logo', 'self', 'sendCertifiedCopy', 'setLanguage', 'sign', 'startIdentityVerification', 'stopReminders', 'theme', 'uploadSignature', 'verifyCode' ),
+			TeamResource::class              => array( 'addMembers', 'create', 'delete', 'list', 'moveContents', 'removeMember', 'update' ),
+			UserResource::class              => array( 'get', 'notificationPreferences', 'pushPreferences', 'stats', 'updateNotificationPreferences', 'updatePushPreferences' ),
 		);
 
 		foreach ( $approved as $class => $expected ) {
