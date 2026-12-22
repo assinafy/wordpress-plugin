@@ -48,20 +48,38 @@ final class OAuthRefreshTest extends AssinafyTestCase {
 		$this->assertNull( self::stored_lock(), 'The refresh lock was not released.' );
 	}
 
-	/** After locking, the grant is re-read from the database, not from this request's cache. */
-	public function test_refresh_rereads_the_database_after_locking(): void {
+	/** @return array<string, array{string}> */
+	public static function refreshed_accounts(): array {
+		return array(
+			'rotation'         => array( self::ACCOUNT_ID ),
+			'workspace switch' => array( 'abc123' ),
+		);
+	}
+
+	/**
+	 * @dataProvider refreshed_accounts
+	 * @param string $account_id Workspace saved by the other request.
+	 */
+	public function test_refresh_rereads_the_database_after_locking( string $account_id ): void {
 		$credentials = new Credentials();
 		$credentials->set_oauth_connection( self::connection( 'old', time() - 1 ) );
 		$this->assertNotFalse( wp_cache_get( Credentials::OPTION_OAUTH_CONNECTION, 'options' ) );
-		// Another request rotated the grant; this request's object cache still holds the old one.
+		$next               = self::connection( 'rotated', time() + 3600 );
+		$next['account_id'] = $account_id;
 		global $wpdb;
 		$wpdb->update(
 			$wpdb->options,
-			array( 'option_value' => $credentials->encrypt( (string) wp_json_encode( self::connection( 'rotated', time() + 3600 ) ) ) ),
+			array( 'option_value' => $credentials->encrypt( (string) wp_json_encode( $next ) ) ),
 			array( 'option_name' => Credentials::OPTION_OAUTH_CONNECTION )
 		);
 
-		$this->assertSame( 'synthetic-rotated-access', ( new OAuthTokens( $credentials ) )->access_token() );
+		$result = ( new OAuthTokens( $credentials ) )->access_token();
+		if ( self::ACCOUNT_ID === $account_id ) {
+			$this->assertSame( 'synthetic-rotated-access', $result );
+		} else {
+			$this->assertWPError( $result );
+			$this->assertSame( 'assinafy_oauth_changed', $result->get_error_code() );
+		}
 		$this->assertSame( array(), $this->requests, 'A retired refresh token was sent again.' );
 	}
 

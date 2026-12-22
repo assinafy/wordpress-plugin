@@ -58,7 +58,7 @@ final class OAuthTokens {
 		}
 
 		try {
-			return $this->refresh_under_lock( $rejected, $lock );
+			return $this->refresh_under_lock( $rejected, $lock, $connection['account_id'] );
 		} finally {
 			$lock->release();
 		}
@@ -69,13 +69,17 @@ final class OAuthTokens {
 	 *
 	 * @param string|null $rejected Access token the API answered 401 for, if any.
 	 * @param RefreshLock $lock     The lock this request holds.
+	 * @param string $account_id Workspace selected before locking.
 	 */
-	private function refresh_under_lock( #[\SensitiveParameter] ?string $rejected, RefreshLock $lock ): string|WP_Error {
+	private function refresh_under_lock( #[\SensitiveParameter] ?string $rejected, RefreshLock $lock, string $account_id ): string|WP_Error {
 		$snapshot = $this->credentials->fresh_oauth_connection_snapshot();
 		if ( ! is_array( $snapshot ) ) {
 			return $snapshot ?? '';
 		}
 		$latest = $snapshot['connection'];
+		if ( $account_id !== $latest['account_id'] ) {
+			return self::changed();
+		}
 		if ( $rejected !== $latest['access_token'] && $latest['expires_at'] > time() + 120 ) {
 			return $latest['access_token'];
 		}
@@ -88,7 +92,7 @@ final class OAuthTokens {
 			$tokens  = $this->oauth()->refresh( $latest['refresh_token'] );
 			$updated = self::updated_tokens( $latest, $tokens );
 			if ( ! $this->credentials->replace_oauth_connection( $snapshot['ciphertext'], $updated ) ) {
-				return new WP_Error( 'assinafy_oauth_changed', __( 'Assinafy was reconnected during renewal. Try again.', 'assinafy' ) );
+				return self::changed();
 			}
 
 			return $updated['access_token'];
@@ -118,6 +122,11 @@ final class OAuthTokens {
 		}
 
 		return $e instanceof NetworkException && false === ( $e->getContext()['request_sent'] ?? null );
+	}
+
+	/** The original connection no longer owns the refresh. */
+	private static function changed(): WP_Error {
+		return new WP_Error( 'assinafy_oauth_changed', __( 'Assinafy was reconnected during renewal. Try again.', 'assinafy' ) );
 	}
 
 	/** Another request is refreshing or disconnecting. */

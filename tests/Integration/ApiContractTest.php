@@ -746,6 +746,104 @@ final class ApiContractTest extends AssinafyTestCase {
 		$this->assertSame( $kept, $retention->get( $id ) );
 	}
 
+	/** Reviewers are priced before creation and approve with their own code. */
+	public function test_approval_before_signing(): void {
+		$client  = $this->client();
+		$path    = '/documents/' . self::DOCUMENT_ID . '/assignments';
+		$options = array(
+			'approvers'     => array(
+				2 => array(
+					'id'                  => 'abc123',
+					'verification_method' => 'Whatsapp',
+				),
+			),
+			'allow_handoff' => true,
+		);
+		$this->fake_response( $path . '/estimate-cost', 200, array( 'data' => array( 'has_sufficient_resources' => true ) ) );
+		$this->fake_response( $path, 200, array( 'data' => array( 'id' => self::ASSIGNMENT_ID ) ) );
+		$this->fake_response(
+			'/signers/workflow?signer-access-code=review-code',
+			200,
+			array(
+				'data' => array(
+					'role'    => 'approver',
+					'handoff' => null,
+				),
+			)
+		);
+		$this->fake_response( '/signers/approve?signer-access-code=review-code', 200, array( 'data' => array() ) );
+
+		$price = $client->assignments()->estimateCost( self::DOCUMENT_ID, array( self::SIGNER_ID ), 'virtual', $options );
+		$this->assertTrue( $price['has_sufficient_resources'] );
+		$assignment = $client->assignments()->create( self::DOCUMENT_ID, array( self::SIGNER_ID ), 'virtual', $options );
+		$this->assertSame( self::ASSIGNMENT_ID, $assignment['id'] );
+		foreach ( array( 0, 1 ) as $index ) {
+			$body = json_decode( $this->requests[ $index ]['args']['body'], true );
+			$this->assertSame( array_values( $options['approvers'] ), $body['approvers'] );
+			$this->assertTrue( $body['allow_handoff'] );
+			$this->assertSame( self::SIGNER_ID, $body['signers'][0]['id'] );
+		}
+		$session = $client->signerSession();
+		$this->assertSame( 'approver', $session->workflow( 'review-code' )['role'] );
+		$this->assertSame( array(), $session->approve( 'review-code', true ) );
+		$this->assertSame( '{"scrolled_to_end":true}', $this->requests[3]['args']['body'] );
+		$this->assertSame( array( 'POST', 'POST', 'GET', 'POST' ), array_column( array_column( $this->requests, 'args' ), 'method' ) );
+	}
+
+	/** Participant handoff and sender replacement use separate credentials and preserve the preview order. */
+	public function test_pending_signer_transfers(): void {
+		$client  = $this->client();
+		$path    = '/documents/' . self::DOCUMENT_ID . '/signers/' . self::SIGNER_ID . '/replacement';
+		$preview = array(
+			'documents' => array( array( 'id' => self::DOCUMENT_ID ), array( 'id' => 'abc123' ) ),
+			'channels'  => array( 'Email' ),
+			'credits'   => 0,
+		);
+		$this->fake_response(
+			'/signers/workflow?signer-access-code=participant-code',
+			200,
+			array(
+				'data' => array(
+					'role'    => 'signer',
+					'handoff' => $preview,
+				),
+			)
+		);
+		$this->fake_response( '/signers/handoff?signer-access-code=participant-code', 200, array( 'data' => array() ) );
+		$this->fake_response_sequence( $path, array( array( 200, array( 'data' => $preview ) ), array( 200, array( 'data' => array() ) ) ) );
+
+		$session = $client->signerSession();
+		$pending = $session->workflow( 'participant-code' )['handoff'];
+		$ids     = array_column( $pending['documents'], 'id' );
+		$this->assertSame( array(), $session->handoff( 'participant-code', $ids, 'New Signer', 'Delegate', 'delegate@example.com' ) );
+		$this->assertSame(
+			array(
+				'document_ids' => array( self::DOCUMENT_ID, 'abc123' ),
+				'reason'       => 'Delegate',
+				'full_name'    => 'New Signer',
+				'email'        => 'delegate@example.com',
+			),
+			json_decode( $this->requests[1]['args']['body'], true )
+		);
+
+		$assignments = $client->assignments();
+		$scope       = $assignments->previewReplacement( self::DOCUMENT_ID, self::SIGNER_ID );
+		$this->assertSame( array(), $assignments->replaceSigner( self::DOCUMENT_ID, self::SIGNER_ID, 'def456', array_column( $scope['documents'], 'id' ), 'Replace', $scope['credits'] ) );
+		$this->assertSame(
+			array(
+				'document_ids'      => array( self::DOCUMENT_ID, 'abc123' ),
+				'reason'            => 'Replace',
+				'signer_id'         => 'def456',
+				'max_total_credits' => 0,
+			),
+			json_decode( $this->requests[3]['args']['body'], true )
+		);
+		$this->assertSame( array( 'GET', 'POST', 'GET', 'POST' ), array_column( array_column( $this->requests, 'args' ), 'method' ) );
+		foreach ( $this->requests as $index => $request ) {
+			$this->assertSame( $index >= 2, isset( $request['args']['headers']['X-Api-Key'] ) );
+		}
+	}
+
 	/** Follow an embedded envelope signer from pricing through language selection. */
 	public function test_embedded_envelope_signer_flow(): void {
 		$client = $this->client();

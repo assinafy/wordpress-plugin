@@ -609,7 +609,10 @@ final class WebhookRouteTest extends AssinafyTestCase {
 
 		$this->assertContains( 'signature_request_delivered', Route::EVENTS );
 		$this->assertContains( 'signature_request_opened', Route::EVENTS );
-		$this->assertCount( 34, Route::EVENTS );
+		$this->assertCount( 38, Route::EVENTS );
+		foreach ( array( 'document_approved', 'approval_rejected', 'signer_handoff', 'signer_replaced' ) as $event ) {
+			$this->assertContains( $event, Route::DEFAULT_EVENTS );
+		}
 
 		foreach ( Route::EVENTS as $index => $event ) {
 			$response = $this->deliver(

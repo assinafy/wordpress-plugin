@@ -80,6 +80,46 @@ final class SendServiceTest extends AssinafyTestCase {
 		);
 	}
 
+	/** A mismatched upload cannot become the target for a signature request. */
+	public function test_upload_from_another_workspace_stops_before_pricing(): void {
+		$this->fake_successful_send();
+		$this->fake_response(
+			'/accounts/' . self::ACCOUNT_ID . '/documents',
+			200,
+			array(
+				'data' => array(
+					'id'         => self::DOCUMENT_ID,
+					'status'     => 'uploaded',
+					'account_id' => 'abc123',
+				),
+			)
+		);
+		$result = $this->service->send( $this->args() );
+		$this->assertWPError( $result );
+		$this->assertCount( 2, $this->requests );
+		$this->assertSame( '', $this->records->document_id( $result->get_error_data()['post_id'] ) );
+	}
+
+	/** A response for another document must leave this upload available for recovery. */
+	public function test_assignment_for_another_document_is_not_saved(): void {
+		$this->fake_successful_send();
+		$this->fake_response(
+			'/assignments',
+			200,
+			array(
+				'data' => array(
+					'id'          => self::ASSIGNMENT_ID,
+					'document_id' => 'abc123',
+				),
+			)
+		);
+		$result = $this->service->send( $this->args() );
+		$this->assertWPError( $result );
+		$post_id = $result->get_error_data()['post_id'];
+		$this->assertSame( self::DOCUMENT_ID, $this->records->document_id( $post_id ) );
+		$this->assertSame( '', $this->records->assignment_id( $post_id ) );
+	}
+
 	/**
 	 * One trigger fired twice produces one document and one assignment.
 	 *

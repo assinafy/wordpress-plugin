@@ -3,10 +3,10 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Assinafy 1.11.0\n"
+"Project-Id-Version: Assinafy 1.12.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/assinafy\n"
-"POT-Creation-Date: 2026-12-18T14:55:36+00:00\n"
-"PO-Revision-Date: 2026-12-18 15:55+0100\n"
+"POT-Creation-Date: 2026-12-22T21:51:26+00:00\n"
+"PO-Revision-Date: 2026-12-22 16:46-0500\n"
 "Last-Translator: Assinafy\n"
 "Language-Team: Portugues do Brasil\n"
 "Language: pt_BR\n"
@@ -1160,7 +1160,7 @@ msgstr "Não foi possível salvar o nome local do documento."
 msgid "This document is being updated by another request. Try again."
 msgstr "Outra solicitação está atualizando este documento. Tente novamente."
 
-#: src/Documents/SendAttempt.php:136
+#: src/Documents/SendAttempt.php:137
 msgid ""
 "The uploaded document id could not be saved. Check the Assinafy account "
 "before retrying."
@@ -1168,15 +1168,7 @@ msgstr ""
 "O ID do documento enviado não pôde ser salvo. Confira a conta do Assinafy "
 "antes de tentar novamente."
 
-#: src/Documents/SendAttempt.php:160
-msgid ""
-"Assinafy returned no assignment id. Retry to check whether signatures were "
-"requested."
-msgstr ""
-"O Assinafy não retornou o ID da solicitação de assinatura. Tente novamente "
-"para verificar se as assinaturas foram solicitadas."
-
-#: src/Documents/SendAttempt.php:181
+#: src/Documents/SendAttempt.php:179
 msgid ""
 "The WhatsApp number does not match the signer found by email. Check the "
 "contact in Assinafy before sending."
@@ -1184,15 +1176,15 @@ msgstr ""
 "O número do WhatsApp não corresponde ao signatário encontrado pelo e-mail. "
 "Confira o contato na Assinafy antes de enviar."
 
-#: src/Documents/SendAttempt.php:205
+#: src/Documents/SendAttempt.php:203
 msgid "Assinafy returned no valid signer id."
 msgstr "O Assinafy não retornou um ID de signatário válido."
 
-#: src/Documents/SendAttempt.php:210
+#: src/Documents/SendAttempt.php:208
 msgid "Signers must resolve to unique Assinafy contacts."
 msgstr "Cada signatário deve corresponder a um contato distinto na Assinafy."
 
-#: src/Documents/SendAttempt.php:233
+#: src/Documents/SendAttempt.php:231
 msgid ""
 "The previous upload outcome is unknown. Check the Assinafy account before "
 "starting a new send with a new idempotency key."
@@ -1200,7 +1192,7 @@ msgstr ""
 "O resultado do envio anterior é desconhecido. Confira a conta do Assinafy "
 "antes de iniciar um novo envio com uma nova chave de idempotência."
 
-#: src/Documents/SendAttempt.php:255
+#: src/Documents/SendAttempt.php:253
 msgid ""
 "This record already mirrors a document. Start a new send without post_id to "
 "keep its signature history."
@@ -1208,21 +1200,21 @@ msgstr ""
 "Este registro já corresponde a um documento. Inicie um novo envio sem "
 "post_id para preservar o histórico de assinaturas."
 
-#: src/Documents/SendAttempt.php:269
+#: src/Documents/SendAttempt.php:267
 msgid "The local document record could not be created. Nothing was uploaded."
 msgstr ""
 "O registro local do documento não pôde ser criado. Nenhum arquivo foi "
 "enviado."
 
-#: src/Documents/SendAttempt.php:275
+#: src/Documents/SendAttempt.php:273
 msgid "The integration source could not be saved. Nothing was uploaded."
 msgstr "A origem da integração não pôde ser salva. Nenhum arquivo foi enviado."
 
-#: src/Documents/SendAttempt.php:281
+#: src/Documents/SendAttempt.php:279
 msgid "The send reservation could not be saved. Nothing was uploaded."
 msgstr "A reserva do envio não pôde ser salva. Nenhum arquivo foi enviado."
 
-#: src/Documents/SendAttempt.php:295
+#: src/Documents/SendAttempt.php:293
 msgid ""
 "Upload returned no valid document id. Check the Assinafy account before "
 "retrying."
@@ -1372,8 +1364,17 @@ msgstr "Este site não tem registro desse documento do Assinafy."
 msgid "Assinafy returned an invalid or mismatched document."
 msgstr "O Assinafy retornou um documento inválido ou diferente do solicitado."
 
+#: src/Documents/StatusSync.php:271
+msgid ""
+"Assinafy returned an invalid or mismatched assignment. Retry to check "
+"whether signatures were requested."
+msgstr ""
+"O Assinafy retornou uma solicitação de assinatura inválida ou de outro "
+"documento. Tente novamente para verificar se as assinaturas foram "
+"solicitadas."
+
 #. translators: %s: Assinafy API host, such as api.assinafy.com.br.
-#: src/Http/RequestFactory.php:146
+#: src/Http/RequestFactory.php:149
 #, php-format
 msgid ""
 "Without the PHP cURL extension, WordPress cannot send Assinafy requests "
@@ -1566,7 +1567,7 @@ msgid "Assinafy could not remove the connection from this site. Try again."
 msgstr ""
 "Não foi possível remover a conexão do Assinafy deste site. Tente novamente."
 
-#: src/OAuthConnection.php:179 src/OAuthTokens.php:125
+#: src/OAuthConnection.php:179 src/OAuthTokens.php:133
 msgid "Assinafy is renewing the connection. Try again shortly."
 msgstr "O Assinafy está renovando a conexão. Tente novamente em instantes."
 
@@ -1588,15 +1589,15 @@ msgid "Connect from an HTTPS WordPress admin page."
 msgstr ""
 "Conecte-se a partir de uma página de administração do WordPress com HTTPS."
 
-#: src/OAuthTokens.php:91
-msgid "Assinafy was reconnected during renewal. Try again."
-msgstr "O Assinafy foi reconectado durante a renovação. Tente novamente."
-
-#: src/OAuthTokens.php:98
+#: src/OAuthTokens.php:102
 msgid "Assinafy could not be reached. Try again shortly."
 msgstr "Não foi possível acessar o Assinafy. Tente novamente em instantes."
 
-#: src/OAuthTokens.php:130 src/RefreshLock.php:70
+#: src/OAuthTokens.php:129
+msgid "Assinafy was reconnected during renewal. Try again."
+msgstr "O Assinafy foi reconectado durante a renovação. Tente novamente."
+
+#: src/OAuthTokens.php:138 src/RefreshLock.php:70
 msgid "Assinafy needs to be reconnected."
 msgstr "É preciso reconectar o Assinafy."
 
@@ -1789,19 +1790,19 @@ msgstr "O corpo da entrega não é um JSON válido."
 msgid "Delivery is missing a numeric id."
 msgstr "A entrega não tem um id numérico."
 
-#: src/Webhook/Route.php:208
+#: src/Webhook/Route.php:216
 msgid "Invalid webhook endpoint."
 msgstr "Endpoint de webhook inválido."
 
-#: src/Webhook/Route.php:216
+#: src/Webhook/Route.php:224
 msgid "Invalid webhook signature."
 msgstr "Assinatura de webhook inválida."
 
-#: src/Webhook/Route.php:339
+#: src/Webhook/Route.php:347
 msgid "No webhook endpoint has been generated for this site yet."
 msgstr "Nenhum endpoint de webhook foi gerado para este site ainda."
 
-#: src/Webhook/Route.php:357
+#: src/Webhook/Route.php:365
 msgid ""
 "Assinafy returned no supported document webhook events. Try registering "
 "again later."
@@ -1809,7 +1810,7 @@ msgstr ""
 "A Assinafy não retornou eventos de webhook de documentos compatíveis. Tente "
 "registrar novamente mais tarde."
 
-#: src/Webhook/Route.php:434
+#: src/Webhook/Route.php:442
 msgid ""
 "Assinafy returned a webhook endpoint without an ID. Try registering again "
 "later."

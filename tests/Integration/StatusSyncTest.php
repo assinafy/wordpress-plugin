@@ -335,15 +335,25 @@ final class StatusSyncTest extends AssinafyTestCase {
 	 */
 	public function invalid_documents(): array {
 		return array(
-			'empty'          => array( array() ),
-			'wrong document' => array(
+			'wrong assignment' => array(
+				array(
+					'id'         => self::DOCUMENT_ID,
+					'status'     => 'certificated',
+					'assignment' => array(
+						'id'          => self::ASSIGNMENT_ID,
+						'document_id' => 'abcd',
+					),
+				),
+			),
+			'empty'            => array( array() ),
+			'wrong document'   => array(
 				array(
 					'id'     => 'abcd',
 					'status' => 'certificated',
 				),
 			),
-			'missing status' => array( array( 'id' => self::DOCUMENT_ID ) ),
-			'wrong account'  => array(
+			'missing status'   => array( array( 'id' => self::DOCUMENT_ID ) ),
+			'wrong account'    => array(
 				array(
 					'id'         => self::DOCUMENT_ID,
 					'status'     => 'certificated',

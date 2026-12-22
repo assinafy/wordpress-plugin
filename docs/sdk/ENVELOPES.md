@@ -54,6 +54,11 @@ Example estimate response:
 ];
 ```
 
+On paid plans, pass `allow_handoff: true` at the top level of both the estimate and creation
+requests to let a verified Email or Whatsapp signer transfer all eligible pending documents once.
+The replacement receives one invitation at the original channel price. Keep the documents in
+[workflow order](SIGNER_DELIVERY.md#approvals-and-handoffs). Handoff defaults to disabled.
+
 `reminder` (`daily` or `weekly`) turns on automatic e-mail reminders for the whole envelope: each
 signer receives one for all of their documents still to sign, counted from the invitation, and a
 document added later inherits it. Omitted or `null` means none; the free plan answers

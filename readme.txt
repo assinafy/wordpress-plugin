@@ -4,7 +4,7 @@ Tags: electronic-signature, signature, pdf, contracts, woocommerce
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.11.0
+Stable tag: 1.12.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,7 +19,7 @@ An Assinafy account is required. Connect your production workspace with OAuth fr
 = What it does =
 
 * Send any PDF in the media library for signature, with a message and a deadline.
-* Invite as many signers as you need, each with a name, an email address and an optional WhatsApp number.
+* Invite signers by name and email in the admin. The send hook also supports WhatsApp and existing workspace contacts.
 * Control the order: signers sharing a number are invited together, a higher number waits for every lower number to sign.
 * Track each request as its own record under **Assinafy &rarr; Documents**, with a status badge and a per-signer progress line.
 * Copy a signing link when Assinafy provides one for the current step. Embedded and WhatsApp-only signers have no copyable link.
@@ -28,8 +28,8 @@ An Assinafy account is required. Connect your production workspace with OAuth fr
 * Keep status current automatically: Assinafy can notify this site over a webhook, and an hourly background job reconciles anything a webhook missed.
 * Three roles' worth of access control: separate capabilities to send, to manage and to view signature requests.
 * Optional WooCommerce integration: attach a PDF to a product and the customer is asked to sign it when their order is completed. The order gets a note either way.
-* Optional Elementor Pro Forms action: send an existing local PDF to a mapped name/email signer. Development adapter: documented API contract tests pass; licensed Pro runtime validation is pending.
-* WP-CLI: `wp assinafy status`, `send`, `sync` and `webhook`.
+* The optional Elementor Pro Forms action sends an existing local PDF using the mapped name and email.
+* WP-CLI supports `wp assinafy status`, `send`, `sync`, `webhook` and `contract`.
 * Privacy tools: the WordPress personal data exporter reports a person's signature requests, and the eraser redacts their name, address and signing link while retaining the signature evidence.
 
 = Form integrations =
@@ -58,7 +58,9 @@ Assinafy offers four, and a signer uses one of them:
 
 The send screen and WP-CLI send command use email verification. All four methods are available to code that calls the `assinafy_send_document` action or shared send service. DigitalCertificate covers A1 and A3. Certificates and biometric verification allow either Email or WhatsApp notifications.
 
-Signing happens on Assinafy's own hosted pages, not inside WordPress. This plugin composes the request, stores the document and assignment identifiers, and fetches status and files back.
+Assinafy hosts the signing page. The bundled SDK can open it in an iframe for embedded Email or WhatsApp signers. Creating a single-use session requires a registered origin and an API key or user session.
+
+The SDK also supports envelopes, prior approval and changes of signer on eligible plans. Include reviewers in both the estimate and the assignment. Signing starts after every reviewer approves. A verified signer may transfer eligible documents once if the sender allows it. The original sender can preview the cost of a replacement before confirming it.
 
 = Contract tracking =
 
@@ -158,6 +160,13 @@ Assinafy delivers status notifications back to this site over the webhook endpoi
 Service terms: [Terms of Use](https://www.assinafy.com.br/termos-de-uso) and [Privacy Policy](https://www.assinafy.com.br/politica-de-privacidade).
 
 == Changelog ==
+
+= 1.12.0 =
+
+* Use PHP SDK 3.5.0 to request approvals, transfer pending documents and replace a signer.
+* Refresh document status after approvals, rejections and signer changes on subscribed endpoints.
+* Stop an OAuth retry if the site connects to another workspace.
+* Reject mismatched document and assignment responses before updating local records.
 
 = 1.11.0 =
 

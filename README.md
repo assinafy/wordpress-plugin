@@ -13,7 +13,7 @@ Gerencie termos contratuais, aditivos, renovações e encerramento pelo admin ou
 
 Instale o ZIP da versão em **Plugins → Adicionar novo → Enviar plugin** e ative-o.
 Um checkout do código-fonte precisa de `composer install` para gerar `vendor-prefixed`; o ZIP já inclui as dependências de execução.
-O plugin usa o HTTP nativo do WordPress com o PHP SDK 3.4.0. PHP tem períodos de suporte ativo e de segurança, sem uma edição LTS separada.
+O plugin usa o HTTP nativo do WordPress com o PHP SDK 3.5.0. PHP tem períodos de suporte ativo e de segurança, sem uma edição LTS separada.
 
 ## Conectar
 
@@ -71,6 +71,7 @@ Configure permissões, mapeamento de campos e consentimento antes de habilitá-l
 
 Os fluxos abaixo usam o SDK incluído. A conexão do WordPress solicita apenas os escopos indicados acima.
 
+- **[Aprovações e transferências](docs/sdk/SIGNER_DELIVERY.md#approvals-and-handoffs)** — Inclua os aprovadores na estimativa e na solicitação. As assinaturas começam após a aprovação de todos. Quando o remetente permite, um signatário verificado pode transferir documentos elegíveis uma única vez. O remetente original pode [consultar o custo e confirmar uma substituição](docs/sdk/SIGNER_DELIVERY.md#sender-replacement).
 - **[Envelopes](docs/sdk/ENVELOPES.md)** — Envie os PDFs, aguarde `metadata_ready`, associe os signatários a cada documento e estime o custo do envelope. Defina um limite de créditos e reutilize a mesma chave de idempotência ao tentar novamente. Acompanhe cada atribuição e baixe os arquivos disponíveis.
 - **[Assinatura incorporada](docs/sdk/EMBEDDED_SIGNING.md)** — Cadastre a origem exata e marque um signatário Email ou Whatsapp com `embedded: true`. No servidor, use uma chave de API ou sessão de usuário para gerar uma URL de uso único a cada abertura do iframe. O OAuth do marketplace não permite criar essas sessões. Valide a origem das mensagens e consulte o estado do documento.
 - **[Equipes e identidade](docs/sdk/WORKSPACE.md)** — Equipes controlam a visibilidade dos documentos. A gestão de equipes exige escopos adicionais ou chave de API autorizada. A identidade do workspace exige acesso de proprietário fora do OAuth do marketplace.

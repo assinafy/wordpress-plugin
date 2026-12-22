@@ -10,8 +10,8 @@ For WordPress, follow the [plugin installation guide](../../README.en.md#require
 - TLS 1.2 or newer (the API refuses TLS 1.0 and 1.1)
 - TLS trust roots (CA certificates) suitable for HTTPS API requests
 
-PHP uses annually supported release branches rather than an LTS designation. The
-SDK tests every supported plugin branch; use PHP 8.5 for new deployments.
+PHP releases receive active support followed by security fixes.
+Use PHP 8.5 for new deployments.
 
 The SDK includes Guzzle as its default HTTP transport. Applications do not need to
 install a separate HTTP client. The default client enforces TLS 1.2 or newer with both cURL
@@ -27,16 +27,16 @@ configuration is required:
 composer require assinafy/php-sdk
 ```
 
-That resolves to the current 3.x release. Pin the constraint explicitly if you prefer:
+For the approval and signer transfer methods, require SDK 3.5 or a later 3.x release.
 
 ```bash
-composer require assinafy/php-sdk:^3.3
+composer require assinafy/php-sdk:^3.5
 ```
 
 To install the version described by this documentation:
 
 ```bash
-composer require assinafy/php-sdk:3.4.0
+composer require assinafy/php-sdk:3.5.0
 ```
 
 Each `vMAJOR.MINOR.PATCH` tag also publishes versioned ZIP and tar.gz packages plus SHA-256

@@ -257,6 +257,25 @@ final class StatusSync {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Translate the user-facing error here; consumers escape it when displaying HTML.
 			throw new \UnexpectedValueException( __( 'Assinafy returned an invalid or mismatched document.', 'assinafy' ) );
 		}
+		if ( isset( $document['assignment'] ) && array() !== $document['assignment'] ) {
+			self::assert_assignment( $document['assignment'], $document_id );
+		}
+	}
+
+	/**
+	 * Validate both new and embedded assignments before updating the local receipt.
+	 *
+	 * @param mixed  $assignment API response or document assignment.
+	 * @param string $document_id Expected document.
+	 * @throws \UnexpectedValueException When the assignment cannot be matched to the document.
+	 */
+	public static function assert_assignment( mixed $assignment, string $document_id ): void {
+		if ( ! is_array( $assignment ) || ! is_string( $assignment['id'] ?? null )
+			|| ! DocumentRecord::is_valid_id( $assignment['id'] )
+			|| ( isset( $assignment['document_id'] ) && $assignment['document_id'] !== $document_id ) ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Consumers escape the plain-text message.
+			throw new \UnexpectedValueException( __( 'Assinafy returned an invalid or mismatched assignment. Retry to check whether signatures were requested.', 'assinafy' ) );
+		}
 	}
 
 	/**

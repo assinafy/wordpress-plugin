@@ -38,7 +38,6 @@ final class OAuthTokensTest extends TestCase {
 		FakeHttp::reset();
 	}
 
-	/** OAuth takes precedence over an old API key and stores tokens encrypted. */
 	/** Discovery uses WordPress HTTP at the origin, with no workspace credentials. */
 	public function test_discovery_uses_credential_free_native_transport(): void {
 		FakeHttp::queue( 200, '{"resource":"https://api.assinafy.com.br","authorization_servers":["https://auth.assinafy.com.br"]}', array( 'Content-Type' => 'application/json' ) );
@@ -49,6 +48,7 @@ final class OAuthTokensTest extends TestCase {
 		$this->assertArrayNotHasKey( 'x-api-key', FakeHttp::last_headers() );
 	}
 
+	/** OAuth takes precedence over an old API key and stores tokens encrypted. */
 	public function test_a_connection_uses_bearer_authentication(): void {
 		$credentials = new Credentials();
 		$credentials->set_api_key( 'old-static-key' );
@@ -461,6 +461,29 @@ final class OAuthTokensTest extends TestCase {
 		$stored = $credentials->oauth_connection();
 		$this->assertIsArray( $stored );
 		$this->assertSame( 'refresh-new', $stored['refresh_token'] );
+	}
+
+	/** Reconnecting to a different workspace must stop an outstanding request. */
+	public function test_a_401_after_switching_workspaces_is_not_retried(): void {
+		$credentials = new Credentials();
+		$credentials->set_oauth_connection( self::connection( time() + 3600 ) );
+		$client = ( new ClientFactory( $credentials, new Log() ) )->client();
+		$this->assertNotNull( $client );
+		FakeHttp::queue( 401, '{"status":401,"message":"Unauthorized","data":null}' );
+		FakeHttp::queue( 200, '{"status":200,"data":[]}' );
+		$next                 = self::connection( time() + 3600 );
+		$next['account_id']   = 'workspace-2';
+		$next['access_token'] = 'second-workspace';
+		$credentials->set_oauth_connection( $next );
+
+		try {
+			$client->accounts()->get();
+			$this->fail( 'The request belongs to the original workspace.' );
+		} catch ( ApiException $e ) {
+			$this->assertSame( 401, $e->getStatusCode() );
+		}
+		$this->assertCount( 1, FakeHttp::$requests );
+		$this->assertSame( $next, $credentials->oauth_connection() );
 	}
 
 	/** When the refresh after a 401 fails, the connection ends and the user is asked to reconnect. */

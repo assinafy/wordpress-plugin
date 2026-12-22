@@ -123,6 +123,7 @@ final class SendAttempt {
 	private function upload( AssinafyClient $client, int $post_id, string $file ): array {
 		$document = $client->documents()->upload( $file );
 		$this->assert_uploaded( $document );
+		StatusSync::assert_document( $document, $document['id'], $client->getConfig()->getAccountId() );
 		$this->records->hydrate_from_api( $post_id, $document );
 		if ( $this->records->document_id( $post_id ) !== $document['id'] ) {
 			$this->log->add(
@@ -146,7 +147,7 @@ final class SendAttempt {
 	 * @param array<int, array<string, mixed>> $signers Resolved assignment signers.
 	 * @param array<string, mixed> $args Send arguments.
 	 * @return array<string, mixed> Created assignment.
-	 * @throws \UnexpectedValueException When the assignment response has no id.
+	 * @throws \UnexpectedValueException When the assignment cannot be matched to this upload.
 	 */
 	private function assign( AssinafyClient $client, string $document_id, array $signers, array $args ): array {
 		$assignment = $client->assignments()->create(
@@ -155,10 +156,7 @@ final class SendAttempt {
 			AssignmentResource::METHOD_VIRTUAL,
 			array_filter( array_intersect_key( $args, array_flip( array( 'message', 'expires_at' ) ) ), static fn( $value ): bool => null !== $value )
 		);
-		if ( ! is_string( $assignment['id'] ?? null ) || '' === $assignment['id'] ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Translate the user-facing error here; consumers escape it when displaying HTML.
-			throw new \UnexpectedValueException( __( 'Assinafy returned no assignment id. Retry to check whether signatures were requested.', 'assinafy' ) );
-		}
+		StatusSync::assert_assignment( $assignment, $document_id );
 		return $assignment;
 	}
 

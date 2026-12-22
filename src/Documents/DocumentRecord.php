@@ -527,7 +527,7 @@ final class DocumentRecord {
 	public static function is_valid_id( string $id ): bool {
 		return '' !== $id
 			&& strlen( $id ) <= self::MAX_ID_LENGTH
-			&& 1 === preg_match( '/^[0-9a-f]+$/i', $id );
+			&& 1 === preg_match( '/^[0-9a-f]+$/iD', $id );
 	}
 
 	/**

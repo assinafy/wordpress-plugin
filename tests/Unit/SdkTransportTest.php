@@ -262,13 +262,13 @@ final class SdkTransportTest extends TransportTestCase {
 	public function test_sensitive_sdk_resource_surface_is_explicit(): void {
 		$approved = array(
 			AccountResource::class           => array( 'addEmbedOrigin', 'create', 'delete', 'deleteEmbedOrigin', 'deleteLogo', 'downloadLogo', 'embedOrigins', 'get', 'identity', 'list', 'notificationPolicy', 'stats', 'theme', 'update', 'updateEmbedOrigin', 'updateIdentity', 'updateNotificationPolicy', 'uploadLogo', 'usage' ),
-			AssignmentResource::class        => array( 'create', 'estimateCost', 'estimateResendCost', 'identityVerification', 'identityVerificationImage', 'list', 'notificationHistory', 'resend', 'resetExpiration', 'reviewIdentityVerification', 'schedule', 'signerCapacities', 'whatsappNotifications' ),
+			AssignmentResource::class        => array( 'create', 'estimateCost', 'estimateResendCost', 'identityVerification', 'identityVerificationImage', 'list', 'notificationHistory', 'previewReplacement', 'replaceSigner', 'resend', 'resetExpiration', 'reviewIdentityVerification', 'schedule', 'signerCapacities', 'whatsappNotifications' ),
 			ContractResource::class          => array( 'get', 'list', 'related', 'renew', 'terminate', 'update' ),
 			DocumentRetentionResource::class => array( 'get', 'getPeriod', 'hidden', 'keep', 'restore', 'setPeriod' ),
 			EmbeddedSigningResource::class   => array( 'createSession', 'exchangeSession' ),
 			EnvelopeResource::class          => array( 'activities', 'addDocument', 'cancel', 'create', 'delete', 'download', 'estimateCost', 'estimateResendCost', 'get', 'list', 'moveToTeam', 'removeDocument', 'resend', 'schedule', 'update' ),
 			SignerDocumentResource::class    => array( 'current', 'declineMultiple', 'download', 'downloadFromToken', 'downloadOriginal', 'downloadPage', 'downloadThumbnail', 'get', 'list', 'listAsWorkspace', 'resendDownload', 'search', 'searchAsWorkspace', 'signMultiple' ),
-			SignerSessionResource::class     => array( 'acceptTerms', 'confirmData', 'currentDocument', 'decline', 'downloadSignature', 'identityVerification', 'logo', 'self', 'sendCertifiedCopy', 'setLanguage', 'sign', 'startIdentityVerification', 'stopReminders', 'theme', 'uploadSignature', 'verifyCode' ),
+			SignerSessionResource::class     => array( 'acceptTerms', 'approve', 'confirmData', 'currentDocument', 'decline', 'downloadSignature', 'handoff', 'identityVerification', 'logo', 'self', 'sendCertifiedCopy', 'setLanguage', 'sign', 'startIdentityVerification', 'stopReminders', 'theme', 'uploadSignature', 'verifyCode', 'workflow' ),
 			TeamResource::class              => array( 'addMembers', 'create', 'delete', 'list', 'moveContents', 'removeMember', 'update' ),
 			UserResource::class              => array( 'get', 'notificationPreferences', 'pushPreferences', 'stats', 'updateNotificationPreferences', 'updatePushPreferences' ),
 		);

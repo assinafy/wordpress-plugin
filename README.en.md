@@ -13,7 +13,7 @@ Manage contract terms, amendments, renewals and termination in the admin or WP-C
 
 Install the release ZIP through **Plugins → Add New → Upload Plugin**, then activate it.
 A source checkout needs `composer install` to generate `vendor-prefixed`; the release ZIP includes runtime dependencies.
-The plugin uses WordPress HTTP with PHP SDK 3.4.0. PHP follows active/security support windows, without a separate LTS edition.
+The plugin uses WordPress HTTP with PHP SDK 3.5.0. PHP follows active/security support windows, without a separate LTS edition.
 
 ## Connect
 
@@ -71,6 +71,7 @@ Configure host permissions, field mappings and consent before enabling them. [Ho
 
 The following workflows use the bundled SDK. The WordPress connection requests only the scopes shown above.
 
+- **[Approvals and transfers](docs/sdk/SIGNER_DELIVERY.md#approvals-and-handoffs)** — Include reviewers in both the estimate and the assignment. Signing starts after all reviewers approve. A verified signer can transfer eligible documents once if the sender enables handoff. The original sender can [preview and confirm a replacement](docs/sdk/SIGNER_DELIVERY.md#sender-replacement).
 - **[Envelopes](docs/sdk/ENVELOPES.md)** — Upload each PDF, wait for `metadata_ready`, map signers to documents and estimate the complete envelope. Set a credit ceiling and reuse the same idempotency key on retry. Track each assignment and download the available artifacts.
 - **[Embedded signing](docs/sdk/EMBEDDED_SIGNING.md)** — Register the exact origin and mark an Email or Whatsapp signer as embedded. Use an API key or user session on the server to mint a single-use URL for each iframe opening. Marketplace OAuth cannot mint these sessions. Check the message origin and refetch document status.
 - **[Teams and identity](docs/sdk/WORKSPACE.md)** — Teams control document visibility. Team management needs separate OAuth permissions or an authorized API key. Workspace identity requires an owner outside marketplace OAuth.

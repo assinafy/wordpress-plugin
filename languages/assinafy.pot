@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-18T14:55:36+00:00\n"
-"Project-Id-Version: Assinafy 1.11.0\n"
+"POT-Creation-Date: 2026-12-22T21:51:26+00:00\n"
+"Project-Id-Version: Assinafy 1.12.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/assinafy\n"
 "X-Domain: assinafy\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -1045,47 +1045,43 @@ msgstr ""
 msgid "This document is being updated by another request. Try again."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:136
+#: src/Documents/SendAttempt.php:137
 msgid "The uploaded document id could not be saved. Check the Assinafy account before retrying."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:160
-msgid "Assinafy returned no assignment id. Retry to check whether signatures were requested."
-msgstr ""
-
-#: src/Documents/SendAttempt.php:181
+#: src/Documents/SendAttempt.php:179
 msgid "The WhatsApp number does not match the signer found by email. Check the contact in Assinafy before sending."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:205
+#: src/Documents/SendAttempt.php:203
 msgid "Assinafy returned no valid signer id."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:210
+#: src/Documents/SendAttempt.php:208
 msgid "Signers must resolve to unique Assinafy contacts."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:233
+#: src/Documents/SendAttempt.php:231
 msgid "The previous upload outcome is unknown. Check the Assinafy account before starting a new send with a new idempotency key."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:255
+#: src/Documents/SendAttempt.php:253
 msgid "This record already mirrors a document. Start a new send without post_id to keep its signature history."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:269
+#: src/Documents/SendAttempt.php:267
 msgid "The local document record could not be created. Nothing was uploaded."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:275
+#: src/Documents/SendAttempt.php:273
 msgid "The integration source could not be saved. Nothing was uploaded."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:281
+#: src/Documents/SendAttempt.php:279
 msgid "The send reservation could not be saved. Nothing was uploaded."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:295
+#: src/Documents/SendAttempt.php:293
 msgid "Upload returned no valid document id. Check the Assinafy account before retrying."
 msgstr ""
 
@@ -1193,8 +1189,12 @@ msgstr ""
 msgid "Assinafy returned an invalid or mismatched document."
 msgstr ""
 
+#: src/Documents/StatusSync.php:271
+msgid "Assinafy returned an invalid or mismatched assignment. Retry to check whether signatures were requested."
+msgstr ""
+
 #. translators: %s: Assinafy API host, such as api.assinafy.com.br.
-#: src/Http/RequestFactory.php:146
+#: src/Http/RequestFactory.php:149
 #, php-format
 msgid "Without the PHP cURL extension, WordPress cannot send Assinafy requests securely through the HTTP proxy configured for this site. Enable cURL, or add %s to WP_PROXY_BYPASS_HOSTS."
 msgstr ""
@@ -1337,7 +1337,7 @@ msgid "Assinafy could not remove the connection from this site. Try again."
 msgstr ""
 
 #: src/OAuthConnection.php:179
-#: src/OAuthTokens.php:125
+#: src/OAuthTokens.php:133
 msgid "Assinafy is renewing the connection. Try again shortly."
 msgstr ""
 
@@ -1358,15 +1358,15 @@ msgstr ""
 msgid "Connect from an HTTPS WordPress admin page."
 msgstr ""
 
-#: src/OAuthTokens.php:91
-msgid "Assinafy was reconnected during renewal. Try again."
-msgstr ""
-
-#: src/OAuthTokens.php:98
+#: src/OAuthTokens.php:102
 msgid "Assinafy could not be reached. Try again shortly."
 msgstr ""
 
-#: src/OAuthTokens.php:130
+#: src/OAuthTokens.php:129
+msgid "Assinafy was reconnected during renewal. Try again."
+msgstr ""
+
+#: src/OAuthTokens.php:138
 #: src/RefreshLock.php:70
 msgid "Assinafy needs to be reconnected."
 msgstr ""
@@ -1514,23 +1514,23 @@ msgstr ""
 msgid "Delivery is missing a numeric id."
 msgstr ""
 
-#: src/Webhook/Route.php:208
+#: src/Webhook/Route.php:216
 msgid "Invalid webhook endpoint."
 msgstr ""
 
-#: src/Webhook/Route.php:216
+#: src/Webhook/Route.php:224
 msgid "Invalid webhook signature."
 msgstr ""
 
-#: src/Webhook/Route.php:339
+#: src/Webhook/Route.php:347
 msgid "No webhook endpoint has been generated for this site yet."
 msgstr ""
 
-#: src/Webhook/Route.php:357
+#: src/Webhook/Route.php:365
 msgid "Assinafy returned no supported document webhook events. Try registering again later."
 msgstr ""
 
-#: src/Webhook/Route.php:434
+#: src/Webhook/Route.php:442
 msgid "Assinafy returned a webhook endpoint without an ID. Try registering again later."
 msgstr ""
 

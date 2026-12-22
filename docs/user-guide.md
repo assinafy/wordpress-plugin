@@ -90,9 +90,9 @@ em uma conta. Guarde-os como strings. Nunca valide com uma regex de comprimento 
 
 Três consequências saem direto do modelo e moldam o plugin inteiro:
 
-1. **Um assignment não pode ser editado.** Trocar um signatário, uma mensagem ou um método
-   significa subir o documento de novo. O plugin oferece reenviar, estender e cancelar — as três
-   operações pós-envio que a API realmente tem — e nada que finja ser uma edição.
+1. **Alterar a mensagem ou o método de verificação exige um novo envio.** Pelo SDK, o remetente
+   original pode [substituir um signatário pendente elegível](sdk/SIGNER_DELIVERY.md#sender-replacement)
+   sem perder as assinaturas existentes. O WordPress permite reenviar, prorrogar o prazo e cancelar.
 2. **Um signatário é identificado pelo e-mail, em toda a conta.** Enviar para a mesma pessoa duas
    vezes exige buscar o signatário antes de criar um, ou o segundo envio falha.
 3. **Os endpoints de artefato exigem autenticação da conta.** O plugin guarda os nomes dos
@@ -228,10 +228,12 @@ versão incompatível do SDK não foi verificada; apenas o logger PSR embutido r
 O `composer.json` declara `replace` para toda a árvore do Guzzle, então ela nunca é instalada:
 
 ```json
-"replace": {
-    "guzzlehttp/guzzle": "*", "guzzlehttp/promises": "*", "guzzlehttp/psr7": "*",
+{
+  "replace": {
+    "guzzlehttp/guzzle": "^7.0", "guzzlehttp/promises": "*", "guzzlehttp/psr7": "*",
     "psr/http-client": "*", "psr/http-factory": "*", "psr/http-message": "*",
     "symfony/polyfill-php80": "*", "symfony/polyfill-php82": "*"
+  }
 }
 ```
 
@@ -310,7 +312,8 @@ O serviço de callback valida estado e emissor e exibe o código somente nessa a
 no WordPress. Tokens de acesso e refresh são criptografados e o refresh é rotativo: cada renovação
 devolve um refresh token novo, válido por mais 30 dias, e a conexão só expira após 30 dias sem
 renovação. O cron horário de reconciliação renova um site ocioso enquanto o WP-Cron roda. Um `401`
-da API provoca uma renovação e um reenvio; se a renovação falhar, o plugin pede para reconectar.
+para o token OAuth configurado permite uma nova tentativa na mesma conta. Se o site mudar
+de conta, o plugin interrompe a requisição original.
 Um refresh token nunca é enviado duas vezes: quando uma renovação pode ter saído do site sem que o
 token novo fosse salvo (um timeout, ou uma requisição que morreu ou passou dos 45 segundos da trava
 de renovação), o plugin também pede para reconectar. **Desconectar**, e desinstalar com **Apagar
@@ -478,7 +481,7 @@ Termos existentes continuam legíveis se o plano deixar de incluir o recurso.
    assinatura e artefatos assinados permanecem intactos.
 
 A [CLI abaixo](#wp-assinafy-contract-listgetupdaterelatedrenewterminate) e o recurso `contracts()`
-do SDK 3.4.0 incluído expõem list, get, update, related, renew e terminate, inclusive metadados
+do SDK 3.5.0 incluído expõem list, get, update, related, renew e terminate, inclusive metadados
 avançados e referências externas. Enviar `external_references` substitui a lista inteira.
 Corpos completos, respostas e erros estão em [métodos do SDK](sdk-reference.md) e
 [payloads REST](api-payloads.md). Os termos ficam na Assinafy; a reconciliação horária do
@@ -880,7 +883,7 @@ sem endpoints diz isso.
 | `--email=<address>` | Endereço que a Assinafy alerta quando uma entrega falha. Usa por padrão o e-mail do administrador do site. |
 
 O `register` adiciona ou atualiza o endpoint próprio deste site — localizado entre os endpoints
-da conta por correspondência de prefixo da URL, criado quando ausente — inscrevendo-o nos 21
+da conta por correspondência de prefixo da URL, criado quando ausente — inscrevendo-o nos 25
 eventos padrão listados abaixo, incluindo contratos e identidade (mesclados com os eventos
 suportados que o endpoint já tiver) com a assinatura das entregas ativada, e define
 `assinafy_webhook_enabled` para que a rota passe a aceitar entregas. Ele nunca toca no endpoint
@@ -991,7 +994,7 @@ com a aceitação de webhooks desligada responde 200 com `reason: disabled`:
 | `disabled` | `false` | Este site não está aceitando entregas. Nada foi lido nem gravado. |
 | `duplicate` | `false` | Este id de entrega já foi processado. |
 | `account_mismatch` | `false` | O envelope cita uma conta Assinafy diferente. |
-| `unknown_event` | `false` | O evento não é um dos 34 eventos suportados. |
+| `unknown_event` | `false` | O evento não é um dos 38 eventos suportados. |
 | `not_a_document` | `false` | `object` é um Signer, User ou Account — não há o que reler. |
 | `unknown_document` | `false` | Este site não tem registro desse documento. |
 | `sync_failed` | `false` | A releitura falhou. A reconciliação pode tentar de novo nos registros espelhados abertos. |
@@ -1029,7 +1032,7 @@ ou definir `is_active: true` também remove a pausa.
   anterior aos metadados, `assignment_created` pode chegar primeiro. Reler torna o handler
   independente de ordem de graça.
 
-### Os 34 tipos de evento
+### Os 38 tipos de evento
 
 ```
 document_uploaded          document_metadata_ready    document_prepared
@@ -1043,17 +1046,20 @@ signer_rejected_document   user_rejected_document     document_processing_failed
 signer_identity_verified   signer_identity_verification_failed
 signer_identity_review_required   signer_identity_review_approved
 signer_identity_review_rejected
+document_approved          approval_rejected
+signer_handoff             signer_replaced
 document_contract_updated         document_contract_renewal_notice
 document_contract_expiring        document_contract_expired
 document_contract_renewed         document_contract_terminated
 document_contract_amended         document_contract_amendment_updated
 ```
 
-A lista de permitidos do plugin contém esses 34 eventos. As constantes de eventos de template
+A lista de permitidos do plugin contém esses 38 eventos. As constantes de eventos de template
 do SDK, incluindo `template_created`, `template_processed` e `template_processing_failed`, não
 estão nessa lista e são filtradas das requisições de registro.
 
-O plugin se inscreve em 21 por padrão: `document_metadata_ready`, `document_ready`, `document_expired`,
+O plugin se inscreve em 25 por padrão: `document_metadata_ready`, `document_ready`, `document_expired`,
+`document_approved`, `approval_rejected`, `signer_handoff`, `signer_replaced`,
 `signer_signed_document`, `signer_viewed_document`, `signer_rejected_document`,
 `user_rejected_document` e `document_processing_failed`. A reconciliação pode recuperar o estado
 mais recente do documento, mas não um histórico completo de eventos intermediários.
@@ -1061,7 +1067,7 @@ mais recente do documento, mas não um histórico completo de eventos intermedi�
 Os cinco eventos `signer_identity_*` e os oito `document_contract_*` também fazem parte da inscrição padrão.
 
 O registro consulta `GET /webhooks/event-types` no ambiente selecionado e envia apenas os
-eventos disponíveis nele. Um ambiente com catálogo menor mantém o fluxo de registro.
+eventos disponíveis nele. Após atualizar o plugin, registre o endpoint novamente para receber os novos eventos.
 
 ### O endpoint próprio deste site
 
@@ -1122,8 +1128,8 @@ armazenada na conta Assinafy.
 
 | Membro | Retorna |
 |---|---|
-| `Route::EVENTS` | Os 34 eventos de documentos, signatários, entrega e contratos entendidos pelo receptor. |
-| `Route::DEFAULT_EVENTS` | Os 21 eventos padrão; o registro envia o subconjunto disponível no ambiente selecionado. |
+| `Route::EVENTS` | Os 38 eventos de documentos, signatários, entrega e contratos entendidos pelo receptor. |
+| `Route::DEFAULT_EVENTS` | Os 25 eventos padrão; o registro envia o subconjunto disponível no ambiente selecionado. |
 | `Route::token()` | O token do endpoint armazenado, `''` antes de existir um. |
 | `Route::url()` | O endpoint completo deste site, `''` quando não há token. |
 | `Route::rotate_token()` | Um novo token, já armazenado. |
@@ -1225,7 +1231,16 @@ validação local, configuração e helpers de transporte.
 Os exemplos HTTP mostram `X-Api-Key` para conexões legadas e Sandbox. Produção com OAuth usa
 `Authorization: Bearer {ACCESS_TOKEN}` nos mesmos endpoints.
 
-### `contracts()` — SDK 3.4.0
+### Aprovação e troca de signatário
+
+No SDK, envie os mesmos `approvers` e `allow_handoff` na estimativa e na criação da solicitação.
+Use o código do participante em `signerSession()->workflow()`, `approve()` e `handoff()`.
+A aprovação não gera assinatura. As assinaturas começam após a aprovação de todos.
+Se o remetente iniciar a troca, confirme os documentos na ordem e o custo informados por
+`assignments()->previewReplacement()` antes de chamar `replaceSigner()`.
+[Parâmetros, respostas e tratamento de conflitos](sdk/SIGNER_DELIVERY.md#approvals-and-handoffs).
+
+### `contracts()` — SDK 3.5.0
 
 Use o cliente conectado de `Assinafy\WP\ClientFactory` para obter `$client->contracts()`.
 A página CLM nativa e a CLI usam esse mesmo recurso, direcionado à conta configurada.
@@ -1479,7 +1494,7 @@ A resposta da inscrição não traz segredo de assinatura.
 
 O SDK envia os quatro campos do corpo HTTP. URL e e-mail são argumentos obrigatórios; o SDK fornece
 padrões para os eventos e para o estado ativo. Sua lista padrão de eventos contém quatro eventos,
-enquanto o plugin seleciona entre os 21 de `Route::DEFAULT_EVENTS` ao registrar seu próprio endpoint.
+enquanto o plugin seleciona entre os 25 de `Route::DEFAULT_EVENTS` ao registrar seu próprio endpoint.
 
 ```http
 PUT /v1/accounts/{ACCOUNT_ID}/webhooks/subscriptions

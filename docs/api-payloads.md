@@ -195,6 +195,9 @@ Update a workspace account's profile.
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -337,6 +340,9 @@ Retrieve account theme information (branding name, colors, and logo URL).
     },
     "403": {
       "$ref": "#/components/responses/Forbidden"
+    },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -1074,6 +1080,34 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
       "application/json": {
         "schema": {
           "properties": {
+            "allow_handoff": {
+              "description": "Paid plans only. A verified Email or Whatsapp signer can transfer once, without further approval. The original channels and invitation prices apply.",
+              "type": "boolean",
+              "default": false
+            },
+            "approvers": {
+              "description": "Paid plans only. Distinct workspace contacts who review before the first signing step. Everyone must approve. A rejection stops the document. At least one signer remains required.",
+              "type": "array",
+              "items": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "verification_method": {
+                    "type": "string",
+                    "default": "Email",
+                    "enum": [
+                      "Email",
+                      "Whatsapp"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            },
             "method": {
               "description": "`virtual` (the default) signs without input fields; `collect` places input fields on pages. Signers with `DigitalCertificate` verification need `virtual` (`collect` returns `400`).",
               "type": "string",
@@ -1257,7 +1291,7 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
               ]
             },
             "copy_receiver_ids": {
-              "description": "IDs of the workspace's signers who receive a copy of the signed document. An empty or unknown ID answers `400`.",
+              "description": "IDs of the workspace contacts selected to receive a copy of the signed document. A copy recipient without an email address is accepted by ID but receives no copy by email. An empty or unknown ID answers `400`.",
               "type": "array",
               "items": {
                 "type": "string"
@@ -1353,7 +1387,7 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
     },
     "400": {
       "$ref": "#/components/responses/BadRequest",
-      "description": "The body cannot make an assignment: a signer, copy receiver, method, step, page, field, expiration or reminder is missing or invalid, a `page_id` or `field_id` is a list or an object (`The field_id must be a single value.`), `require_scroll_to_end` is not a JSON boolean, the document is not ready or already has one, or the workspace lacks the documents (`InsufficientDocuments`) or credits (`InsufficientCredits`) it needs (e.g. `At least one signer is required.`)."
+      "description": "The body cannot make an assignment: a signer, copy receiver, method, step, page, field, expiration or reminder is missing or invalid, `message` is not text (`Message must be a string.`), a `page_id` or `field_id` is a list or an object (`The field_id must be a single value.`), a `display_settings` is text that holds no JSON object (`Give display_settings as an object.`), `require_scroll_to_end` is not a JSON boolean, the document is not ready or already has one, or the workspace lacks the documents (`InsufficientDocuments`) or credits (`InsufficientCredits`) it needs (e.g. `At least one signer is required.`)."
     },
     "409": {
       "$ref": "#/components/responses/CreditCeilingExceeded"
@@ -1569,8 +1603,36 @@ Identity document verification, per plan:
       "application/json": {
         "schema": {
           "properties": {
+            "allow_handoff": {
+              "description": "Paid plans only. A verified Email or Whatsapp signer can transfer once, without further approval. The original channels and invitation prices apply.",
+              "type": "boolean",
+              "default": false
+            },
+            "approvers": {
+              "description": "Paid plans only. Distinct workspace contacts who review before the first signing step. Everyone must approve. A rejection stops the document. At least one signer remains required.",
+              "type": "array",
+              "items": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "verification_method": {
+                    "type": "string",
+                    "default": "Email",
+                    "enum": [
+                      "Email",
+                      "Whatsapp"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            },
             "method": {
-              "description": "Send the method you will create the assignment with. With `collect`, a `DigitalCertificate` signer returns `400`, because certificate signing works only on `virtual` assignments.",
+              "description": "Send the method you will create the assignment with. Defaults to `virtual`, as on Create assignment. With `collect`, a `DigitalCertificate` signer returns `400`, because certificate signing works only on `virtual` assignments.",
               "type": "string",
               "enum": [
                 "virtual",
@@ -1697,7 +1759,7 @@ Identity document verification, per plan:
     },
     "400": {
       "$ref": "#/components/responses/BadRequest",
-      "description": "The body cannot make an assignment: the same checks of signers, methods and steps as creating it (and, for a contact listed twice, once per capacity, of their fields with `collect`), and the document must be able to take one (e.g. `At least one signer is required.`)."
+      "description": "The body cannot make an assignment: the same checks of signers, methods and steps as creating it (and, for a contact listed twice, once per capacity, of their fields with `collect`), with `collect` each field's `display_settings` text as creating it checks it (`Give display_settings as an object.`), and the document must be able to take one (e.g. `At least one signer is required.`)."
     },
     "403": {
       "description": "The free workspace exceeds its signer limit (`FreePlanSignerLimit`), the plan lacks a verification or notification method sent (`PlanRestricted`), or an OAuth app's token lacks `documents:write` (`InsufficientScope`); also a deactivated membership (`InactiveWorkspaceMember`) or a role.",
@@ -3076,6 +3138,9 @@ Retrieve the workspace's identity: the person or company behind it (CPF or CNPJ,
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -3221,6 +3286,9 @@ Only the workspace's owner can call it; other members get `403`. Not available t
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
+    },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -3398,6 +3466,9 @@ List the contract terms tracked on the workspace's documents, most recently upda
     },
     "403": {
       "$ref": "#/components/responses/Forbidden"
+    },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -4099,7 +4170,7 @@ List documents of the workspace, most recently updated first. Every row includes
       }
     },
     "400": {
-      "description": "`envelope_id` refused as sent: not text, an entry of `errors`.",
+      "description": "A filter refused as sent, an entry of `errors`: `envelope_id` not text, or another filter sent as a list or an object (such as `search[]=`: `Search must be a string.`).",
       "content": {
         "application/json": {
           "schema": {
@@ -4249,6 +4320,9 @@ Create a document from an uploaded file: PDF, or a Word or OpenDocument text fil
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -4354,7 +4428,7 @@ Search documents of the workspace, returning a compact representation (no expand
       }
     },
     "400": {
-      "description": "`envelope_id` refused as sent: not text, an entry of `errors`.",
+      "description": "A filter refused as sent, an entry of `errors`: `envelope_id` not text, or another filter sent as a list or an object (such as `search[]=`: `Search must be a string.`).",
       "content": {
         "application/json": {
           "schema": {
@@ -5814,6 +5888,10 @@ Replace the full set of tags attached to a document.
         }
       }
     },
+    "400": {
+      "$ref": "#/components/responses/ValidationError",
+      "description": "A tag name a new tag can't take (not text, such as a list or an object, or over 64 characters once trimmed, each run of whitespace counted as one space), in `errors` naming `name`; nothing is attached."
+    },
     "404": {
       "$ref": "#/components/responses/NotFound",
       "description": "The document is not found: not in the workspace, or of a team the member does not see."
@@ -5911,6 +5989,10 @@ Attach one or more tags to a document.
           }
         }
       }
+    },
+    "400": {
+      "$ref": "#/components/responses/ValidationError",
+      "description": "A tag name a new tag can't take (not text, such as a list or an object, or over 64 characters once trimmed, each run of whitespace counted as one space), in `errors` naming `name`; nothing is attached."
     },
     "404": {
       "$ref": "#/components/responses/NotFound",
@@ -6284,6 +6366,9 @@ List the origins allowed to embed the workspace's signing pages, oldest first. R
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -6364,6 +6449,9 @@ Allow one more origin to embed the workspace's signing pages. An origin is an ex
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
+    },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -6889,7 +6977,7 @@ Send several documents to the same signers at once. Each document gets its own a
       }
     },
     "400": {
-      "description": "Refused as sent; nothing was created or charged. Each field at fault is an entry of `errors` (a list refused as a whole is not read item by item), an item of a list named by its index (`documents[1].signer_ids`): `name`; `message` (not text); `reminder` (other than `daily`, `weekly` or `null`); `signers` and `documents` (missing, empty, not a list, or more than 20 signers or 20 documents; `documents` also when its documents hold more than 2,000 fields between them, a virtual document's being one per signer, or more than 100 copy receivers); `signers[i].id` (missing, listed twice, not a signer of the workspace, or on no document); `signers[i].verification_method` (not a code); `signers[i].notification_methods` (not a list of codes); `signers[i].step` (sent at all); `signers[i].sign_as` (not one of the codes, matched exactly as on an assignment); `documents[i].id` (missing, listed twice, or a document that can't take the assignment: not found, not `metadata_ready`, or already assigned); `documents[i].method` (other than `virtual` or `collect`); `documents[i].entries` (missing for `collect`, or not a list of pages with fields naming their `signer_id`); `documents[i].expires_at` (not text, a number or null); `documents[i].signer_ids` (missing, not a list of ids, a signer not listed once in `signers`, for `collect` not exactly the signers on its fields, or a digital-certificate signer on a `collect` document or with another signer). A page or field the assignment doesn't find on a `collect` document (or a `page_id` or `field_id` that is a list or an object), a method code the platform doesn't know, a verification and notification that don't pair, a signer without the e-mail or WhatsApp number their method needs, an `embedded` other than `true`, `false`, `1` or `0` (`null` reads as left out, as on an assignment) or set for a signer verified other than by Email or WhatsApp, a balance too low for the envelope, an `expires_at` or `copy_receiver_ids` the assignment refuses, and a document another request assigned or put back into processing meanwhile answer `400` with `message` only, as on an assignment.",
+      "description": "Refused as sent; nothing was created or charged. Each field at fault is an entry of `errors` (a list refused as a whole is not read item by item), an item of a list named by its index (`documents[1].signer_ids`): `name`; `message` (not text); `reminder` (other than `daily`, `weekly` or `null`); `signers` and `documents` (missing, empty, not a list, or more than 20 signers or 20 documents; `documents` also when its documents hold more than 2,000 fields between them, a virtual document's being one per signer, or more than 100 copy receivers); `signers[i].id` (missing, listed twice, not a signer of the workspace, or on no document); `signers[i].verification_method` (not a code); `signers[i].notification_methods` (not a list of codes); `signers[i].step` (sent at all); `signers[i].sign_as` (not one of the codes, matched exactly as on an assignment); `documents[i].id` (missing, listed twice, or a document that can't take the assignment: not found, not `metadata_ready`, or already assigned); `documents[i].method` (other than `virtual` or `collect`); `documents[i].entries` (missing for `collect`, or not a list of pages with fields naming their `signer_id`); `documents[i].entries[j].fields[k].display_settings` (text that holds no JSON object); `documents[i].expires_at` (not text, a number or null); `documents[i].signer_ids` (missing, not a list of ids, a signer not listed once in `signers`, for `collect` not exactly the signers on its fields, or a digital-certificate signer on a `collect` document or with another signer). A page or field the assignment doesn't find on a `collect` document (or a `page_id` or `field_id` that is a list or an object), a method code the platform doesn't know, a verification and notification that don't pair, a signer without the e-mail or WhatsApp number their method needs, an `embedded` other than `true`, `false`, `1` or `0` (`null` reads as left out, as on an assignment) or set for a signer verified other than by Email or WhatsApp, an `expires_at` or `copy_receiver_ids` the assignment refuses, and a document another request assigned or put back into processing meanwhile answer `400` with `message` only, as on an assignment; a balance too low for the envelope also with its `code`, `InsufficientDocuments` or `InsufficientCredits`.",
       "content": {
         "application/json": {
           "schema": {
@@ -8028,7 +8116,7 @@ Add a document to an open envelope for some of its signers. The document is chec
       }
     },
     "400": {
-      "description": "Refused as sent; nothing was created or charged. Each field at fault is an entry of `errors`: `id` (missing, or a document that can't take the assignment: not found, not `metadata_ready`, or already assigned); `method` (other than `virtual` or `collect`); `entries` (missing for `collect`, or not a list of pages with fields naming their `signer_id`); `signer_ids` (missing, not a list of ids, listed twice, not a signer of the envelope's documents, for `collect` not exactly the signers on its fields, or a digital-certificate signer on a `collect` document or with another signer); `expires_at` (not text, a number or null); a null `field` when the envelope already has 20 documents or has had 60 in all, ones taken out included, or would hold more than 2,000 fields (a virtual document's being one per signer) or more than 100 copy receivers with this one. A page or field the assignment doesn't find on a `collect` document (or a `page_id` or `field_id` that is a list or an object), a balance too low, an `expires_at` or `copy_receiver_ids` the assignment refuses, and a document another request assigned or put back into processing meanwhile answer `400` with `message` only, as on an assignment.",
+      "description": "Refused as sent; nothing was created or charged. Each field at fault is an entry of `errors`: `id` (missing, or a document that can't take the assignment: not found, not `metadata_ready`, or already assigned); `method` (other than `virtual` or `collect`); `entries` (missing for `collect`, or not a list of pages with fields naming their `signer_id`); `entries[j].fields[k].display_settings` (text that holds no JSON object); `signer_ids` (missing, not a list of ids, listed twice, not a signer of the envelope's documents, for `collect` not exactly the signers on its fields, or a digital-certificate signer on a `collect` document or with another signer); `expires_at` (not text, a number or null); a null `field` when the envelope already has 20 documents or has had 60 in all, ones taken out included, or would hold more than 2,000 fields (a virtual document's being one per signer) or more than 100 copy receivers with this one. A page or field the assignment doesn't find on a `collect` document (or a `page_id` or `field_id` that is a list or an object), a balance too low, an `expires_at` or `copy_receiver_ids` the assignment refuses, and a document another request assigned or put back into processing meanwhile answer `400` with `message` only, as on an assignment.",
       "content": {
         "application/json": {
           "schema": {
@@ -8579,7 +8667,7 @@ Create a field definition in the workspace.
       }
     },
     "400": {
-      "description": "A body that isn't an object; a standard type (`signature`, `initial`, `signatureDate`); or, in `errors`, `name` or `type` missing (`Required`), an unknown type, a `name` or `regex` over 255 characters, an invalid `regex`, a `choice` without valid `choices`, or a non-null `display` other than `menu` or `radio` on a `choice` (`Invalid`).",
+      "description": "A body that isn't an object; a standard type (`signature`, `initial`, `signatureDate`); or, in `errors`, `name` or `type` missing (`Required`), an unknown type, a `name` or `regex` that is not text or is over 255 characters, an invalid `regex`, a `choice` without valid `choices`, or a non-null `display` other than `menu` or `radio` on a `choice` (`Invalid`).",
       "content": {
         "application/json": {
           "schema": {
@@ -9436,6 +9524,9 @@ Which document alerts this workspace sends, set by its owners. Every member can 
     "403": {
       "$ref": "#/components/responses/Forbidden"
     },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -9515,6 +9606,9 @@ Owners only (`403` for other members). Merges the supplied fields: send only `ev
     },
     "403": {
       "$ref": "#/components/responses/Forbidden"
+    },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -10577,7 +10671,7 @@ Keeps a **Create assignment** request and makes it at `send_at`, as the member w
       }
     },
     "400": {
-      "description": "`send_at` missing, unreadable, less than an hour or more than 90 days ahead; an `expires_at` less than two hours after it; the document already has an assignment, or a scheduled send pending or being sent; a `reminder` other than `daily`, `weekly` or `null`; a `require_scroll_to_end` other than `true`, `false` or `null`; or the request refused as **Estimate assignment cost** refuses it.",
+      "description": "`send_at` missing, unreadable, less than an hour or more than 90 days ahead; an `expires_at` less than two hours after it; the document already has an assignment, or a scheduled send pending or being sent; a `reminder` other than `daily`, `weekly` or `null`; a `require_scroll_to_end` other than `true`, `false` or `null`; a `message` that is not text, in `errors`; or the request refused as **Estimate assignment cost** refuses it.",
       "content": {
         "application/json": {
           "schema": {
@@ -11373,11 +11467,18 @@ List the signers of a workspace.
         }
       }
     },
+    "400": {
+      "$ref": "#/components/responses/ValidationError",
+      "description": "A filter sent as a list or an object (such as `search[]=`), in `errors` (`Search must be a string.`)."
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
     "403": {
       "$ref": "#/components/responses/Forbidden"
+    },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -11478,6 +11579,9 @@ Create a signer in the workspace. An undeliverable e-mail returns `400` with cod
     },
     "403": {
       "$ref": "#/components/responses/Forbidden"
+    },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -13980,7 +14084,7 @@ List the documents a signer is party to. Accepts either the signer access code o
       }
     },
     "400": {
-      "description": "With a signer access code, the signer's step has not started yet (sequential signing), the signer's code or identity check is not done yet (`EmailVerificationRequired`, `WhatsappVerificationRequired`, `IdentityVerificationRequired`), or a digital-certificate signer has not yet confirmed their data (`SignerDataUnconfirmed`) or accepted the terms (`TermsNotAccepted`); or `envelope_id` is not text, an entry of `errors`.",
+      "description": "With a signer access code, the signer's step has not started yet (sequential signing), the signer's code or identity check is not done yet (`EmailVerificationRequired`, `WhatsappVerificationRequired`, `IdentityVerificationRequired`), or a digital-certificate signer has not yet confirmed their data (`SignerDataUnconfirmed`) or accepted the terms (`TermsNotAccepted`); or `envelope_id` is not text, or another filter is sent as a list or an object (such as `search[]=`), an entry of `errors`.",
       "content": {
         "application/json": {
           "schema": {
@@ -14152,7 +14256,7 @@ Search the documents a signer is party to (compact representation). Accepts eith
       }
     },
     "400": {
-      "description": "With a signer access code, the signer's step has not started yet (sequential signing), the signer's code or identity check is not done yet (`EmailVerificationRequired`, `WhatsappVerificationRequired`, `IdentityVerificationRequired`), or a digital-certificate signer has not yet confirmed their data (`SignerDataUnconfirmed`) or accepted the terms (`TermsNotAccepted`); or `envelope_id` is not text, an entry of `errors`.",
+      "description": "With a signer access code, the signer's step has not started yet (sequential signing), the signer's code or identity check is not done yet (`EmailVerificationRequired`, `WhatsappVerificationRequired`, `IdentityVerificationRequired`), or a digital-certificate signer has not yet confirmed their data (`SignerDataUnconfirmed`) or accepted the terms (`TermsNotAccepted`); or `envelope_id` is not text, or another filter is sent as a list or an object (such as `search[]=`), an entry of `errors`.",
       "content": {
         "application/json": {
           "schema": {
@@ -14803,6 +14907,275 @@ Used by the page an expired download link leads to. Works with the link's token 
 }
 ```
 
+## `GET /v1/signers/workflow`
+
+Read the verified participant's role and hand-off scope
+
+```json
+{
+  "responses": {
+    "410": {
+      "$ref": "#/components/responses/SignerAccessClosed"
+    },
+    "200": {
+      "description": "Role signer or approver. A null handoff means transfer is unavailable."
+    },
+    "401": {
+      "description": "Missing or revoked signing code."
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "signerAccessCode": []
+    }
+  ]
+}
+```
+
+## `POST /v1/signers/handoff`
+
+Transfer the pending documents to a new recipient once
+
+```json
+{
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "required": [
+            "document_ids",
+            "full_name",
+            "reason"
+          ],
+          "properties": {
+            "document_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "full_name": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "email": {
+              "type": "string"
+            },
+            "whatsapp_phone_number": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      }
+    }
+  },
+  "responses": {
+    "410": {
+      "$ref": "#/components/responses/SignerAccessClosed"
+    },
+    "200": {
+      "description": "Transferred. The old pending links have expired."
+    },
+    "409": {
+      "description": "The pending document list changed."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "signerAccessCode": []
+    }
+  ]
+}
+```
+
+## `POST /v1/signers/approve`
+
+Approve the current document without signing
+
+For verified approvers only. To reject, use the existing assignment rejection with decline_reason.
+
+```json
+{
+  "requestBody": {
+    "content": {
+      "application/json": {
+        "schema": {
+          "properties": {
+            "scrolled_to_end": {
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      }
+    }
+  },
+  "responses": {
+    "410": {
+      "$ref": "#/components/responses/SignerAccessClosed"
+    },
+    "200": {
+      "description": "The review is recorded."
+    },
+    "409": {
+      "description": "Review is no longer pending."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "signerAccessCode": []
+    }
+  ]
+}
+```
+
+## `GET /v1/documents/{documentId}/signers/{signerId}/replacement`
+
+Preview a sender replacement and invitation credits
+
+```json
+{
+  "parameters": [
+    {
+      "$ref": "#/components/parameters/DocumentId"
+    },
+    {
+      "name": "signerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+        "type": "string"
+      }
+    }
+  ],
+  "responses": {
+    "200": {
+      "description": "Pending documents in order, required channels and credits."
+    },
+    "404": {
+      "description": "Pending participant not found."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
+    }
+  ]
+}
+```
+
+## `POST /v1/documents/{documentId}/signers/{signerId}/replacement`
+
+Replace a pending signer with a selected workspace contact
+
+```json
+{
+  "parameters": [
+    {
+      "$ref": "#/components/parameters/DocumentId"
+    },
+    {
+      "name": "signerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+        "type": "string"
+      }
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "required": [
+            "document_ids",
+            "signer_id",
+            "reason"
+          ],
+          "properties": {
+            "document_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "signer_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "max_total_credits": {
+              "type": "number"
+            }
+          },
+          "type": "object"
+        }
+      }
+    }
+  },
+  "responses": {
+    "200": {
+      "description": "Replaced. Existing signatures and fields are preserved."
+    },
+    "409": {
+      "description": "The pending document list or recipient changed."
+    },
+    "401": {
+      "$ref": "#/components/responses/Unauthorized"
+    },
+    "403": {
+      "$ref": "#/components/responses/Forbidden"
+    },
+    "500": {
+      "$ref": "#/components/responses/ServerError"
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "apiKeyAuth": []
+    }
+  ]
+}
+```
+
 ## `GET /v1/accounts/{accountId}/stats`
 
 Account document KPIs
@@ -14874,6 +15247,9 @@ Precomputed per-account document-funnel KPIs. `granularity=monthly` (default) re
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
+    },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -15022,11 +15398,18 @@ List the tags of a workspace.
         }
       }
     },
+    "400": {
+      "$ref": "#/components/responses/ValidationError",
+      "description": "A filter sent as a list or an object (such as `search[]=`), in `errors` (`Search must be a string.`)."
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
     "403": {
       "$ref": "#/components/responses/Forbidden"
+    },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -15145,6 +15528,9 @@ Create a tag in the workspace. Names are unique per workspace (case-insensitive)
     },
     "403": {
       "$ref": "#/components/responses/Forbidden"
+    },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -15404,6 +15790,9 @@ The workspace's teams, by name. A document or envelope filed under a team is see
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -15498,6 +15887,9 @@ Owners only. Requires the `teams:write` OAuth scope.
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
+    },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -16305,7 +16697,7 @@ In a workspace with teams, a template filed under a team the member does not bel
       }
     },
     "400": {
-      "description": "A `status` that does not exist.",
+      "description": "A `status` that does not exist; or a filter sent as a list or an object (such as `search[]=`), in `errors` (`Search must be a string.`).",
       "content": {
         "application/json": {
           "schema": {
@@ -16337,6 +16729,9 @@ In a workspace with teams, a template filed under a team the member does not bel
     },
     "403": {
       "$ref": "#/components/responses/Forbidden"
+    },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -16515,7 +16910,7 @@ Generate a new document from a template. The request is checked (roles, fields, 
                     "example": "fa8c14f32d732271e071998246e"
                   },
                   "id": {
-                    "description": "An existing signer's ID. Send either `id` or `email`; `id` wins when both are sent, and an unknown `id` returns `400`.",
+                    "description": "An existing signer's ID. Send either `id` or `email`; `id` wins when both are sent, and an unknown `id` returns `400`. A copy recipient without an email address is accepted by ID but receives no copy by email.",
                     "type": "string",
                     "example": "fa8c140cb49b79f940aab95fddd"
                   },
@@ -16702,7 +17097,7 @@ Generate a new document from a template. The request is checked (roles, fields, 
     },
     "400": {
       "$ref": "#/components/responses/BadRequest",
-      "description": "The roles, signers, methods or editor fields sent cannot make a document, `team_id` names no team of the workspace, one the member does not belong to, or another team than the template's (`A document from a template filed under a team goes under that team.`), the template's team is not one the member belongs to, or the workspace lacks the documents (`InsufficientDocuments`) or credits (`InsufficientCredits`) it needs (e.g. `Signer id or email is required.`). A field refused by name, such as an attribute it doesn't take, `tags` or `team_id`, comes with `errors`; a refused signer, role or editor field (`Invalid email.`, `Name is required.`) carries `message` only, and a refused CPF is named in `message`. A `Signer` role's `sign_as` that isn't one of the codes answers `sign_as must be one of: …`, and an `id` sent with it that is empty or neither text nor a number `Signer ID must be a string.`; a copy receiver's `sign_as` is ignored. One signer on two roles answers `The same signer cannot be assigned to more than one role.`, named by `id` or by an `email` a signer holds; an `email` no signer holds yet answers it when sent on two `Signer` roles (letter case aside), unless they are its two capacities: two different `sign_as`, after every other check. The one exception: a signer may also be the copy receiver. On a template with placed signer fields, whose fields carry no `sign_as`, that `email` is refused on two `Signer` roles whatever their `sign_as`."
+      "description": "The roles, signers, methods or editor fields sent cannot make a document, `team_id` names no team of the workspace, one the member does not belong to, or another team than the template's (`A document from a template filed under a team goes under that team.`), the template's team is not one the member belongs to, or the workspace lacks the documents (`InsufficientDocuments`) or credits (`InsufficientCredits`) it needs (e.g. `Signer id or email is required.`). A field refused by name, such as an attribute it doesn't take, a `name` or `message` that is not text, a signer's `name` or `whatsapp_phone_number` sent with an `email` that is not text (a list or an object), `tags` or `team_id`, comes with `errors`; a refused signer, role or editor field (`Invalid email.`, `Name is required.`) carries `message` only, and a refused CPF is named in `message`. A `Signer` role's `sign_as` that isn't one of the codes answers `sign_as must be one of: …`, and an `id` sent with it that is empty or neither text nor a number `Signer ID must be a string.`, as any `id` that is a list or an object; a copy receiver's `sign_as` is ignored. One signer on two roles answers `The same signer cannot be assigned to more than one role.`, named by `id` or by an `email` a signer holds; an `email` no signer holds yet answers it when sent on two `Signer` roles (letter case aside), unless they are its two capacities: two different `sign_as`, after every other check. The one exception: a signer may also be the copy receiver. On a template with placed signer fields, whose fields carry no `sign_as`, that `email` is refused on two `Signer` roles whatever their `sign_as`."
     },
     "404": {
       "$ref": "#/components/responses/NotFound",
@@ -17155,6 +17550,9 @@ Retrieve the account's oldest webhook endpoint — which events it is subscribed
     "403": {
       "$ref": "#/components/responses/Forbidden"
     },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -17267,6 +17665,9 @@ Update the account's oldest webhook endpoint (creating it if the account has non
     "403": {
       "$ref": "#/components/responses/Forbidden"
     },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -17329,6 +17730,9 @@ Deactivate the account's oldest webhook endpoint. While inactive, no events are 
     },
     "403": {
       "$ref": "#/components/responses/Forbidden"
+    },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -17511,8 +17915,15 @@ Retrieve the delivery history for webhooks sent to the account's endpoints — u
       "$ref": "#/components/responses/Forbidden",
       "description": "A workspace with teams, for a member who does not see every team; or a role refuses it."
     },
+    "400": {
+      "$ref": "#/components/responses/ValidationError",
+      "description": "`endpoint_id`, `event` or `delivered` sent as a list or an object (such as `event[]=`), in `errors` (`Event must be a string.`); `from` or `to` sent as a list or an object (`From must be an integer.`)."
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
+    },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -17671,6 +18082,9 @@ List the account's webhook endpoints, oldest first. Requires the `account:read` 
     "403": {
       "$ref": "#/components/responses/Forbidden"
     },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
+    },
     "500": {
       "$ref": "#/components/responses/ServerError"
     }
@@ -17807,6 +18221,9 @@ Register a URL to receive the account's webhook events. An account can have 1 en
     },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
+    },
+    "404": {
+      "$ref": "#/components/responses/WorkspaceNotFound"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -27014,7 +27431,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
       "type": "object"
     },
     "DisplaySettings": {
-      "description": "A field placement rectangle on a document page. Geometry values are pixels in Assinafy's 150-DPI page image, measured from the upper-left corner. Clients must keep the rectangle within the selected page's width and height; the API does not clamp out-of-bounds values.",
+      "description": "A field placement rectangle on a document page. Geometry values are pixels in Assinafy's 150-DPI page image, measured from the upper-left corner. Clients must keep the rectangle within the selected page's width and height; the API does not clamp out-of-bounds values. Send it as an object: text holding a JSON object is read as that object, and any other text (a list, a number, other text, or an object whose `left`, `top`, `width`, `height` or `fontSize` is too large to stamp: `1e400` as a number or as text, or values whose sum overflows) answers `400` (`Give display_settings as an object.`).",
       "required": [
         "left",
         "top",
@@ -28489,6 +28906,11 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "minimum": 0,
           "example": 1.5
         },
+        "allow_handoff": {
+          "description": "Paid plans only. A verified Email or Whatsapp signer can transfer all remaining eligible documents in the envelope once. One invitation is charged at the original channel price.",
+          "type": "boolean",
+          "default": false
+        },
         "reminder": {
           "description": "Automatic e-mail reminders, as on an assignment, for the whole envelope: each signer gets one for all their documents of it still to sign, from their invitation, and stopping them stops the envelope's. A document added later takes the envelope's. Left out or `null`, none; anything else answers `400`, and any on the free plan `403` (`PlanRestricted`). The estimate checks it and prices nothing for it.",
           "type": [
@@ -29271,7 +29693,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "example": 100
         },
         "spent": {
-          "description": "Quantity consumed in the current cycle.",
+          "description": "Quantity consumed in the current cycle. Credits: documents past the plan's, notifications, digital certificate signatures and identity document verifications.",
           "type": "number",
           "example": 0
         }
@@ -31313,6 +31735,34 @@ A user linked the document to a contract as its amendment, renewal or terminatio
                   "message": {
                     "type": "string",
                     "example": "The requested resource was not found."
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "WorkspaceNotFound": {
+      "description": "The workspace does not exist.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 404
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "Account not found."
                   }
                 },
                 "type": "object"

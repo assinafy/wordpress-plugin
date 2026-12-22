@@ -88,9 +88,9 @@ Store them as strings. Never validate with a fixed-length regex.
 
 Three consequences fall straight out of the model and shape the whole plugin:
 
-1. **An assignment cannot be edited.** Changing a signer, a message or a method means
-   uploading the document again. The plugin offers resend, extend and cancel — the three
-   post-send operations the API actually has — and nothing that pretends to be an edit.
+1. **A new message or verification method requires a new request.** The original sender can
+   [replace an eligible pending signer](sdk/SIGNER_DELIVERY.md#sender-replacement) through the SDK
+   without losing existing signatures. WordPress offers resend, deadline extension and cancellation.
 2. **A signer is identified by email, account-wide.** Sending to the same person twice must
    look the signer up before creating one, or the second send fails.
 3. **Artifact endpoints require account authentication.** The plugin stores artifact names
@@ -223,10 +223,12 @@ under `Assinafy\WP\Vendor\`.
 `composer.json` declares `replace` for the whole Guzzle tree, so it is never installed:
 
 ```json
-"replace": {
-    "guzzlehttp/guzzle": "*", "guzzlehttp/promises": "*", "guzzlehttp/psr7": "*",
+{
+  "replace": {
+    "guzzlehttp/guzzle": "^7.0", "guzzlehttp/promises": "*", "guzzlehttp/psr7": "*",
     "psr/http-client": "*", "psr/http-factory": "*", "psr/http-message": "*",
     "symfony/polyfill-php80": "*", "symfony/polyfill-php82": "*"
+  }
 }
 ```
 
@@ -300,8 +302,8 @@ and a dedicated callback. The callback validates state and issuer and shows the 
 tab; WordPress retains the PKCE verifier and encrypts both tokens. Refresh
 tokens rotate: every refresh returns a new one valid for another 30 days, so the connection only
 expires after 30 days without a refresh. The hourly reconcile cron refreshes an otherwise idle site
-while WP-Cron runs. An API `401` triggers one refresh and a resend; if the refresh fails, the plugin
-asks you to reconnect. A refresh token is never sent twice: when a refresh may have left the site
+while WP-Cron runs. A `401` for the configured OAuth token allows one retry in the same workspace.
+If the site switches workspaces, the original request stops. When a refresh may have left the site
 without its new token being saved (a timeout, or a request that died or outlived the 45-second
 refresh lock), the plugin also asks you to reconnect. **Disconnect**, and uninstalling with
 **Delete data on uninstall**, attempt to revoke the latest refresh token, waiting for a refresh in
@@ -464,7 +466,7 @@ Existing terms remain readable if the plan stops including that feature.
    signed artifacts remain intact.
 
 The [CLI below](#wp-assinafy-contract-listgetupdaterelatedrenewterminate) and the bundled SDK
-3.4.0 `contracts()` resource exposes list, get, update, related, renew and terminate, including
+3.5.0 `contracts()` resource exposes list, get, update, related, renew and terminate, including
 advanced metadata and external references. Sending `external_references` replaces its entire
 list. Full bodies, response shapes and errors are in [SDK methods](sdk-reference.md) and
 [REST payloads](api-payloads.md). Contract terms are maintained in Assinafy; the hourly
@@ -860,7 +862,7 @@ no endpoints says so.
 | `--email=<address>` | Address Assinafy alerts when a delivery fails. Defaults to the site admin email. |
 
 `register` adds or updates this site's own endpoint — located among the account's endpoints by
-URL prefix match, created when absent — subscribing it to the 21 default events listed
+URL prefix match, created when absent — subscribing it to the 25 default events listed
 below, including contract and identity events (merged with supported events already on the
 endpoint) with delivery signing enabled, and sets `assinafy_webhook_enabled` so the route starts
 accepting deliveries. It never touches another integration's endpoint; when the plan's endpoint
@@ -969,7 +971,7 @@ with webhook acceptance switched off answers 200 with `reason: disabled`:
 | `disabled` | `false` | This site is not accepting deliveries. Nothing was read or written. |
 | `duplicate` | `false` | This delivery id was already processed. |
 | `account_mismatch` | `false` | The envelope names a different Assinafy account. |
-| `unknown_event` | `false` | The event is not one of the 34 supported events. |
+| `unknown_event` | `false` | The event is not one of the 38 supported events. |
 | `not_a_document` | `false` | `object` is a Signer, User or Account — nothing to re-fetch. |
 | `unknown_document` | `false` | This site has no record of that document. |
 | `sync_failed` | `false` | The re-fetch failed. Reconciliation can retry open mirrored records. |
@@ -1006,7 +1008,7 @@ missed events oldest first. Changing the URL or setting `is_active: true` also l
   under the virtual pre-metadata flow `assignment_created` can arrive first. Re-fetching makes
   the handler order-independent for free.
 
-### The 34 event types
+### The 38 event types
 
 ```
 document_uploaded          document_metadata_ready    document_prepared
@@ -1020,24 +1022,27 @@ signer_rejected_document   user_rejected_document     document_processing_failed
 signer_identity_verified   signer_identity_verification_failed
 signer_identity_review_required   signer_identity_review_approved
 signer_identity_review_rejected
+document_approved          approval_rejected
+signer_handoff             signer_replaced
 document_contract_updated         document_contract_renewal_notice
 document_contract_expiring        document_contract_expired
 document_contract_renewed         document_contract_terminated
 document_contract_amended         document_contract_amendment_updated
 ```
 
-The plugin allow-list contains these 34 events. SDK template-event constants, including
+The plugin allow-list contains these 38 events. SDK template-event constants, including
 `template_created`, `template_processed` and `template_processing_failed`, are not included
 in that allow-list and are filtered out of registration requests.
 
-The plugin subscribes to 21 by default: `document_metadata_ready`, `document_ready`, `document_expired`,
+The plugin subscribes to 25 by default: `document_metadata_ready`, `document_ready`, `document_expired`,
+`document_approved`, `approval_rejected`, `signer_handoff`, `signer_replaced`,
 `signer_signed_document`, `signer_viewed_document`, `signer_rejected_document`,
 `user_rejected_document`, `document_processing_failed`, the five `signer_identity_*` events
 and the eight `document_contract_*` events.
 Reconciliation can recover the latest document state, but not a complete history of intermediate events.
 
 Registration reads `GET /webhooks/event-types` on the selected environment and sends only
-events available there. Environments with a smaller catalog keep working.
+events available there. Register the endpoint again after upgrading to subscribe to new events.
 
 ### This site's own endpoint
 
@@ -1096,8 +1101,8 @@ currently stored on the Assinafy account.
 
 | Member | Returns |
 |---|---|
-| `Route::EVENTS` | The 34 document, signer, delivery and contract events understood by the receiver. |
-| `Route::DEFAULT_EVENTS` | The 21 default events; registration sends the subset available on the selected environment. |
+| `Route::EVENTS` | The 38 document, signer, delivery and contract events understood by the receiver. |
+| `Route::DEFAULT_EVENTS` | The 25 default events; registration sends the subset available on the selected environment. |
 | `Route::token()` | The stored endpoint token, `''` before one exists. |
 | `Route::url()` | This site's full endpoint, `''` when there is no token. |
 | `Route::rotate_token()` | A new token, already stored. |
@@ -1193,7 +1198,16 @@ local validation, configuration and transport helpers.
 The HTTP examples show `X-Api-Key` for legacy and Sandbox connections. Production OAuth uses
 `Authorization: Bearer {ACCESS_TOKEN}` on the same endpoints.
 
-### `contracts()` — SDK 3.4.0
+### Approvals and changes of signer
+
+For an SDK assignment, include the same `approvers` and `allow_handoff` in pricing and creation.
+Use the participant code for `signerSession()->workflow()`, `approve()` and `handoff()`.
+An approval lets signing proceed when every reviewer has approved. It adds no signature.
+For a sender-initiated change, confirm the ordered documents and cost from
+`assignments()->previewReplacement()` before calling `replaceSigner()`.
+[Inputs, responses and conflict handling](sdk/SIGNER_DELIVERY.md#approvals-and-handoffs).
+
+### `contracts()` — SDK 3.5.0
 
 Use the existing connected `Assinafy\WP\ClientFactory` client to obtain `$client->contracts()`.
 The native CLM page and CLI use this same resource; it targets the configured workspace.
@@ -1443,7 +1457,7 @@ The subscription response carries no signing secret.
 
 The SDK sends all four HTTP body fields. URL and email are required arguments; the SDK
 provides defaults for events and active state. Its default event list contains four events,
-while the plugin selects from the 21 in `Route::DEFAULT_EVENTS` when registering its own endpoint.
+while the plugin selects from the 25 in `Route::DEFAULT_EVENTS` when registering its own endpoint.
 
 ```http
 PUT /v1/accounts/{ACCOUNT_ID}/webhooks/subscriptions

@@ -187,6 +187,7 @@ final class DocumentRecordTest extends TestCase {
 			'path traversal' => array( '../accounts' ),
 			'slash'          => array( '104618b2/download' ),
 			'space'          => array( '104618b2 75d321f5' ),
+			'line ending'    => array( "104618b2\n" ),
 			'absurdly long'  => array( str_repeat( 'a', 65 ) ),
 		);
 	}

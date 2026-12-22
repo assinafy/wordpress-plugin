@@ -70,6 +70,9 @@ composer.phar
 /CONTRIBUTING.md
 /CONTRIBUTING.en.md
 /docs
+/vendor-prefixed/assinafy/php-sdk/*.md
+/vendor-prefixed/assinafy/php-sdk/docs.json
+/vendor-prefixed/psr/log/README.md
 
 # Translations are served as wordpress.org language packs, so only the source catalogue
 # ships. The pt_BR files stay in the repository as what gets uploaded to translate.wordpress.org.

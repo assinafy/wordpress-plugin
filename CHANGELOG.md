@@ -7,6 +7,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-22
+
+### Added
+
+- Bundle PHP SDK 3.5.0 for approval requests, participant roles, signer handoff and sender replacement.
+- Subscribe to approval and signer transfer events when the workspace offers them.
+
+### Fixed
+
+- Keep workspace credentials off participant workflow, approval and handoff requests.
+- Stop OAuth retries when the connected workspace changes.
+- Reject identifiers with trailing line breaks and responses for another workspace or document.
+
 ## [1.11.0] - 2026-12-18
 
 ### Added
