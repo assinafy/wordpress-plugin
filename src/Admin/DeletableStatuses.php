@@ -36,17 +36,18 @@ final class DeletableStatuses {
 	 * @var array<string, bool>
 	 */
 	private const FALLBACK_DELETABLE = array(
-		'uploading'           => false,
-		'uploaded'            => false,
-		'metadata_processing' => false,
-		'metadata_ready'      => true,
-		'pending_signature'   => true,
-		'certificating'       => false,
-		'certificated'        => false,
-		'rejected_by_signer'  => true,
-		'rejected_by_user'    => true,
-		'expired'             => true,
-		'failed'              => true,
+		'uploading'               => false,
+		'uploaded'                => false,
+		'metadata_processing'     => false,
+		'metadata_ready'          => true,
+		'pending_signature'       => true,
+		'pending_identity_review' => true,
+		'certificating'           => false,
+		'certificated'            => false,
+		'rejected_by_signer'      => true,
+		'rejected_by_user'        => true,
+		'expired'                 => true,
+		'failed'                  => true,
 	);
 
 	/**

@@ -39,7 +39,7 @@ encerramento pela administração nativa e pelo WP-CLI, usando a mesma conexão.
 O core é dono do envio, da recuperação, do armazenamento, dos webhooks e da sincronização.
 Comportamento específico de cada host pertence aos adaptadores. WooCommerce e Elementor Forms são
 entregues como adaptadores embutidos. Gravity Forms, Contact Form 7 e WPForms têm add-ons de
-desenvolvimento separados no checkout do código-fonte, em `addons/`: Gravity Forms 0.1.0, Contact Form 7 e WPForms 0.1.1.
+desenvolvimento separados no checkout do código-fonte, em `addons/`: Gravity Forms 0.1.0, Contact Form 7 0.1.3 e WPForms 0.1.2.
 Cada um envia um PDF existente com nome/e-mail do signatário mapeados através do core. CF7 e WPForms Lite são
 testados contra plugins host gratuitos reais; Gravity Forms e Elementor Pro têm apenas testes
 documentados de contrato de API, pendentes de validação com instalação licenciada. A vinculação de
@@ -481,7 +481,7 @@ Termos existentes continuam legíveis se o plano deixar de incluir o recurso.
    assinatura e artefatos assinados permanecem intactos.
 
 A [CLI abaixo](#wp-assinafy-contract-listgetupdaterelatedrenewterminate) e o recurso `contracts()`
-do SDK 3.5.0 incluído expõem list, get, update, related, renew e terminate, inclusive metadados
+do SDK 3.6.0 incluído expõem list, get, update, related, renew e terminate, inclusive metadados
 avançados e referências externas. Enviar `external_references` substitui a lista inteira.
 Corpos completos, respostas e erros estão em [métodos do SDK](sdk-reference.md) e
 [payloads REST](api-payloads.md). Os termos ficam na Assinafy; a reconciliação horária do
@@ -633,6 +633,7 @@ Códigos de `WP_Error` nos quais você pode ramificar:
 | `assinafy_signer_email` | Um endereço de e-mail de signatário não é válido. |
 | `assinafy_signer_contact` | Um signatário não tem e-mail, nem telefone, nem id. |
 | `assinafy_send_in_progress` | O lock está retido por um envio em andamento. |
+| `assinafy_document_trashed` | A chave já foi enviada e seu registro está na lixeira. Restaure o registro ou use uma chave nova para enviar novamente. |
 | `assinafy_estimate_unavailable` | A estimativa falhou ou não retornou uma decisão booleana de saldo. Repita com a mesma chave e o upload salvo. |
 | `assinafy_insufficient_resources` | `has_sufficient_resources: false`, carregando a mensagem de `blocking_reason`. |
 | `assinafy_plan_restricted` | 403 do `estimate-cost` — o método não está neste plano. |
@@ -1240,7 +1241,7 @@ Se o remetente iniciar a troca, confirme os documentos na ordem e o custo inform
 `assignments()->previewReplacement()` antes de chamar `replaceSigner()`.
 [Parâmetros, respostas e tratamento de conflitos](sdk/SIGNER_DELIVERY.md#approvals-and-handoffs).
 
-### `contracts()` — SDK 3.5.0
+### `contracts()` — SDK 3.6.0
 
 Use o cliente conectado de `Assinafy\WP\ClientFactory` para obter `$client->contracts()`.
 A página CLM nativa e a CLI usam esse mesmo recurso, direcionado à conta configurada.
@@ -1303,7 +1304,7 @@ Note que o `create()` não envia `government_id`, mesmo que a API o aceite — e
 signatário `DigitalCertificate` precisa de um id de signatário pré-existente cujo CPF ou CNPJ válido tenha
 sido definido separadamente.
 
-### `assignments()->create( string $documentId, array $signers, string $method = 'virtual', array $options = [] )`
+### `assignments()->create( string $documentId, array $signers, string $method = 'virtual', array $options = [], ?string $idempotencyKey = null )`
 
 O envio em si. Requisição e resposta no [Passo 4](document-flow.md#passo-4--criar-o-assignment). Chamado pelo
 `SendAttempt` depois de salvar o id do documento enviado.
@@ -1316,7 +1317,8 @@ upload e então cria o assignment virtual. Ele não faz polling por `metadata_re
 
 Uma retentativa de envio incompleto rebusca o documento salvo e reaproveita um assignment existente
 ou retoma o upload sem assignment. Um registro que já tem assignment retorna seu ID local sem HTTP,
-mesmo depois de o transient expirar. Se o upload deu timeout antes de retornar um id, o resultado
+mesmo depois de o transient expirar. Um upload recusado pela Assinafy, ou que não saiu do site, é
+repetido com a mesma chave. Se o upload deu timeout antes de retornar um id, o resultado
 continua incerto e a mesma chave recusa um novo upload às cegas. Verifique a conta Assinafy antes de
 iniciar deliberadamente um novo envio. Os dados do erro incluem o `post_id` de recuperação quando
 existe uma reserva.

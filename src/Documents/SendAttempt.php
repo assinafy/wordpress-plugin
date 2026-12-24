@@ -12,6 +12,8 @@ namespace Assinafy\WP\Documents;
 defined( 'ABSPATH' ) || exit;
 
 use Assinafy\SDK\AssinafyClient;
+use Assinafy\SDK\Exceptions\ApiException;
+use Assinafy\SDK\Exceptions\NetworkException;
 use Assinafy\SDK\Resources\AssignmentResource;
 use Assinafy\WP\Log;
 use WP_Error;
@@ -59,7 +61,7 @@ final class SendAttempt {
 		}
 		try {
 			if ( $existing > 0 ) {
-				$document = $this->resume( $client, $existing );
+				$document = $this->resume( $client, $existing, $prepared['file'] );
 			}
 			if ( 0 === $existing ) {
 				$signers  = $this->resolve_signers( $client, $prepared['signers'] );
@@ -81,11 +83,10 @@ final class SendAttempt {
 					return $refusal;
 				}
 				$signers              ??= $this->resolve_signers( $client, $prepared['signers'] );
-				$document['assignment'] = $this->assign( $client, (string) $document['id'], $signers, $args );
+				$document['assignment'] = $this->assign( $client, (string) $document['id'], $signers, $args, $prepared['lock'] );
 			}
 
-			$this->records->hydrate_from_api( $post_id, $document );
-			$this->records->set_last_error( $post_id, '' );
+			$this->save( $post_id, $document );
 			$this->log->add(
 				'sent',
 				array(
@@ -112,6 +113,31 @@ final class SendAttempt {
 	}
 
 	/**
+	 * Whether a failure proves that no document was created: the API refused the request, or it
+	 * never left this server. Timeouts and server errors leave the outcome unknown.
+	 */
+	private static function was_refused( ApiException|NetworkException $e ): bool {
+		return $e instanceof ApiException
+			? 4 === intdiv( $e->getStatusCode(), 100 ) && 408 !== $e->getStatusCode()
+			: false === ( $e->getContext()['request_sent'] ?? null );
+	}
+
+	/**
+	 * Store the assigned document, even after a refresh saved a newer unassigned copy of it.
+	 *
+	 * @param int $post_id Reserved mirror.
+	 * @param array<string, mixed> $document Document with its assignment.
+	 */
+	private function save( int $post_id, array $document ): void {
+		$this->records->hydrate_from_api( $post_id, $document );
+		if ( '' === $this->records->assignment_id( $post_id ) ) {
+			unset( $document['updated_at'] );
+			$this->records->hydrate_from_api( $post_id, $document );
+		}
+		$this->records->set_last_error( $post_id, '' );
+	}
+
+	/**
 	 * Upload once and save its identity before requesting any signatures.
 	 *
 	 * @param AssinafyClient $client Configured client.
@@ -121,7 +147,13 @@ final class SendAttempt {
 	 * @throws \RuntimeException When the remote id cannot be preserved.
 	 */
 	private function upload( AssinafyClient $client, int $post_id, string $file ): array {
-		$document = $client->documents()->upload( $file );
+		$this->records->set_upload_refused( $post_id, false );
+		try {
+			$document = $client->documents()->upload( $file );
+		} catch ( ApiException | NetworkException $e ) {
+			$this->records->set_upload_refused( $post_id, self::was_refused( $e ) );
+			throw $e;
+		}
 		$this->assert_uploaded( $document );
 		StatusSync::assert_document( $document, $document['id'], $client->getConfig()->getAccountId() );
 		$this->records->hydrate_from_api( $post_id, $document );
@@ -142,19 +174,24 @@ final class SendAttempt {
 	/**
 	 * Create the document's single virtual assignment and verify its receipt.
 	 *
+	 * The durable send key travels as `Idempotency-Key`, so repeating a request whose response
+	 * was lost returns the assignment already created and charges nothing.
+	 *
 	 * @param AssinafyClient $client Configured client.
 	 * @param string $document_id Saved document id.
 	 * @param array<int, array<string, mixed>> $signers Resolved assignment signers.
 	 * @param array<string, mixed> $args Send arguments.
+	 * @param string $key Durable send key.
 	 * @return array<string, mixed> Created assignment.
 	 * @throws \UnexpectedValueException When the assignment cannot be matched to this upload.
 	 */
-	private function assign( AssinafyClient $client, string $document_id, array $signers, array $args ): array {
+	private function assign( AssinafyClient $client, string $document_id, array $signers, array $args, string $key ): array {
 		$assignment = $client->assignments()->create(
 			$document_id,
 			$signers,
 			AssignmentResource::METHOD_VIRTUAL,
-			array_filter( array_intersect_key( $args, array_flip( array( 'message', 'expires_at' ) ) ), static fn( $value ): bool => null !== $value )
+			array_filter( array_intersect_key( $args, array_flip( array( 'message', 'expires_at' ) ) ), static fn( $value ): bool => null !== $value ),
+			$key
 		);
 		StatusSync::assert_assignment( $assignment, $document_id );
 		return $assignment;
@@ -217,14 +254,19 @@ final class SendAttempt {
 	}
 
 	/**
-	 * A saved upload is reused even after the transient expires or was evicted.
+	 * A saved upload is reused even after the transient expires or was evicted. One known to have
+	 * created no document runs again.
 	 *
 	 * @param AssinafyClient $client Configured client.
 	 * @param int $post_id Reserved local record.
+	 * @param string $file Validated PDF path.
 	 * @return array<string, mixed> Authoritative document, with its assignment when present.
 	 * @throws \RuntimeException When the upload outcome is unknown.
 	 */
-	private function resume( AssinafyClient $client, int $post_id ): array {
+	private function resume( AssinafyClient $client, int $post_id, string $file ): array {
+		if ( $this->records->is_upload_refused( $post_id ) ) {
+			return $this->upload( $client, $post_id, $file );
+		}
 		$document_id = $this->records->document_id( $post_id );
 		if ( '' === $document_id ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Translate the user-facing error here; consumers escape it when displaying HTML.

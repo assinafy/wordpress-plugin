@@ -818,6 +818,15 @@ final class SendServiceTest extends AssinafyTestCase {
 		$this->assertSame( self::SOURCE, $this->records->source( $post_id ) );
 		$this->assertSame( '', $this->records->last_error( $post_id ) );
 		$this->assertCount( 1, array_filter( $this->requests, static fn( array $request ): bool => str_contains( $request['url'], '/accounts/' . self::ACCOUNT_ID . '/documents' ) ) );
+		$keys = array();
+		foreach ( $this->requests as $request ) {
+			if ( str_ends_with( $request['url'], '/assignments' ) ) {
+				$keys[] = $request['args']['headers']['Idempotency-Key'] ?? null;
+			}
+		}
+		$this->assertCount( 2, $keys );
+		$this->assertNotEmpty( $keys[0] );
+		$this->assertSame( $keys[0], $keys[1], 'A retry must recover the first assignment instead of requesting another.' );
 	}
 
 	/**
@@ -880,6 +889,115 @@ final class SendServiceTest extends AssinafyTestCase {
 		$this->assertInstanceOf( WP_Error::class, $retry );
 		$this->assertStringContainsString( 'outcome is unknown', $retry->get_error_message() );
 		$this->assertCount( $requests, $this->requests, 'An uncertain upload is never retried automatically.' );
+	}
+
+	/**
+	 * A refused upload created no document, so the same key uploads again on the same record.
+	 */
+	public function test_refused_upload_can_be_sent_again_with_the_same_key(): void {
+		$this->fake_successful_send();
+		$this->fake_response(
+			'/accounts/' . self::ACCOUNT_ID . '/documents',
+			429,
+			array(
+				'status'  => 429,
+				'message' => 'Too many requests.',
+			)
+		);
+		$args   = $this->args( array( 'idempotency_key' => 'refused-upload' ) );
+		$failed = $this->service->send( $args );
+		$this->assertInstanceOf( WP_Error::class, $failed );
+		$post_id = $failed->get_error_data()['post_id'];
+
+		$this->fake_successful_send();
+		$this->assertSame( $post_id, $this->service->send( $args ) );
+		$this->assertSame( self::ASSIGNMENT_ID, $this->records->assignment_id( $post_id ) );
+	}
+
+	/** An upload that never left this server can be repeated; a later lost response cannot. */
+	public function test_unsent_upload_can_be_repeated_until_the_outcome_is_unknown(): void {
+		$this->fake_successful_send();
+		$args    = $this->args( array( 'idempotency_key' => 'unsent-upload' ) );
+		$message = 'cURL error 6: Could not resolve host';
+		$fail    = static function ( $response, array $request, string $url ) use ( &$message ) {
+			return str_ends_with( $url, '/documents' ) ? new WP_Error( 'http_request_failed', $message ) : $response;
+		};
+		add_filter( 'pre_http_request', $fail, 99, 3 );
+		try {
+			$first   = $this->service->send( $args );
+			$message = 'cURL error 28: Operation timed out';
+			$second  = $this->service->send( $args );
+		} finally {
+			remove_filter( 'pre_http_request', $fail, 99 );
+		}
+		$this->assertInstanceOf( WP_Error::class, $first );
+		$this->assertInstanceOf( WP_Error::class, $second );
+		$this->assertStringNotContainsString( 'outcome is unknown', $second->get_error_message() );
+		$this->assertSame( $first->get_error_data(), $second->get_error_data() );
+
+		$third = $this->service->send( $args );
+		$this->assertInstanceOf( WP_Error::class, $third );
+		$this->assertStringContainsString( 'outcome is unknown', $third->get_error_message() );
+	}
+
+	/** A cancelled document is never reported as a new signature request. */
+	public function test_a_repeated_key_does_not_report_a_trashed_document_as_sent(): void {
+		$this->fake_successful_send();
+		$args    = $this->args( array( 'idempotency_key' => 'cancelled-send' ) );
+		$post_id = $this->service->send( $args );
+		$this->assertIsInt( $post_id );
+		wp_trash_post( $post_id );
+		$requests = count( $this->requests );
+
+		$recent = $this->service->send( $args );
+		delete_transient( $this->supplied_lock( 'cancelled-send' ) );
+		$later = $this->service->send( $args );
+
+		foreach ( array( $recent, $later ) as $result ) {
+			$this->assertInstanceOf( WP_Error::class, $result );
+			$this->assertSame( 'assinafy_document_trashed', $result->get_error_code() );
+			$this->assertSame( array( 'post_id' => $post_id ), $result->get_error_data() );
+		}
+		$this->assertCount( $requests, $this->requests );
+	}
+
+	/** A refresh that lands between upload and assignment cannot hide the new assignment. */
+	public function test_assignment_is_saved_after_a_newer_projection(): void {
+		$this->fake_successful_send();
+		$race = function ( $response, array $request, string $url ) {
+			if ( str_ends_with( $url, '/estimate-cost' ) ) {
+				$this->records->hydrate_from_api(
+					( new DocumentIndex() )->find_by_document_id( self::DOCUMENT_ID ),
+					array(
+						'id'         => self::DOCUMENT_ID,
+						'status'     => 'metadata_ready',
+						'assignment' => null,
+						'updated_at' => '2099-01-01T00:00:00Z',
+					)
+				);
+			}
+			return $response;
+		};
+		$this->fake_response(
+			'/accounts/' . self::ACCOUNT_ID . '/documents',
+			200,
+			array(
+				'data' => array(
+					'id'         => self::DOCUMENT_ID,
+					'status'     => 'uploaded',
+					'account_id' => self::ACCOUNT_ID,
+					'updated_at' => '2026-01-01T00:00:00Z',
+				),
+			)
+		);
+		add_filter( 'pre_http_request', $race, 99, 3 );
+		try {
+			$post_id = $this->service->send( $this->args() );
+		} finally {
+			remove_filter( 'pre_http_request', $race, 99 );
+		}
+		$this->assertIsInt( $post_id );
+		$this->assertSame( self::ASSIGNMENT_ID, $this->records->assignment_id( $post_id ) );
 	}
 
 	/**

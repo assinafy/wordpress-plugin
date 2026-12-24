@@ -7,6 +7,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-24
+
+### Added
+
+- Bundle PHP SDK 3.6.0 with assignment idempotency keys, required signature images, signer document search filters and the signer email failure alert.
+- Send the durable request key as `Idempotency-Key` when creating an assignment, so a retry after a lost response returns the same assignment without a second charge.
+
+### Fixed
+
+- Allow the same request key to upload again after Assinafy refuses the upload or the request never leaves the site. Uploads with an unknown outcome stay blocked.
+- Return `assinafy_document_trashed` when a repeated request key belongs to a trashed record.
+- Save the assignment when a webhook or scheduled refresh updates the record during a send.
+- Offer cancellation during identity review when the status list is unavailable.
+- Remove every plugin lock when the site opts in to data deletion on uninstall.
+
 ## [1.12.0] - 2026-12-22
 
 ### Added

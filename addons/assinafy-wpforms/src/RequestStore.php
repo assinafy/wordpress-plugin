@@ -114,7 +114,8 @@ final class RequestStore {
 				'record_id'   => $submission,
 			]
 		) || $this->get( $post_id ) !== $request ) {
-			return new WP_Error( 'assinafy_wpforms_storage', __( 'The signature request could not be saved completely. Nothing was sent.', 'assinafy-wpforms' ), [ 'post_id' => $post_id ] );
+			wp_delete_post( $post_id, true );
+			return new WP_Error( 'assinafy_wpforms_storage', __( 'The signature request could not be saved completely. Nothing was sent.', 'assinafy-wpforms' ) );
 		}
 		return $post_id;
 	}

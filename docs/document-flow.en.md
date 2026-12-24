@@ -34,7 +34,8 @@ recoverable send error instead of exhausting the request when that body cannot b
 Local validation reduces the chance of consuming an upload allowance on malformed content.
 It checks the filename and PDF header/trailer signatures; the remote service still makes
 its own decision and can reject a locally valid file. An API failure without a document ID
-can leave an uncertain outcome, so it must not trigger an automatic new upload.
+can leave an uncertain outcome, so it must not trigger an automatic new upload. A `4xx`
+refusal other than `408`, or a request that never left the server, created no document.
 
 An SDK PDF-check failure returns `WP_Error( 'assinafy_invalid_pdf', … )`; source, attachment,
 signer and expiry validation have their own error codes. These failures produce no upload.
@@ -43,8 +44,10 @@ A native database lock serializes each send key. A local reservation and its opt
 immutable source are saved before upload; the remote document ID is saved before assignment.
 The key remains on the mirror after its five-minute transient expires. Assigned records
 return their existing local ID; incomplete sends re-fetch the saved upload and create an
-assignment only if one is missing. A reservation with no known remote ID stops for operator
-review because its upload outcome may be unknown. Cost estimation runs for new reservations.
+assignment only if one is missing. A refused or unsent upload is repeated on the same record
+with the same key. Any other reservation with no known remote ID stops for operator review
+because its upload outcome is unknown. A key whose record is in the trash returns
+`assinafy_document_trashed` and sends nothing. Cost estimation runs for new reservations.
 
 ### Step 1 — Resolve each signer: look up, then create
 
@@ -211,6 +214,7 @@ creation. The upload and its local receipt remain available for the same send to
 POST /v1/documents/104618d0d63884bc446c534e5ff5/assignments
 X-Api-Key: {API_KEY}
 Content-Type: application/json
+Idempotency-Key: assinafy_send_lock_9e107d9d372bb6826bd81d3542a419d6
 
 {
   "method": "virtual",
@@ -222,6 +226,10 @@ Content-Type: application/json
   "expires_at": "2026-12-31T23:59:59Z"
 }
 ```
+
+`Idempotency-Key` carries the durable send key. If the response is lost, retrying the send returns
+the assignment already created and charges nothing. `409 IdempotencyKeyInUse` means the first
+request is still running; retry the same send later.
 
 ```json
 {

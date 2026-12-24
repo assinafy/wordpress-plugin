@@ -38,6 +38,7 @@ A validação local reduz a chance de consumir a franquia de upload com conteúd
 verifica o nome do arquivo e as assinaturas de cabeçalho/rodapé do PDF; o serviço remoto ainda toma
 a própria decisão e pode rejeitar um arquivo localmente válido. Uma falha de API sem ID de
 documento pode deixar um resultado incerto, então ela não deve disparar um novo upload automático.
+Uma recusa `4xx` diferente de `408`, ou uma requisição que não saiu do servidor, não criou documento.
 
 Uma falha na checagem de PDF do SDK retorna `WP_Error( 'assinafy_invalid_pdf', … )`; a validação de
 origem, anexo, signatários e prazo tem seus próprios códigos de erro. Essas falhas não produzem
@@ -47,8 +48,10 @@ Um lock nativo de banco de dados serializa cada chave de envio. Uma reserva loca
 imutável opcional são salvas antes do upload; o ID remoto do documento é salvo antes do assignment.
 A chave permanece no espelho depois que seu transient de cinco minutos expira. Registros já
 atribuídos retornam o ID local existente; envios incompletos buscam novamente o upload salvo e
-criam um assignment apenas se não houver um. Uma reserva sem ID remoto conhecido para para revisão
-do operador, porque o resultado do seu upload pode ser desconhecido. A estimativa de custo roda
+criam um assignment apenas se não houver um. Um upload recusado ou não enviado é repetido no mesmo
+registro com a mesma chave. Qualquer outra reserva sem ID remoto conhecido para para revisão do
+operador, porque o resultado do seu upload é desconhecido. Uma chave cujo registro está na lixeira
+retorna `assinafy_document_trashed` e não envia nada. A estimativa de custo roda
 para novas reservas.
 
 ### Passo 1 — Resolver cada signatário: buscar e então criar
@@ -218,6 +221,7 @@ atribuição. O upload e seu recibo local continuam disponíveis para retomar o 
 POST /v1/documents/104618d0d63884bc446c534e5ff5/assignments
 X-Api-Key: {API_KEY}
 Content-Type: application/json
+Idempotency-Key: assinafy_send_lock_9e107d9d372bb6826bd81d3542a419d6
 
 {
   "method": "virtual",
@@ -229,6 +233,10 @@ Content-Type: application/json
   "expires_at": "2026-12-31T23:59:59Z"
 }
 ```
+
+`Idempotency-Key` leva a chave durável do envio. Se a resposta se perder, repetir o envio retorna o
+assignment já criado e não cobra novamente. `409 IdempotencyKeyInUse` indica que a primeira
+requisição ainda está em andamento; repita o mesmo envio mais tarde.
 
 ```json
 {

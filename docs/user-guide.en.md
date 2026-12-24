@@ -39,7 +39,7 @@ termination through the native admin and WP-CLI, using the same connection.
 Core owns sending, recovery, storage, webhooks and synchronization. Host-specific behavior
 belongs in adapters. WooCommerce and Elementor Forms ship as bundled adapters.
 Gravity Forms, Contact Form 7 and WPForms have separate development add-ons in the source
-checkout under `addons/`: Gravity Forms 0.1.0, Contact Form 7 and WPForms 0.1.1. Each sends
+checkout under `addons/`: Gravity Forms 0.1.0, Contact Form 7 0.1.3 and WPForms 0.1.2. Each sends
 an existing PDF with mapped signer name/email through core. CF7 and WPForms Lite are tested
 against real free host plugins;
 Gravity Forms and Elementor Pro have documented API contract tests only, pending licensed
@@ -466,7 +466,7 @@ Existing terms remain readable if the plan stops including that feature.
    signed artifacts remain intact.
 
 The [CLI below](#wp-assinafy-contract-listgetupdaterelatedrenewterminate) and the bundled SDK
-3.5.0 `contracts()` resource exposes list, get, update, related, renew and terminate, including
+3.6.0 `contracts()` resource exposes list, get, update, related, renew and terminate, including
 advanced metadata and external references. Sending `external_references` replaces its entire
 list. Full bodies, response shapes and errors are in [SDK methods](sdk-reference.md) and
 [REST payloads](api-payloads.md). Contract terms are maintained in Assinafy; the hourly
@@ -614,6 +614,7 @@ can also reach this action.
 | `assinafy_signer_email` | A signer email address is not valid. |
 | `assinafy_signer_contact` | A signer has no email, no phone and no id. |
 | `assinafy_send_in_progress` | The lock is held by an in-flight send. |
+| `assinafy_document_trashed` | The key was already sent and its record is in the trash. Restore the record, or use a new key to send again. |
 | `assinafy_estimate_unavailable` | Pricing failed or returned no boolean balance decision. Retry with the same request key and saved upload. |
 | `assinafy_insufficient_resources` | `has_sufficient_resources: false`, carrying the `blocking_reason` message. |
 | `assinafy_plan_restricted` | 403 from `estimate-cost` — the method is not on this plan. |
@@ -1207,7 +1208,7 @@ For a sender-initiated change, confirm the ordered documents and cost from
 `assignments()->previewReplacement()` before calling `replaceSigner()`.
 [Inputs, responses and conflict handling](sdk/SIGNER_DELIVERY.md#approvals-and-handoffs).
 
-### `contracts()` — SDK 3.5.0
+### `contracts()` — SDK 3.6.0
 
 Use the existing connected `Assinafy\WP\ClientFactory` client to obtain `$client->contracts()`.
 The native CLM page and CLI use this same resource; it targets the configured workspace.
@@ -1267,7 +1268,7 @@ Note that `create()` does not send `government_id`, even though the API accepts 
 why a `DigitalCertificate` signer needs a pre-existing signer id whose valid CPF or CNPJ was set
 separately.
 
-### `assignments()->create( string $documentId, array $signers, string $method = 'virtual', array $options = [] )`
+### `assignments()->create( string $documentId, array $signers, string $method = 'virtual', array $options = [], ?string $idempotencyKey = null )`
 
 The send itself. Request and response in [Step 4](document-flow.en.md#step-4--create-the-assignment). Called by
 `SendAttempt` after saving the uploaded document id.
@@ -1280,7 +1281,8 @@ and then creates the virtual assignment. It does not poll for `metadata_ready`.
 
 A retry of an incomplete send re-fetches the saved document and reuses an existing
 assignment or resumes the unassigned upload. A record that already has an assignment
-returns its local ID without HTTP, even after the transient expires. If the upload timed
+returns its local ID without HTTP, even after the transient expires. An upload that Assinafy
+refused, or that never left the site, runs again with the same key. If the upload timed
 out before returning an id, the outcome remains uncertain and the same key refuses a blind
 re-upload. Check the Assinafy account before deliberately starting a new send. Error data
 includes the recovery `post_id` when a reservation exists.

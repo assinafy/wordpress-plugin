@@ -48,7 +48,6 @@ if ( ! class_exists( \Assinafy\WP\Settings::class ) ) {
 		}
 
 		delete_option( \Assinafy\WP\Log::OPTION );
-		delete_option( \Assinafy\WP\Webhook\SigningSecret::LOCK_NAME . '.lock' );
 
 		$assinafy_retained = 0;
 		do {
@@ -77,7 +76,7 @@ if ( ! class_exists( \Assinafy\WP\Settings::class ) ) {
 
 		\Assinafy\WP\Plugin::deactivate( false );
 
-		// Enumerate only plugin transients and atomic send locks, then invalidate WP caches.
+		// Enumerate only plugin transients and atomic locks, then invalidate WP caches.
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Dynamic transient names have no enumeration API; this is a one-off uninstall.
@@ -86,7 +85,7 @@ if ( ! class_exists( \Assinafy\WP\Settings::class ) ) {
 				"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
 				$wpdb->esc_like( '_transient_assinafy_' ) . '%',
 				$wpdb->esc_like( '_transient_timeout_assinafy_' ) . '%',
-				$wpdb->esc_like( \Assinafy\WP\Documents\SendService::LOCK_PREFIX ) . '%' . $wpdb->esc_like( '.lock' )
+				$wpdb->esc_like( 'assinafy_' ) . '%' . $wpdb->esc_like( '.lock' )
 			)
 		);
 

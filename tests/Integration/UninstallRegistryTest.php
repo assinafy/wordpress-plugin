@@ -191,12 +191,14 @@ final class UninstallRegistryTest extends AssinafyTestCase {
 		wp_trash_post( $post_id );
 		add_option( 'assinafy_send_lock_test.lock', time(), '', false );
 		add_option( SigningSecret::LOCK_NAME . '.lock', time(), '', false );
+		add_option( 'assinafy_document_projection_1.lock', time(), '', false );
 
 		$this->run_uninstall();
 
 		$this->assertNull( get_post( $post_id ) );
 		$this->assertFalse( get_option( 'assinafy_send_lock_test.lock' ) );
 		$this->assertFalse( get_option( SigningSecret::LOCK_NAME . '.lock' ) );
+		$this->assertFalse( get_option( 'assinafy_document_projection_1.lock' ) );
 	}
 
 	/**

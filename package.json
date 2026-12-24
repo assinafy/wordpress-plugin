@@ -8,8 +8,8 @@
     "node": ">=24.18.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
-    "@wordpress/env": "12.3.0"
+    "@playwright/test": "^1.66.1",
+    "@wordpress/env": "12.4.1"
   },
   "scripts": {
     "wp-env": "wp-env",

@@ -237,8 +237,8 @@ final class Cli {
 	 * Defaults to the configured expiry window.
 	 *
 	 * [--key=<idempotency-key>]
-	 * : Stable identifier for this send. Repeating a command with the same key inside the
-	 * lock window sends once. Defaults to a key derived from the document and the signers.
+	 * : Stable identifier for this send. Repeating a command with the same key reuses or
+	 * resumes its recorded send. Defaults to a key derived from the document, signers and options.
 	 *
 	 * [--porcelain]
 	 * : Print just the new post id.

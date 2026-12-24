@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T21:51:26+00:00\n"
-"Project-Id-Version: Assinafy 1.12.0\n"
+"POT-Creation-Date: 2026-12-24T15:41:37+00:00\n"
+"Project-Id-Version: Assinafy 1.13.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/assinafy\n"
 "X-Domain: assinafy\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -899,7 +899,7 @@ msgid "The Assinafy account cannot cover this signature request."
 msgstr ""
 
 #: src/Documents/DocumentContext.php:77
-#: src/Documents/SendService.php:266
+#: src/Documents/SendService.php:262
 #: src/Documents/StatusSync.php:238
 msgid "This document belongs to a different Assinafy workspace or environment."
 msgstr ""
@@ -1045,43 +1045,43 @@ msgstr ""
 msgid "This document is being updated by another request. Try again."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:137
+#: src/Documents/SendAttempt.php:169
 msgid "The uploaded document id could not be saved. Check the Assinafy account before retrying."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:179
+#: src/Documents/SendAttempt.php:216
 msgid "The WhatsApp number does not match the signer found by email. Check the contact in Assinafy before sending."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:203
+#: src/Documents/SendAttempt.php:240
 msgid "Assinafy returned no valid signer id."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:208
+#: src/Documents/SendAttempt.php:245
 msgid "Signers must resolve to unique Assinafy contacts."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:231
+#: src/Documents/SendAttempt.php:273
 msgid "The previous upload outcome is unknown. Check the Assinafy account before starting a new send with a new idempotency key."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:253
+#: src/Documents/SendAttempt.php:295
 msgid "This record already mirrors a document. Start a new send without post_id to keep its signature history."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:267
+#: src/Documents/SendAttempt.php:309
 msgid "The local document record could not be created. Nothing was uploaded."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:273
+#: src/Documents/SendAttempt.php:315
 msgid "The integration source could not be saved. Nothing was uploaded."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:279
+#: src/Documents/SendAttempt.php:321
 msgid "The send reservation could not be saved. Nothing was uploaded."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:293
+#: src/Documents/SendAttempt.php:335
 msgid "Upload returned no valid document id. Check the Assinafy account before retrying."
 msgstr ""
 
@@ -1089,23 +1089,27 @@ msgstr ""
 msgid "Connect the plugin to Assinafy before sending a document."
 msgstr ""
 
-#: src/Documents/SendService.php:301
+#: src/Documents/SendService.php:252
+msgid "This request was already sent and its document record is in the trash. Restore the record, or use a new idempotency key to send again."
+msgstr ""
+
+#: src/Documents/SendService.php:297
 msgid "The signature deadline must be a valid date at least one hour in the future."
 msgstr ""
 
-#: src/Documents/SendService.php:354
+#: src/Documents/SendService.php:350
 msgid "This document is already being sent. Wait for the first attempt to finish."
 msgstr ""
 
-#: src/Documents/SendService.php:376
+#: src/Documents/SendService.php:372
 msgid "Only PDF attachments can be sent for signature."
 msgstr ""
 
-#: src/Documents/SendService.php:387
+#: src/Documents/SendService.php:383
 msgid "The selected attachment has no file on disk."
 msgstr ""
 
-#: src/Documents/SendService.php:399
+#: src/Documents/SendService.php:395
 msgid "Choose a PDF to send: pass either attachment_id or file_path."
 msgstr ""
 
@@ -1189,7 +1193,7 @@ msgstr ""
 msgid "Assinafy returned an invalid or mismatched document."
 msgstr ""
 
-#: src/Documents/StatusSync.php:271
+#: src/Documents/StatusSync.php:277
 msgid "Assinafy returned an invalid or mismatched assignment. Retry to check whether signatures were requested."
 msgstr ""
 
@@ -1337,7 +1341,7 @@ msgid "Assinafy could not remove the connection from this site. Try again."
 msgstr ""
 
 #: src/OAuthConnection.php:179
-#: src/OAuthTokens.php:133
+#: src/OAuthTokens.php:134
 msgid "Assinafy is renewing the connection. Try again shortly."
 msgstr ""
 
@@ -1366,7 +1370,7 @@ msgstr ""
 msgid "Assinafy was reconnected during renewal. Try again."
 msgstr ""
 
-#: src/OAuthTokens.php:138
+#: src/OAuthTokens.php:139
 #: src/RefreshLock.php:70
 msgid "Assinafy needs to be reconnected."
 msgstr ""

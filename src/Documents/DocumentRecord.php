@@ -66,6 +66,11 @@ final class DocumentRecord {
 	private const META_REDACTED_SIGNERS = '_assinafy_redacted_signers';
 
 	/**
+	 * Set while the last upload is known to have created no remote document.
+	 */
+	private const META_UPLOAD_REFUSED = '_assinafy_upload_refused';
+
+	/**
 	 * The artifact *names* present on the remote document, e.g. `['original', 'thumbnail']`.
 	 */
 	private const META_ARTIFACTS = '_assinafy_artifacts';
@@ -103,6 +108,25 @@ final class DocumentRecord {
 	 */
 	public function set_send_key( int $post_id, string $key ): void {
 		update_post_meta( $post_id, self::META_SEND_KEY, $key );
+	}
+
+	/**
+	 * Whether the last upload is known to have created no remote document.
+	 *
+	 * @param int $post_id Local post id.
+	 */
+	public function is_upload_refused( int $post_id ): bool {
+		return '1' === $this->meta_string( $post_id, self::META_UPLOAD_REFUSED );
+	}
+
+	/**
+	 * Record a refused upload, or clear it before uploading again.
+	 *
+	 * @param int  $post_id Local post id.
+	 * @param bool $refused Whether the upload certainly created nothing.
+	 */
+	public function set_upload_refused( int $post_id, bool $refused ): void {
+		ProjectionLock::store( $post_id, self::META_UPLOAD_REFUSED, (string) (int) $refused );
 	}
 
 	/**

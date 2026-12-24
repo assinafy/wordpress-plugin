@@ -218,20 +218,14 @@ final class SendService {
 			if ( ! is_int( $held ) ) {
 				return $held;
 			}
-			if ( ! $this->bind_context( $held, $client ) ) {
-				return $this->context_error( $held );
-			}
 
-			return SourceReference::bind( $this->records, $held, $args );
+			return $this->unusable( $held, $client ) ?? SourceReference::bind( $this->records, $held, $args );
 		}
 
 		$existing = ( new DocumentIndex() )->find_by_send_key( $prepared['lock'] );
-		if ( $existing > 0 && ! $this->bind_context( $existing, $client ) ) {
-			delete_transient( $prepared['lock'] );
-
-			return $this->context_error( $existing );
-		}
-		$bound = $existing > 0 ? SourceReference::bind( $this->records, $existing, $args ) : 0;
+		$bound    = $existing > 0
+			? $this->unusable( $existing, $client ) ?? SourceReference::bind( $this->records, $existing, $args )
+			: 0;
 		if ( $bound instanceof WP_Error ) {
 			delete_transient( $prepared['lock'] );
 			return $bound;
@@ -250,17 +244,19 @@ final class SendService {
 		return $result;
 	}
 
-	/** Bind a reserved or completed send to the client its scoped key came from. */
-	private function bind_context( int $post_id, AssinafyClient $client ): bool {
-		return DocumentContext::bind(
-			$post_id,
-			$client->getConfig()->getAccountId(),
-			$client->getConfig()->getBaseUrl()
-		);
-	}
+	/** Bind an earlier send to this client, or report why its record cannot answer the request. */
+	private function unusable( int $post_id, AssinafyClient $client ): ?WP_Error {
+		if ( 'trash' === get_post_status( $post_id ) ) {
+			return new WP_Error(
+				'assinafy_document_trashed',
+				__( 'This request was already sent and its document record is in the trash. Restore the record, or use a new idempotency key to send again.', 'assinafy' ),
+				array( 'post_id' => $post_id )
+			);
+		}
+		if ( DocumentContext::bind( $post_id, $client->getConfig()->getAccountId(), $client->getConfig()->getBaseUrl() ) ) {
+			return null;
+		}
 
-	/** Report a record that cannot safely be used under this client. */
-	private function context_error( int $post_id ): WP_Error {
 		return new WP_Error(
 			'assinafy_document_context_mismatch',
 			__( 'This document belongs to a different Assinafy workspace or environment.', 'assinafy' ),

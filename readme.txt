@@ -4,7 +4,7 @@ Tags: electronic-signature, signature, pdf, contracts, woocommerce
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.12.0
+Stable tag: 1.13.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -160,6 +160,14 @@ Assinafy delivers status notifications back to this site over the webhook endpoi
 Service terms: [Terms of Use](https://www.assinafy.com.br/termos-de-uso) and [Privacy Policy](https://www.assinafy.com.br/politica-de-privacidade).
 
 == Changelog ==
+
+= 1.13.0 =
+
+* Retry a signature request without creating or charging a second assignment when the first response is lost.
+* Send again with the same request after Assinafy refuses an upload or the site cannot connect.
+* Report an error instead of success when a repeated request belongs to a document in the trash.
+* Save the signature request when a status refresh runs during sending.
+* Use PHP SDK 3.6.0 with required signature images and paged signer document search.
 
 = 1.12.0 =
 
