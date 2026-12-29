@@ -41,7 +41,7 @@ final class ContractEditor {
 		foreach ( $statuses as $value => $label ) {
 			echo '<option value="' . esc_attr( $value ) . '"' . selected( $value, '', false ) . '>' . esc_html( $label ) . '</option>';
 		}
-		echo '</select> ' . esc_html( self::scalar( $contract['status'] ?? '' ) ) . '</td></tr>';
+		echo '</select> ' . esc_html( ContractScreen::scalar( $contract['status'] ?? '' ) ) . '</td></tr>';
 		if ( array() === $contract || isset( $contract['auto_renew'] ) ) {
 			echo '<tr><th scope="row">' . esc_html__( 'Automatic renewal', 'assinafy' ) . '</th><td><input type="hidden" name="terms[auto_renew]" value="0" /><label><input type="checkbox" name="terms[auto_renew]" value="1"' . checked( ! empty( $contract['auto_renew'] ), true, false ) . ' /> ' . esc_html__( 'Renew automatically after the end date', 'assinafy' ) . '</label></td></tr>';
 		}
@@ -79,7 +79,7 @@ final class ContractEditor {
 			return;
 		}
 		$this->begin_form( $client, $document_id, 'renew', $contract );
-		echo '<h2>' . esc_html__( 'Renew contract', 'assinafy' ) . '</h2><input type="hidden" name="terms[term]" value="' . esc_attr( self::scalar( $contract['term'] ?? '' ) ) . '" /><table class="form-table">';
+		echo '<h2>' . esc_html__( 'Renew contract', 'assinafy' ) . '</h2><input type="hidden" name="terms[term]" value="' . esc_attr( ContractScreen::scalar( $contract['term'] ?? '' ) ) . '" /><table class="form-table">';
 		self::field( 'end_date', __( 'New end date (optional)', 'assinafy' ), 'date', '', 'renew' );
 		echo '</table><p>' . esc_html__( 'Leave the date blank to use the renewal term. A repeated request cannot renew the same term twice.', 'assinafy' ) . '</p>';
 		submit_button( __( 'Renew contract', 'assinafy' ), 'secondary' );
@@ -121,7 +121,7 @@ final class ContractEditor {
 			'operation'         => $operation,
 			'account'           => $client->getConfig()->getAccountId(),
 			'environment'       => $client->getConfig()->getBaseUrl(),
-			'terms[updated_at]' => self::scalar( $contract['updated_at'] ?? '' ),
+			'terms[updated_at]' => ContractScreen::scalar( $contract['updated_at'] ?? '' ),
 		) as $name => $value ) {
 			echo '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" />';
 		}
@@ -130,14 +130,10 @@ final class ContractEditor {
 
 	private static function field( string $key, string $label, string $type, mixed $value, string $prefix = 'terms' ): void {
 		$id = 'contract-' . $prefix . '-' . $key;
-		echo '<tr><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label></th><td><input class="regular-text" id="' . esc_attr( $id ) . '" type="' . esc_attr( $type ) . '" name="terms[' . esc_attr( $key ) . ']" value="' . esc_attr( self::scalar( $value ) ) . '"';
+		echo '<tr><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label></th><td><input class="regular-text" id="' . esc_attr( $id ) . '" type="' . esc_attr( $type ) . '" name="terms[' . esc_attr( $key ) . ']" value="' . esc_attr( ContractScreen::scalar( $value ) ) . '"';
 		if ( 'number' === $type ) {
 			echo ' min="0" step="' . esc_attr( 'value' === $key ? '0.01' : '1' ) . '"';
 		}
 		echo ' /></td></tr>';
-	}
-
-	private static function scalar( mixed $value ): string {
-		return is_scalar( $value ) ? (string) $value : '';
 	}
 }

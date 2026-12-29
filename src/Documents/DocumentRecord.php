@@ -66,11 +66,6 @@ final class DocumentRecord {
 	private const META_REDACTED_SIGNERS = '_assinafy_redacted_signers';
 
 	/**
-	 * Set while the last upload is known to have created no remote document.
-	 */
-	private const META_UPLOAD_REFUSED = '_assinafy_upload_refused';
-
-	/**
 	 * The artifact *names* present on the remote document, e.g. `['original', 'thumbnail']`.
 	 */
 	private const META_ARTIFACTS = '_assinafy_artifacts';
@@ -108,25 +103,6 @@ final class DocumentRecord {
 	 */
 	public function set_send_key( int $post_id, string $key ): void {
 		update_post_meta( $post_id, self::META_SEND_KEY, $key );
-	}
-
-	/**
-	 * Whether the last upload is known to have created no remote document.
-	 *
-	 * @param int $post_id Local post id.
-	 */
-	public function is_upload_refused( int $post_id ): bool {
-		return '1' === $this->meta_string( $post_id, self::META_UPLOAD_REFUSED );
-	}
-
-	/**
-	 * Record a refused upload, or clear it before uploading again.
-	 *
-	 * @param int  $post_id Local post id.
-	 * @param bool $refused Whether the upload certainly created nothing.
-	 */
-	public function set_upload_refused( int $post_id, bool $refused ): void {
-		ProjectionLock::store( $post_id, self::META_UPLOAD_REFUSED, (string) (int) $refused );
 	}
 
 	/**
@@ -193,8 +169,7 @@ final class DocumentRecord {
 	 * ```
 	 *
 	 * There is no `ready` code. The SDK defines `DocumentResource::STATUS_READY = 'ready'`
-	 * and the webhook catalog describes `document_ready` as "status is now ready"; the API
-	 * never emits it. A document whose last signer has signed is `certificating`, then
+	 * but the API never emits it; a `document_ready` delivery carries `certificated`. A document whose last signer has signed is `certificating`, then
 	 * `certificated`.
 	 *
 	 * @param int $post_id Local post id.
@@ -240,7 +215,7 @@ final class DocumentRecord {
 	 *   ],
 	 *   "signing_urls": [
 	 *     {"signer_id":"19e6b92e7895332ed9708535d8c",
-	 *      "url":"https://app-sandbox.assinafy.com.br/sign/104618d0d63884bc446c534e5ff5?email=jane%40example.com"}
+	 *      "url":"https://app.assinafy.com.br/sign/104618d0d63884bc446c534e5ff5?email=jane%40example.com"}
 	 *   ]
 	 * }
 	 * ```
@@ -301,8 +276,8 @@ final class DocumentRecord {
 	 *
 	 * ```
 	 * "artifacts": {
-	 *   "original":  "https://sandbox.assinafy.com.br/v1/documents/104618b2…/download/original",
-	 *   "thumbnail": "https://sandbox.assinafy.com.br/v1/documents/104618b2…/thumbnail"
+	 *   "original":  "https://api.assinafy.com.br/v1/documents/104618b2…/download/original",
+	 *   "thumbnail": "https://api.assinafy.com.br/v1/documents/104618b2…/thumbnail"
 	 * }
 	 * ```
 	 *
@@ -398,11 +373,11 @@ final class DocumentRecord {
 	 *     "name": "test-3page.pdf",
 	 *     "status": "pending_signature",
 	 *     "artifacts": {
-	 *       "original":  "https://sandbox.assinafy.com.br/v1/documents/104618b2…/download/original",
-	 *       "thumbnail": "https://sandbox.assinafy.com.br/v1/documents/104618b2…/thumbnail"
+	 *       "original":  "https://api.assinafy.com.br/v1/documents/104618b2…/download/original",
+	 *       "thumbnail": "https://api.assinafy.com.br/v1/documents/104618b2…/thumbnail"
 	 *     },
 	 *     "is_closed": false,
-	 *     "signing_url": "https://app-sandbox.assinafy.com.br/sign/104618b275d321f5de22240ebfda",
+	 *     "signing_url": "https://app.assinafy.com.br/sign/104618b275d321f5de22240ebfda",
 	 *     "decline_reason": null,
 	 *     "declined_by": null,
 	 *     "tags": [],
@@ -430,12 +405,12 @@ final class DocumentRecord {
 	 *       "summary": {"signer_count":2,"completed_count":0,"signers":[…]},
 	 *       "signing_urls": [
 	 *         {"signer_id":"19e6b92e7895332ed9708535d8c",
-	 *          "url":"https://app-sandbox.assinafy.com.br/sign/104618d0d63884bc446c534e5ff5?email=jane%40example.com"}
+	 *          "url":"https://app.assinafy.com.br/sign/104618d0d63884bc446c534e5ff5?email=jane%40example.com"}
 	 *       ]
 	 *     },
 	 *     "pages": [
 	 *       {"id":"104618b2ac6a3b2f99d0fd2c5f43","number":1,"height":1755,"width":1240,
-	 *        "download_url":"https://sandbox.assinafy.com.br/v1/documents/104618b2…/pages/104618b2…/download"}
+	 *        "download_url":"https://api.assinafy.com.br/v1/documents/104618b2…/pages/104618b2…/download"}
 	 *     ]
 	 *   }
 	 * }

@@ -24,8 +24,9 @@ A estimativa e a criação recebem as mesmas opções de assinatura. Uma lista d
 
 O core valida a origem opcional, as credenciais, a seleção de arquivo, as identidades dos
 signatários, os canais de notificação, as etapas de assinatura e o prazo antes de enviar
-requisições HTTP. Em seguida ele usa `DocumentResource::assertUploadable()`, que verifica: o
-arquivo existe → a extensão é `.pdf` → ele é legível → o `fopen` funciona → tamanho > 0 →
+requisições HTTP. Ele aceita apenas arquivos
+`.pdf` e em seguida usa `DocumentResource::assertUploadable()`, que verifica: o arquivo existe →
+ele é legível → o `fopen` funciona → tamanho > 0 →
 tamanho ≤ 25 MB → os primeiros 1024 bytes batem com `/%PDF-\d\.\d/` → os últimos 1024 bytes contêm
 `%%EOF`.
 
@@ -36,9 +37,10 @@ vez de esgotar a memória da requisição.
 
 A validação local reduz a chance de consumir a franquia de upload com conteúdo malformado. Ela
 verifica o nome do arquivo e as assinaturas de cabeçalho/rodapé do PDF; o serviço remoto ainda toma
-a própria decisão e pode rejeitar um arquivo localmente válido. Uma falha de API sem ID de
-documento pode deixar um resultado incerto, então ela não deve disparar um novo upload automático.
-Uma recusa `4xx` diferente de `408`, ou uma requisição que não saiu do servidor, não criou documento.
+a própria decisão e pode rejeitar um arquivo localmente válido. O upload leva em
+`Idempotency-Key` uma chave aleatória guardada no registro local; repetir a requisição depois de uma
+resposta perdida devolve o primeiro documento. Sites que compartilham um workspace nunca compartilham
+essa chave.
 
 Uma falha na checagem de PDF do SDK retorna `WP_Error( 'assinafy_invalid_pdf', … )`; a validação de
 origem, anexo, signatários e prazo tem seus próprios códigos de erro. Essas falhas não produzem
@@ -48,9 +50,10 @@ Um lock nativo de banco de dados serializa cada chave de envio. Uma reserva loca
 imutável opcional são salvas antes do upload; o ID remoto do documento é salvo antes do assignment.
 A chave permanece no espelho depois que seu transient de cinco minutos expira. Registros já
 atribuídos retornam o ID local existente; envios incompletos buscam novamente o upload salvo e
-criam um assignment apenas se não houver um. Um upload recusado ou não enviado é repetido no mesmo
-registro com a mesma chave. Qualquer outra reserva sem ID remoto conhecido para para revisão do
-operador, porque o resultado do seu upload é desconhecido. Uma chave cujo registro está na lixeira
+criam um assignment apenas se não houver um. Uma reserva sem ID remoto conhecido repete o upload com
+a mesma chave no mesmo registro. Se o documento criado por essa chave foi excluído na Assinafy, a API
+responde `404`: use uma chave nova. Uma reserva deixada pela versão 1.13 ou anterior com resultado de
+upload desconhecido para revisão do operador, porque foi enviada sem chave. Uma chave cujo registro está na lixeira
 retorna `assinafy_document_trashed` e não envia nada. A estimativa de custo roda
 para novas reservas.
 
@@ -454,7 +457,7 @@ X-Api-Key: {API_KEY}
 }
 ```
 
-Mais recentes primeiro, sem paginação alguma (`page` e `per-page` são ignorados), `message` é prosa
+Mais recentes primeiro, 20 itens por página (`page`, `per-page`, `sort`; totais nos cabeçalhos `X-Pagination-*`). `message` é prosa
 pt-BR já renderizada, `origin` é `null` para eventos do sistema. **`payload` é um array JSON `[]`
 quando o evento não tem chaves de payload e um objeto quando tem** — o que em PHP é `[]` versus
 `['signer_email' => …]`. Código tipado como objeto quebra em `document_uploaded`,

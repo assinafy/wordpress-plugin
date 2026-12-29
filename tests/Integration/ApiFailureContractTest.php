@@ -41,12 +41,12 @@ use WP_Error;
 final class ApiFailureContractTest extends AssinafyTestCase {
 
 	/**
-	 * Document id from the live capture in `probe-documents.md` §5.
+	 * Document id used by the API response examples.
 	 */
 	private const DOCUMENT_ID = '104618b275d321f5de22240ebfda';
 
 	/**
-	 * Signer id from the end-to-end capture in `probe-signatures.md` §3.
+	 * Signer id used by the API response examples.
 	 */
 	private const SIGNER_ID = '19e6b92e7895332ed9708535d8c';
 

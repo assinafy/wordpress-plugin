@@ -29,6 +29,10 @@ clover.xml
 /phpstan.neon
 /phpunit.xml
 
+# Local live checks
+/tests/Sandbox/
+/phpunit-sandbox.xml.dist
+
 # OS and editor noise
 .DS_Store
 Thumbs.db

@@ -146,4 +146,37 @@ final class OAuthConnectionTest extends TestCase {
 		$this->assertSame( array(), FakeHttp::$requests );
 		$this->assertFalse( get_option( OAuthTokens::OPTION_REFRESH_LOCK ) );
 	}
+
+	/** A first connection that cannot be stored leaves no grant behind; a reconnect keeps its own. */
+	public function test_a_first_connection_that_cannot_be_stored_is_revoked(): void {
+		$credentials = new Credentials();
+		delete_option( \Assinafy\WP\Settings::OPTION_OAUTH_CONNECTION );
+		$tokens = new OAuthTokens( $credentials );
+		$start  = $tokens->oauth()->startAuthorization( 'https://integrations.assinafy.com.br/wordpress/callback', array( 'account:read' ) );
+		foreach ( array( 2, 1 ) as $expected ) {
+			FakeHttp::$requests = array();
+			FakeHttp::queue( 200, '{"access_token":"new-access","refresh_token":"new-refresh","token_type":"Bearer","expires_in":3600,"scope":"account:read"}' );
+			FakeHttp::queue( 200 );
+			try {
+				$tokens->connect( $tokens->oauth(), 'consent-code', $start );
+				$this->fail( 'Missing scopes must stop the connection.' );
+			} catch ( \RuntimeException $error ) {
+				$this->assertCount( $expected, FakeHttp::$requests, $error->getMessage() );
+			}
+			if ( 2 === $expected ) {
+				$this->assertStringEndsWith( '/v1/oauth/revoke', FakeHttp::$requests[1]['url'] );
+				$this->assertStringContainsString( 'token=new-refresh', FakeHttp::$requests[1]['args']['body'] );
+			}
+			$credentials->set_oauth_connection(
+				array(
+					'account_id'    => 'workspace-1',
+					'access_token'  => 'old-access',
+					'refresh_token' => 'old-refresh',
+					'expires_at'    => time() + 3600,
+					'connected_at'  => time(),
+					'scope'         => 'account:read documents:read documents:write webhooks:write',
+				)
+			);
+		}
+	}
 }

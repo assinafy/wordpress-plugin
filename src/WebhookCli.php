@@ -122,9 +122,8 @@ final class WebhookCli {
 	 * Stop this site's deliveries without discarding the endpoint.
 	 *
 	 * The endpoint stays on file — URL, email, events and signing — so registering again
-	 * re-enables it without resupplying anything. Prefers the endpoint id stored by
-	 * registration; a site that registered before the id was recorded falls back to the URL
-	 * match. Foreign endpoints are never touched.
+	 * re-enables it without resupplying anything. The endpoint is found by its
+	 * current URL, never by a stored id. Foreign endpoints are never touched.
 	 *
 	 * @param AssinafyClient $client Connected client.
 	 */

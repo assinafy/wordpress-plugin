@@ -530,9 +530,6 @@ final class HookTest extends AssinafyTestCase {
 	/**
 	 * Queue the three calls one successful send makes: the upload, the signer lookup that
 	 * finds the address already on the account, and the assignment create.
-	 *
-	 * Captured from the sandbox; the bodies are the ones in `probe-documents.md` and
-	 * `probe-signatures.md` with the identifiers replaced.
 	 */
 	private function fake_successful_send(): void {
 		$this->fake_response(
@@ -602,5 +599,23 @@ final class HookTest extends AssinafyTestCase {
 				),
 			)
 		);
+	}
+
+	/** A listener that throws cannot turn a completed send into a second, failed result. */
+	public function test_a_throwing_listener_does_not_report_the_send_twice(): void {
+		$this->fake_successful_send();
+		$throw = static function (): never {
+			throw new \RuntimeException( 'Listener failed.' );
+		};
+		add_action( 'assinafy_send_document_result', $throw, 99 );
+		try {
+			do_action( Hook::ACTION, $this->args() );
+		} catch ( \RuntimeException $error ) {
+			$this->assertSame( 'Listener failed.', $error->getMessage() );
+		} finally {
+			remove_action( 'assinafy_send_document_result', $throw, 99 );
+		}
+
+		$this->assertIsInt( $this->only_result() );
 	}
 }

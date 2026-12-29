@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7fdcc078bc5ef9a7373dac526dc63842",
+    "content-hash": "4469084412921a0efbb9cddf86dd7c53",
     "packages": [
         {
             "name": "assinafy/php-sdk",
-            "version": "v3.6.0",
+            "version": "v3.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/assinafy/php-sdk.git",
-                "reference": "87f3d6203c1d99e0e0173937ac95606b7daaf99b"
+                "reference": "cf358f98e6e976c1af28fd1e5ad4fa3eca950003"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/assinafy/php-sdk/zipball/87f3d6203c1d99e0e0173937ac95606b7daaf99b",
-                "reference": "87f3d6203c1d99e0e0173937ac95606b7daaf99b",
+                "url": "https://api.github.com/repos/assinafy/php-sdk/zipball/cf358f98e6e976c1af28fd1e5ad4fa3eca950003",
+                "reference": "cf358f98e6e976c1af28fd1e5ad4fa3eca950003",
                 "shasum": ""
             },
             "require": {
@@ -61,9 +61,9 @@
             ],
             "support": {
                 "issues": "https://github.com/assinafy/php-sdk/issues",
-                "source": "https://github.com/assinafy/php-sdk/tree/v3.6.0"
+                "source": "https://github.com/assinafy/php-sdk/tree/v3.7.0"
             },
-            "time": "2026-12-24T12:24:31+00:00"
+            "time": "2026-12-29T18:19:35+00:00"
         },
         {
             "name": "psr/log",
@@ -6544,16 +6544,16 @@
         },
         {
             "name": "szepeviktor/phpstan-wordpress",
-            "version": "v2.0.5",
+            "version": "v2.0.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/szepeviktor/phpstan-wordpress.git",
-                "reference": "44fe496f0e7cae2c11301ddab64077de420321ff"
+                "reference": "85b0d6e3457f3a8aeca93ee275666947d4782bb0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/szepeviktor/phpstan-wordpress/zipball/44fe496f0e7cae2c11301ddab64077de420321ff",
-                "reference": "44fe496f0e7cae2c11301ddab64077de420321ff",
+                "url": "https://api.github.com/repos/szepeviktor/phpstan-wordpress/zipball/85b0d6e3457f3a8aeca93ee275666947d4782bb0",
+                "reference": "85b0d6e3457f3a8aeca93ee275666947d4782bb0",
                 "shasum": ""
             },
             "require": {
@@ -6601,9 +6601,9 @@
             ],
             "support": {
                 "issues": "https://github.com/szepeviktor/phpstan-wordpress/issues",
-                "source": "https://github.com/szepeviktor/phpstan-wordpress/tree/v2.0.5"
+                "source": "https://github.com/szepeviktor/phpstan-wordpress/tree/v2.0.6"
             },
-            "time": "2026-11-01T16:23:28+00:00"
+            "time": "2026-12-27T22:58:59+00:00"
         },
         {
             "name": "theseer/tokenizer",

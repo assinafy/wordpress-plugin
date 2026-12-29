@@ -144,7 +144,7 @@ final class DocumentRecordTest extends TestCase {
 	}
 
 	/**
-	 * Ids of every length the sandbox has produced.
+	 * Ids of every length the API has produced.
 	 *
 	 * @return array<string, array{0: string}>
 	 */

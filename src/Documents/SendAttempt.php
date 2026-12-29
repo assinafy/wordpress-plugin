@@ -12,8 +12,6 @@ namespace Assinafy\WP\Documents;
 defined( 'ABSPATH' ) || exit;
 
 use Assinafy\SDK\AssinafyClient;
-use Assinafy\SDK\Exceptions\ApiException;
-use Assinafy\SDK\Exceptions\NetworkException;
 use Assinafy\SDK\Resources\AssignmentResource;
 use Assinafy\WP\Log;
 use WP_Error;
@@ -61,10 +59,10 @@ final class SendAttempt {
 		}
 		try {
 			if ( $existing > 0 ) {
-				$document = $this->resume( $client, $existing, $prepared['file'] );
+				$document = $this->resume( $client, $existing, $prepared );
 			}
 			if ( 0 === $existing ) {
-				$signers  = $this->resolve_signers( $client, $prepared['signers'] );
+				$signers  = $this->resolve_signers( $client, $prepared );
 				$post_id  = $this->reserve(
 					$args,
 					$prepared['file'],
@@ -72,7 +70,7 @@ final class SendAttempt {
 					$client->getConfig()->getAccountId(),
 					$client->getConfig()->getBaseUrl()
 				);
-				$document = $this->upload( $client, $post_id, $prepared['file'] );
+				$document = $this->upload( $client, $post_id, $prepared );
 			}
 
 			if ( empty( $document['assignment']['id'] ) ) {
@@ -82,7 +80,7 @@ final class SendAttempt {
 					$refusal->add_data( array( 'post_id' => $post_id ) );
 					return $refusal;
 				}
-				$signers              ??= $this->resolve_signers( $client, $prepared['signers'] );
+				$signers              ??= $this->resolve_signers( $client, $prepared );
 				$document['assignment'] = $this->assign( $client, (string) $document['id'], $signers, $args, $prepared['lock'] );
 			}
 
@@ -113,16 +111,6 @@ final class SendAttempt {
 	}
 
 	/**
-	 * Whether a failure proves that no document was created: the API refused the request, or it
-	 * never left this server. Timeouts and server errors leave the outcome unknown.
-	 */
-	private static function was_refused( ApiException|NetworkException $e ): bool {
-		return $e instanceof ApiException
-			? 4 === intdiv( $e->getStatusCode(), 100 ) && 408 !== $e->getStatusCode()
-			: false === ( $e->getContext()['request_sent'] ?? null );
-	}
-
-	/**
 	 * Store the assigned document, even after a refresh saved a newer unassigned copy of it.
 	 *
 	 * @param int $post_id Reserved mirror.
@@ -140,20 +128,17 @@ final class SendAttempt {
 	/**
 	 * Upload once and save its identity before requesting any signatures.
 	 *
+	 * The record's upload key travels as `Idempotency-Key`, so repeating an upload whose response
+	 * was lost returns the document already created.
+	 *
 	 * @param AssinafyClient $client Configured client.
 	 * @param int $post_id Reserved mirror.
-	 * @param string $file Validated PDF path.
+	 * @param array{file: string, signers: array<int, array<string, mixed>>, lock: string} $prepared Validated inputs.
 	 * @return array<string, mixed> Uploaded document.
 	 * @throws \RuntimeException When the remote id cannot be preserved.
 	 */
-	private function upload( AssinafyClient $client, int $post_id, string $file ): array {
-		$this->records->set_upload_refused( $post_id, false );
-		try {
-			$document = $client->documents()->upload( $file );
-		} catch ( ApiException | NetworkException $e ) {
-			$this->records->set_upload_refused( $post_id, self::was_refused( $e ) );
-			throw $e;
-		}
+	private function upload( AssinafyClient $client, int $post_id, array $prepared ): array {
+		$document = $client->documents()->upload( $prepared['file'], null, UploadKey::read( $post_id ) );
 		$this->assert_uploaded( $document );
 		StatusSync::assert_document( $document, $document['id'], $client->getConfig()->getAccountId() );
 		$this->records->hydrate_from_api( $post_id, $document );
@@ -200,16 +185,22 @@ final class SendAttempt {
 	/**
 	 * Find an exact email match or create a new workspace contact.
 	 *
+	 * A contact without an email cannot be looked up, so the creation carries a key made of the
+	 * send key and the contact details: a retry returns the same contact. The site's salt keeps
+	 * other sites in the workspace from sharing it.
+	 *
 	 * @param array<string, mixed> $signer Normalized signer.
+	 * @param string $key Durable send key.
 	 * @return array<string, mixed> Workspace contact.
 	 * @throws \UnexpectedValueException When the requested WhatsApp number differs.
 	 */
-	private function contact( AssinafyClient $client, array $signer ): array {
+	private function contact( AssinafyClient $client, array $signer, string $key ): array {
 		$email = $signer['email'] ?? null;
 		$phone = $signer['whatsapp_phone_number'] ?? null;
 		$found = null === $email ? null : $client->signers()->findByEmail( $email );
 		if ( null === $found ) {
-			$found = $client->signers()->create( $signer['full_name'], $email, $phone );
+			$details = array( $signer['full_name'], $email, $phone );
+			$found   = $client->signers()->create( ...$details, idempotencyKey: wp_hash( get_current_blog_id() . $key . wp_json_encode( $details ) ) );
 		} elseif ( AssignmentResource::VERIFICATION_WHATSAPP === $signer['verification_method']
 			&& ( $found['whatsapp_phone_number'] ?? null ) !== $phone ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Consumers escape the translated message at display time.
@@ -226,15 +217,15 @@ final class SendAttempt {
 	 * returns the created signer. Assignment rows retain id and signing options only.
 	 *
 	 * @param AssinafyClient $client Configured client.
-	 * @param array<int, array<string, mixed>> $signers Normalized rows.
+	 * @param array{file: string, signers: array<int, array<string, mixed>>, lock: string} $prepared Validated inputs.
 	 * @return array<int, array<string, mixed>> Assignment signers.
 	 * @throws \UnexpectedValueException When a signer response carries no usable id.
 	 */
-	private function resolve_signers( AssinafyClient $client, array $signers ): array {
+	private function resolve_signers( AssinafyClient $client, array $prepared ): array {
 		$resolved = array();
 		$seen     = array();
-		foreach ( $signers as $signer ) {
-			$id = $signer['id'] ?? $this->contact( $client, $signer )['id'] ?? null;
+		foreach ( $prepared['signers'] as $signer ) {
+			$id = $signer['id'] ?? $this->contact( $client, $signer, $prepared['lock'] )['id'] ?? null;
 			if ( ! is_string( $id ) || ! DocumentRecord::is_valid_id( $id ) ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Consumers escape the translated message at display time.
 				throw new \UnexpectedValueException( __( 'Assinafy returned no valid signer id.', 'assinafy' ) );
@@ -254,21 +245,21 @@ final class SendAttempt {
 	}
 
 	/**
-	 * A saved upload is reused even after the transient expires or was evicted. One known to have
-	 * created no document runs again.
+	 * A saved upload is reused even after the transient expires or was evicted. One without a
+	 * saved document runs again with the same key, unless an earlier version sent it without one.
 	 *
 	 * @param AssinafyClient $client Configured client.
 	 * @param int $post_id Reserved local record.
-	 * @param string $file Validated PDF path.
+	 * @param array{file: string, signers: array<int, array<string, mixed>>, lock: string} $prepared Validated inputs.
 	 * @return array<string, mixed> Authoritative document, with its assignment when present.
 	 * @throws \RuntimeException When the upload outcome is unknown.
 	 */
-	private function resume( AssinafyClient $client, int $post_id, string $file ): array {
-		if ( $this->records->is_upload_refused( $post_id ) ) {
-			return $this->upload( $client, $post_id, $file );
-		}
+	private function resume( AssinafyClient $client, int $post_id, array $prepared ): array {
 		$document_id = $this->records->document_id( $post_id );
 		if ( '' === $document_id ) {
+			if ( '' !== UploadKey::read( $post_id ) ) {
+				return $this->upload( $client, $post_id, $prepared );
+			}
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Translate the user-facing error here; consumers escape it when displaying HTML.
 			throw new \RuntimeException( __( 'The previous upload outcome is unknown. Check the Assinafy account before starting a new send with a new idempotency key.', 'assinafy' ) );
 		}
@@ -294,33 +285,46 @@ final class SendAttempt {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Translate the user-facing error here; consumers escape it when displaying HTML.
 			throw new \RuntimeException( __( 'This record already mirrors a document. Start a new send without post_id to keep its signature history.', 'assinafy' ) );
 		}
-		if ( DocumentPostType::POST_TYPE !== get_post_type( $post_id ) ) {
-			$inserted = wp_insert_post(
-				array(
-					'post_type'   => DocumentPostType::POST_TYPE,
-					'post_status' => 'publish',
-					'post_title'  => basename( $file ),
-					'post_author' => get_current_user_id(),
-				),
-				true
-			);
-			if ( $inserted instanceof WP_Error || $inserted < 1 ) {
-				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Translate the user-facing error here; consumers escape it when displaying HTML.
-				throw new \RuntimeException( __( 'The local document record could not be created. Nothing was uploaded.', 'assinafy' ) );
-			}
-			$post_id = $inserted;
+		// get_post_type( 0 ) would answer for the global post.
+		if ( $post_id < 1 || DocumentPostType::POST_TYPE !== get_post_type( $post_id ) ) {
+			$post_id = $this->create_record( $file );
 		}
 		if ( isset( $args['source'] ) && ! $this->records->set_source( $post_id, $args['source'] ) ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Translate the user-facing error here; consumers escape it when displaying HTML.
 			throw new \RuntimeException( __( 'The integration source could not be saved. Nothing was uploaded.', 'assinafy' ) );
 		}
 		DocumentContext::bind_or_fail( $post_id, $account_id, $environment );
+		UploadKey::create( $post_id );
 		$this->records->set_send_key( $post_id, $key );
 		if ( ( new DocumentIndex() )->find_by_send_key( $key ) !== $post_id ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Translate the user-facing error here; consumers escape it when displaying HTML.
 			throw new \RuntimeException( __( 'The send reservation could not be saved. Nothing was uploaded.', 'assinafy' ) );
 		}
 		return $post_id;
+	}
+
+	/**
+	 * Create the local record for a new send.
+	 *
+	 * @param string $file PDF path.
+	 * @throws \RuntimeException When the record cannot be created.
+	 */
+	private function create_record( string $file ): int {
+		$inserted = wp_insert_post(
+			array(
+				'post_type'   => DocumentPostType::POST_TYPE,
+				'post_status' => 'publish',
+				'post_title'  => basename( $file ),
+				'post_author' => get_current_user_id(),
+			),
+			true
+		);
+		if ( $inserted instanceof WP_Error || $inserted < 1 ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Translate the user-facing error here; consumers escape it when displaying HTML.
+			throw new \RuntimeException( __( 'The local document record could not be created. Nothing was uploaded.', 'assinafy' ) );
+		}
+
+		return $inserted;
 	}
 
 	/**

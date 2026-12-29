@@ -14,28 +14,6 @@
 	var data = window.assinafySettings || {};
 	var i18n = data.i18n || {};
 
-	var entities = {
-		'&amp;': '&',
-		'&lt;': '<',
-		'&gt;': '>',
-		'&quot;': '"',
-		'&#039;': '\'',
-		'&#39;': '\''
-	};
-
-	/**
-	 * Undo the esc_html() the AJAX handlers apply, because these strings are shown
-	 * as text and never parsed as markup.
-	 *
-	 * @param {string} text Escaped text.
-	 * @return {string} Plain text.
-	 */
-	function decode( text ) {
-		return String( text ).replace( /&(?:amp|lt|gt|quot|#0?39);/g, function ( entity ) {
-			return entities[ entity ];
-		} );
-	}
-
 	/**
 	 * The message carried by an admin-ajax envelope.
 	 *
@@ -52,7 +30,7 @@
 		var body = payload && payload.data ? payload.data : {};
 
 		return 'string' === typeof body.message && '' !== body.message
-			? decode( body.message )
+			? body.message
 			: ( i18n.failed || '' );
 	}
 
@@ -61,7 +39,7 @@
 	 *
 	 * @param {Element} node    Result element.
 	 * @param {string}  message Text to show.
-	 * @param {string}  state   busy|success|error|warning.
+	 * @param {string}  state   busy|success|error.
 	 */
 	function say( node, message, state ) {
 		node.textContent = message;
@@ -72,18 +50,13 @@
 	 * POST one admin-ajax action with the screen's nonce.
 	 *
 	 * @param {string} action Action name.
-	 * @param {Object} extra  Additional body fields.
 	 * @return {Promise} Resolves with the decoded envelope.
 	 */
-	function post( action, extra ) {
+	function post( action ) {
 		var body = new URLSearchParams();
 
 		body.set( 'action', action );
 		body.set( 'nonce', data.nonce || '' );
-
-		Object.keys( extra || {} ).forEach( function ( key ) {
-			body.set( key, extra[ key ] );
-		} );
 
 		return fetch( data.ajaxUrl, {
 			method: 'POST',

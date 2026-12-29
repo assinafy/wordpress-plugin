@@ -63,7 +63,7 @@ final class OAuthTokensTest extends TestCase {
 		$this->assertStringNotContainsString( 'access-old', (string) get_option( Credentials::OPTION_OAUTH_CONNECTION ) );
 	}
 
-	/** Sandbox continues to use its own API key after production OAuth is connected. */
+	/** Another environment keeps its own API key after OAuth is connected. */
 	public function test_sandbox_uses_legacy_credentials_with_a_production_oauth_connection(): void {
 		$credentials = new Credentials();
 		$credentials->set_api_key( 'sandbox-key' );

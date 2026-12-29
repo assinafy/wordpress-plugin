@@ -13,11 +13,11 @@ Manage contract terms, amendments, renewals and termination in the admin or WP-C
 
 Install the release ZIP through **Plugins → Add New → Upload Plugin**, then activate it.
 A source checkout needs `composer install` to generate `vendor-prefixed`; the release ZIP includes runtime dependencies.
-The plugin uses WordPress HTTP with PHP SDK 3.6.0. PHP follows active/security support windows, without a separate LTS edition.
+The plugin uses WordPress HTTP with PHP SDK 3.7.0. PHP follows active/security support windows, without a separate LTS edition.
 
 ## Connect
 
-1. Open **Assinafy → Settings** and choose OAuth.
+1. Open **Assinafy → Settings** and select **Connect Assinafy**.
 2. Use the existing public client to open the Assinafy authorization page. Sign in and select one workspace.
 3. Approve `account:read documents:read documents:write webhooks:write offline_access`.
 4. Paste the short-lived authorization code into the same administrator's page within 60 seconds.
@@ -30,13 +30,13 @@ Keep credentials server-side. Blank secret fields preserve stored credentials. [
 
 1. Choose a readable PDF in **Assinafy → Send for signature**, provide signer names/emails and an optional message/deadline. Hooks, CLI and enabled host adapters use the same send service.
 2. Validate the PDF, contacts, verification/channel pairing, contiguous signing order and expiry before network traffic.
-3. Reserve a local request receipt. Resolve existing signers or create missing contacts, then upload the PDF and persist its remote ID.
+3. Resolve existing signers or create missing contacts. Reserve a local request receipt, then upload the PDF and persist its remote ID.
 4. Estimate assignment cost. A failed estimate or insufficient balance preserves the uploaded document and returns a recoverable local record; retry when pricing is available or after funding the workspace.
 5. Create a virtual assignment with explicit verification methods, notification channels and signing steps. The API sends invitations.
 6. Signers complete the hosted Assinafy flow. Email/WhatsApp use codes; certificates stay with their owners; biometric verification captures consent, document images and liveness on Assinafy.
 7. Authenticated webhooks and hourly reconciliation fetch authoritative document state. Identity review can delay certification even after signing.
 8. View progress and download available original, certified, certificate-page, PAdES or bundle artifacts through capability-protected links.
-9. Rename only before assignment; resend, extend deadlines and delete only when the API permits. Retry known partial operations without replaying an ambiguous upload.
+9. Rename only before assignment; resend, extend deadlines and delete only when the API permits. Repeat a failed send with the same key: it resumes on the same record without creating a second document.
 
 For hook/SDK `expires_at`, date-only deadlines end at 23:59 UTC. Native date controls send 23:59:59 UTC explicitly. Datetimes without a timezone use UTC; explicit offsets are preserved.
 See [payloads and recovery states](docs/document-flow.en.md) and [advanced hook examples](docs/user-guide.en.md#5-extension-points).
@@ -107,8 +107,6 @@ bash bin/build-addons.sh
 ```
 
 [Development guide](docs/user-guide.en.md#11-development) describes host fixtures and multisite execution.
-Live checks use `phpunit-sandbox.xml.dist` with credentials supplied through environment variables.
-Production requires explicit `ASSINAFY_LIVE_PRODUCTION=1` and permission to create/delete disposable PDFs and contract terms.
-Live checks never create assignments or change workspace settings. Completed signatures require consenting recipients and the corresponding test resources.
+Completed signatures require consenting recipients and the corresponding test resources.
 
 GPL-2.0-or-later. See [LICENSE](LICENSE).

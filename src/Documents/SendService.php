@@ -46,6 +46,9 @@ final class SendService {
 	 */
 	public const LOCK_PREFIX = 'assinafy_send_lock_';
 
+	/** Latest expiry the API accepts: 2106-02-07T06:28:15Z. */
+	public const MAX_EXPIRY = 4294967295;
+
 	/**
 	 * How long one lock holds, in seconds.
 	 */
@@ -96,6 +99,7 @@ final class SendService {
 	 * ```http
 	 * GET /v1/accounts/{ACCOUNT_ID}/signers?search=jane%40example.com&page=1&per-page=100
 	 * POST /v1/accounts/{ACCOUNT_ID}/signers
+	 * Idempotency-Key: {CONTACT_KEY}
 	 * {"full_name":"Jane Doe","email":"jane@example.com"}
 	 *
 	 * HTTP/2 200
@@ -106,6 +110,7 @@ final class SendService {
 	 * ```
 	 * ```http
 	 * POST /v1/accounts/{ACCOUNT_ID}/documents
+	 * Idempotency-Key: {UPLOAD_KEY}
 	 * Content-Type: multipart/form-data; boundary=…      (part name exactly "file")
 	 *
 	 * HTTP/2 200
@@ -145,7 +150,7 @@ final class SendService {
 	 *                 "sent_at":"2026-09-13T18:44:16Z","failed_at":null}]}],
 	 *   "copy_receivers":[],"items":[…],"summary":{"signer_count":1,"completed_count":0,"signers":[…]},
 	 *   "signing_urls":[{"signer_id":"19e6b92e7895332ed9708535d8c",
-	 *     "url":"https://app-sandbox.assinafy.com.br/sign/104618d0d63884bc446c534e5ff5?email=jane%40example.com"}]}}
+	 *     "url":"https://app.assinafy.com.br/sign/104618d0d63884bc446c534e5ff5?email=jane%40example.com"}]}}
 	 * ```
 	 *
 	 * The lookup-then-create signer step is mandatory rather than defensive: `email` is
@@ -291,7 +296,7 @@ final class SendService {
 		}
 
 		$expires_at = $this->expires_at( $args );
-		if ( null !== $expires_at && ( null !== Iso8601::reasonInvalid( $expires_at ) || strtotime( $expires_at ) <= time() + HOUR_IN_SECONDS ) ) {
+		if ( null !== $expires_at && ( null !== Iso8601::reasonInvalid( $expires_at ) || strtotime( $expires_at ) <= time() + HOUR_IN_SECONDS || strtotime( $expires_at ) > self::MAX_EXPIRY ) ) {
 			return new WP_Error(
 				'assinafy_invalid_expiry',
 				__( 'The signature deadline must be a valid date at least one hour in the future.', 'assinafy' )
@@ -394,6 +399,11 @@ final class SendService {
 				'assinafy_no_file',
 				__( 'Choose a PDF to send: pass either attachment_id or file_path.', 'assinafy' )
 			);
+		}
+
+		// The API also converts Word and OpenDocument files; this plugin sends existing PDFs.
+		if ( 'pdf' !== strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ) ) {
+			return new WP_Error( 'assinafy_not_a_pdf', __( 'Only PDF files can be sent for signature.', 'assinafy' ) );
 		}
 
 		return $path;

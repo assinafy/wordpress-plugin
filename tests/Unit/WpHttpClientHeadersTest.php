@@ -294,7 +294,7 @@ final class WpHttpClientHeadersTest extends TransportTestCase {
 
 	/**
 	 * Redirects are refused so `X-Api-Key` is never replayed to another origin, and TLS
-	 * verification is passed explicitly so the `https_ssl_verify` filter cannot turn it off.
+	 * verification is requested explicitly.
 	 */
 	public function test_every_request_refuses_redirects_and_verifies_tls(): void {
 		$this->queue_ok();

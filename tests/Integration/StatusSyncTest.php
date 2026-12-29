@@ -734,7 +734,7 @@ final class StatusSyncTest extends AssinafyTestCase {
 	/**
 	 * Queue `GET /documents/{documentId}` for one document.
 	 *
-	 * The payload is the live sandbox capture, trimmed to the keys the record reads.
+	 * The payload carries only the keys the record reads.
 	 *
 	 * @param string $document_id Remote document id.
 	 * @param string $status      Status the document reports.

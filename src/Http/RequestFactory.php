@@ -198,7 +198,7 @@ final class RequestFactory {
 			// WordPress follows five redirects by default. API calls are not browser navigation,
 			// and a followed redirect would forward X-Api-Key to whatever origin it names.
 			'redirection' => 0,
-			// Passed explicitly so `https_ssl_verify` cannot quietly disable TLS verification.
+			// `SecureTransport` keeps site-wide filters from switching this off.
 			'sslverify'   => true,
 			'user-agent'  => $this->user_agent,
 			'headers'     => $headers,

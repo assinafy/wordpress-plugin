@@ -453,9 +453,9 @@ final class Route {
 	/**
 	 * The events to ask for, keeping the ones already on the endpoint.
 	 *
-	 * The event list is merged rather than replaced: re-registering here can never stop an
-	 * event this endpoint already received. Anything outside {@see self::EVENTS} is dropped,
-	 * since the API rejects it.
+	 * The event list is merged rather than replaced: re-registering here keeps every
+	 * event in {@see self::EVENTS} this endpoint already received. Anything else, such as template
+	 * events, is dropped because the receiver has no use for it.
 	 *
 	 * @param mixed             $kept   The endpoint's current events, when it has any.
 	 * @param array<int, string> $events Events to add; the defaults when the merge is empty.

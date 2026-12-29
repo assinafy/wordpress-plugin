@@ -87,7 +87,7 @@ Before retrying a failure, inspect the retained Assinafy document and error. Dev
 recovery must use the original source, original key (`elementor:` plus `record_id`) and
 original validated send arguments. The adapter does not retain a separate copy of those
 arguments, so they must be available from an authorized host record or other existing
-workflow record. Do not guess them or create a new key to bypass an unknown upload outcome.
+workflow record. Do not guess them: a new key uploads another document.
 
 The source reference is not an Elementor database submission ID. Consumers of the core's
 verified status hooks can recognize `integration === 'elementor'`, but resolving an

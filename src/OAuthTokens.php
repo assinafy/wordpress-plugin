@@ -156,6 +156,30 @@ final class OAuthTokens {
 		);
 	}
 
+	/**
+	 * Exchange a consent code and store its connection.
+	 *
+	 * A first connection that cannot be stored is revoked, so no unused grant stays on the account.
+	 * A reconnect may share its grant with the stored connection and is left alone.
+	 *
+	 * @param OAuthResource         $oauth       OAuth client.
+	 * @param string                $code        Authorization code.
+	 * @param array<string, string> $transaction PKCE transaction.
+	 * @throws \Throwable When the exchange or the storage fails.
+	 */
+	public function connect( OAuthResource $oauth, #[\SensitiveParameter] string $code, #[\SensitiveParameter] array $transaction ): void {
+		$first  = null === $this->credentials->oauth_connection();
+		$tokens = $oauth->exchangeCode( $code, $transaction );
+		try {
+			$this->save_tokens( $tokens );
+		} catch ( \Throwable $e ) {
+			if ( $first ) {
+				OAuthConnection::revoke( $oauth, (string) ( $tokens['refresh_token'] ?? '' ), 'oauth_unsaved_grant_revoke_failed' );
+			}
+			throw $e;
+		}
+	}
+
 	/** @param array<string, mixed> $tokens Validated exchange result. */
 	public function save_tokens( array $tokens ): void {
 		$access  = $tokens['access_token'] ?? null;
@@ -205,12 +229,13 @@ final class OAuthTokens {
 			throw new \RuntimeException( 'Assinafy returned incomplete refreshed tokens' );
 		}
 		/** @var array{access_token: string, refresh_token: string, expires_in: int, scope?: string} $tokens */
-		self::require_scopes( is_string( $tokens['scope'] ?? null ) ? $tokens['scope'] : $current['scope'] );
+		$scope = is_string( $tokens['scope'] ?? null ) ? $tokens['scope'] : $current['scope'];
+		self::require_scopes( $scope );
 
 		$current['access_token']  = $tokens['access_token'];
 		$current['refresh_token'] = $tokens['refresh_token'];
 		$current['expires_at']    = time() + $tokens['expires_in'];
-		$current['scope']         = is_string( $tokens['scope'] ?? null ) ? $tokens['scope'] : $current['scope'];
+		$current['scope']         = $scope;
 
 		return $current;
 	}

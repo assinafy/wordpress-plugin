@@ -408,31 +408,7 @@ final class WpHttpClient implements HttpClientInterface {
 	 * @throws NetworkException When the transport fails.
 	 */
 	private function dispatch( string $url, #[\SensitiveParameter] array $args, string $safe_request ): array {
-		// The HTTP API has no minimum-TLS argument, so require TLS 1.2+ on this request's cURL
-		// handle only, after every other hook.
-		$require_tls12 = static function ( $handle, $parsed_args, $request_url ) use ( $url ): void {
-			if ( $request_url === $url ) {
-				// phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- `http_api_curl` hands over the raw cURL handle; there is no WordPress wrapper.
-				curl_setopt( $handle, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_2 );
-			}
-		};
-		// Without cURL, the streams transport opens `ssl://host:port`, which PHP lets fall back
-		// to TLS 1.0. Its only hook is the socket URI, and `tlsv1.2://` is the strictest one.
-		// ponytail: pins exactly TLS 1.2 there (no 1.3); the context is unreachable for a range.
-		$socket_prefix        = 'ssl://' . wp_parse_url( $url, PHP_URL_HOST ) . ':';
-		$require_tls12_stream = static function ( &$remote_socket ) use ( $socket_prefix ): void {
-			if ( is_string( $remote_socket ) && str_starts_with( $remote_socket, $socket_prefix ) ) {
-				$remote_socket = 'tlsv1.2://' . substr( $remote_socket, strlen( 'ssl://' ) );
-			}
-		};
-		add_action( 'http_api_curl', $require_tls12, PHP_INT_MAX, 3 );
-		add_action( 'requests-fsockopen.remote_socket', $require_tls12_stream, PHP_INT_MAX );
-		try {
-			$result = wp_remote_request( $url, $args );
-		} finally {
-			remove_action( 'http_api_curl', $require_tls12, PHP_INT_MAX );
-			remove_action( 'requests-fsockopen.remote_socket', $require_tls12_stream, PHP_INT_MAX );
-		}
+		$result = SecureTransport::request( $url, $args );
 
 		if ( is_wp_error( $result ) ) {
 			$this->logger->error(

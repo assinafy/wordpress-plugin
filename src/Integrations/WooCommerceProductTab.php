@@ -48,9 +48,13 @@ final class WooCommerceProductTab {
 	 *
 	 * @param array<string, array<string, mixed>> $tabs Registered tabs.
 	 *
-	 * @return array<string, array<string, mixed>> Tabs with ours added.
+	 * @return array<string, array<string, mixed>> Tabs, with ours for a user who can send.
 	 */
 	public function add_product_tab( array $tabs ): array {
+		if ( ! current_user_can( Capabilities::SEND ) ) {
+			return $tabs;
+		}
+
 		$tabs['assinafy'] = array(
 			'label'    => __( 'Signature', 'assinafy' ),
 			'target'   => 'assinafy_product_data',

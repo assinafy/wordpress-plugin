@@ -110,9 +110,8 @@ final class OAuthConnection {
 		try {
 			$token_manager = new OAuthTokens( $this->credentials );
 			$oauth         = $token_manager->oauth();
-			$tokens        = $oauth->exchangeCode( $code, $transaction );
 			$previous      = $this->credentials->oauth_connection();
-			$token_manager->save_tokens( $tokens );
+			$token_manager->connect( $oauth, $code, $transaction );
 			$old_revoked = $this->revoke_old_workspace_if_switched( $oauth, $previous );
 		} catch ( \Throwable $e ) {
 			$this->finish( 'error', __( 'Assinafy could not complete the connection. Try again.', 'assinafy' ) );
@@ -134,11 +133,22 @@ final class OAuthConnection {
 			return true;
 		}
 
+		return self::revoke( $oauth, $previous['refresh_token'], 'oauth_previous_workspace_revoke_failed' );
+	}
+
+	/**
+	 * Revoke a grant this site no longer uses.
+	 *
+	 * @param OAuthResource $oauth   OAuth client.
+	 * @param string        $refresh Refresh token of the grant.
+	 * @param string        $failure Log event recorded when the revocation fails.
+	 */
+	public static function revoke( OAuthResource $oauth, #[\SensitiveParameter] string $refresh, string $failure ): bool {
 		try {
-			$oauth->revoke( $previous['refresh_token'], OAuthResource::TOKEN_TYPE_HINT_REFRESH );
+			$oauth->revoke( $refresh, OAuthResource::TOKEN_TYPE_HINT_REFRESH );
 			return true;
 		} catch ( \Throwable $e ) {
-			( new Log() )->add( 'oauth_previous_workspace_revoke_failed' );
+			( new Log() )->add( $failure );
 			return false;
 		}
 	}

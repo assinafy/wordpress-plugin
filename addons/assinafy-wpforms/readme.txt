@@ -15,11 +15,11 @@ Request an Assinafy signature on an existing PDF after an accepted WPForms submi
 
 Adds an Assinafy section to the native WPForms builder settings. Select a Media Library PDF, map a Name or Single Line Text field and an Email field, and optionally enter a plain-text invitation. Core Assinafy manages status, signing links, downloads and WordPress privacy tools.
 
-Requires Assinafy 1.0.0 and WPForms Lite or Pro 1.9.8.1 or newer. Tested with real WPForms Lite 2.0.1.1; Pro entry callbacks are contract-tested only. No licensed Pro installation or paid feature testing is claimed.
+Requires Assinafy 1.0.0 and WPForms Lite or Pro 1.9.8.1 or newer. Tested with real WPForms Lite 2.0.6; Pro entry callbacks are contract-tested only. No licensed Pro installation or paid feature testing is claimed.
 
 The first attempt runs synchronously after successful, non-spam processing. WPForms notification email failure does not cancel an accepted signature request. This workflow does not wait for payment and does not generate PDFs.
 
-Lite does not store entries. Requests are kept as protected core Assinafy document receipts, not full form submissions. Repeated callbacks within one PHP request reuse a receipt; separate accepted Lite HTTP submissions create separate requests. Real positive entry IDs are reserved atomically and reused. Failures appear in the form's Assinafy settings with a protected Retry link. Retry retains the original source and avoids uploading again after a confirmed successful upload. Unknown upload outcomes require investigation in the Assinafy account.
+Lite does not store entries. Requests are kept as protected core Assinafy document receipts, not full form submissions. Repeated callbacks within one PHP request reuse a receipt; separate accepted Lite HTTP submissions create separate requests. Real positive entry IDs are reserved atomically and reused. Failures appear in the form's Assinafy settings with a protected Retry link. Retry retains the original source and avoids uploading again after a confirmed successful upload. An upload without a response is repeated with the same key and does not create a second document.
 
 Signer contact data is stored in the core privacy-managed projection. Redaction disables retry and persists through later synchronization. Retry settings (form ID, optional entry ID, attachment ID and message) remain on the mirror after success. Deactivation or removing this addon does not delete signature evidence or existing mirror metadata.
 

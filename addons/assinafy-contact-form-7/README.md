@@ -2,7 +2,7 @@
 
 *Português · [Read in English](README.en.md)*
 
-Versão 0.1.0. Um add-on WordPress separado para o Assinafy e o Contact Form 7. Ele envia um PDF já existente na Biblioteca de Mídia para o signatário mapeado depois que o Contact Form 7 reporta uma submissão bem-sucedida.
+Um add-on WordPress separado para o Assinafy e o Contact Form 7. Ele envia um PDF já existente na Biblioteca de Mídia para o signatário mapeado depois que o Contact Form 7 reporta uma submissão bem-sucedida.
 
 Exige WordPress 6.8+, PHP 8.2+, o plugin core do Assinafy e o Contact Form 7. Os testes com host real usam o Contact Form 7 6.1.7. Não há dependências distribuídas junto nem etapas de build de JavaScript.
 
@@ -38,7 +38,7 @@ A chave estável contém o ID do formulário, o ID do recibo e o ID do anexo. Ca
 
 Abra **Assinafy → Documents** para inspecionar uma solicitação. O core é o dono dos links de assinatura, do status, dos downloads, dos erros, das atualizações por webhook e da reconciliação.
 
-Uma tentativa que falhou e cujos dados retidos do signatário ainda sejam utilizáveis exibe **Retry original request** na barra lateral do documento para usuários com `assinafy_manage`, `assinafy_send` e permissão para editar tanto o recibo do documento quanto o contact form de origem. Esse POST protegido por nonce usa a seleção original de PDF, o convite, a origem e a chave; ele não reenvia o contact form nem aceita dados de signatário substituídos vindos do navegador. Mantenha o PDF selecionado e o contact form disponíveis até a solicitação terminar. A recuperação do core reaproveita um upload conhecido e se recusa a contornar um upload com desfecho desconhecido.
+Uma tentativa que falhou e cujos dados retidos do signatário ainda sejam utilizáveis exibe **Retry original request** na barra lateral do documento para usuários com `assinafy_manage`, `assinafy_send` e permissão para editar tanto o recibo do documento quanto o contact form de origem. Esse POST protegido por nonce usa a seleção original de PDF, o convite, a origem e a chave; ele não reenvia o contact form nem aceita dados de signatário substituídos vindos do navegador. Mantenha o PDF selecionado e o contact form disponíveis até a solicitação terminar. A recuperação do core reaproveita o primeiro upload, mesmo quando a resposta dele se perdeu.
 
 Envios bem-sucedidos removem a configuração de nova tentativa do add-on. Recibos na lixeira, contact forms de origem excluídos e dados do signatário apagados ou ausentes não permitem nova tentativa. Não há fila automática de novas tentativas, geração de PDF, condicionamento a pagamento, template de e-mail adicional nem dependência do Flamingo.
 

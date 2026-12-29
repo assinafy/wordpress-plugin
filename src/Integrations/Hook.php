@@ -147,7 +147,7 @@ final class Hook {
 	/**
 	 * Perform one send and announce the outcome.
 	 *
-	 * Nothing is thrown back at the caller: an integration firing an action has no `try`
+	 * A failed send is not thrown back at the caller: an integration firing an action has no `try`
 	 * around it and a fatal here would take down whatever page did the firing. Failures —
 	 * the `WP_Error` `SendService` returns, and anything that escapes it — are reported
 	 * through `assinafy_send_document_result` and recorded in the plugin log.
@@ -166,14 +166,13 @@ final class Hook {
 		/** @var array<string, mixed> $args */
 		try {
 			// SendService returns the mirror post id, or a WP_Error saying why it sent nothing.
-			do_action( 'assinafy_send_document_result', $this->sender->send( $args ), $args );
+			$result = $this->sender->send( $args );
 		} catch ( \Throwable $e ) {
-			do_action(
-				'assinafy_send_document_result',
-				new WP_Error( 'assinafy_send_failed', $e->getMessage(), array( 'type' => get_debug_type( $e ) ) ),
-				$args
-			);
+			$result = new WP_Error( 'assinafy_send_failed', $e->getMessage(), array( 'type' => get_debug_type( $e ) ) );
 		}
+
+		// Outside the try: a listener that throws must not turn a completed send into a failure.
+		do_action( 'assinafy_send_document_result', $result, $args );
 	}
 
 	/**

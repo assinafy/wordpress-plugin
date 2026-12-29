@@ -424,7 +424,7 @@ final class DocumentMetaBox {
 	private function render_cancel_form( int $post_id, string $status ): void {
 		$form_id = $this->open_form( DocumentActions::ACTION_CANCEL, $post_id );
 
-		echo '<button type="submit" class="button button-link-delete" form="' . esc_attr( $form_id ) . '">' . esc_html__( 'Cancel and delete from Assinafy', 'assinafy' ) . '</button>';
+		echo '<button type="submit" class="button button-link-delete" form="' . esc_attr( $form_id ) . '" onclick="return confirm( ' . esc_attr( (string) wp_json_encode( __( 'Delete this document from Assinafy? This cannot be undone.', 'assinafy' ) ) ) . ' )">' . esc_html__( 'Cancel and delete from Assinafy', 'assinafy' ) . '</button>';
 
 		echo '<p class="description">';
 		echo esc_html(

@@ -1,42 +1,40 @@
-# Brazilian Portuguese translation for the Assinafy plugin.
-# Copyright (C) 2026 Assinafy
-# This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Assinafy 1.13.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/assinafy\n"
-"POT-Creation-Date: 2026-12-24T15:41:37+00:00\n"
-"PO-Revision-Date: 2026-12-22 16:46-0500\n"
-"Last-Translator: Assinafy\n"
-"Language-Team: Portugues do Brasil\n"
-"Language: pt_BR\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: pt_BR\n"
+"Language-Team: Portugues do Brasil\n"
+"Last-Translator: Assinafy\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: 2026-12-29T21:53:17+00:00\n"
+"POT-Creation-Date: 2026-12-24T15:41:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"Project-Id-Version: Assinafy 1.14.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/assinafy\n"
 "X-Domain: assinafy\n"
 
 #. Plugin Name of the plugin
 #. Author of the plugin
-#: assinafy.php:3 assinafy.php:11 src/Integrations/ElementorAction.php:59
-#: src/Settings.php:271 src/Settings.php:272 src/Settings.php:415
+#: assinafy.php:3
+#: assinafy.php:11
+#: src/Integrations/ElementorAction.php:59
+#: src/Settings.php:271
+#: src/Settings.php:272
+#: src/Settings.php:421
 msgid "Assinafy"
 msgstr "Assinafy"
 
 #. Plugin URI of the plugin
 #. Author URI of the plugin
-#: assinafy.php:4 assinafy.php:12
+#: assinafy.php:4
+#: assinafy.php:12
 msgid "https://www.assinafy.com.br/"
 msgstr "https://www.assinafy.com.br/"
 
 #. Description of the plugin
 #: assinafy.php:5
-msgid ""
-"Send WordPress documents for electronic signature with Assinafy and track "
-"them to completion."
-msgstr ""
-"Envie documentos do WordPress para assinatura eletrônica com o Assinafy e "
-"acompanhe-os até a conclusão."
+msgid "Send WordPress documents for electronic signature with Assinafy and track them to completion."
+msgstr "Envie documentos do WordPress para assinatura eletrônica com o Assinafy e acompanhe-os até a conclusão."
 
 #. translators: 1: required PHP version, 2: current PHP version.
 #: assinafy.php:43
@@ -45,19 +43,18 @@ msgid "Assinafy requires PHP %1$s or newer. This site runs PHP %2$s."
 msgstr "O Assinafy exige PHP %1$s ou mais recente. Este site usa PHP %2$s."
 
 #: assinafy.php:74
-msgid ""
-"Assinafy could not load its dependencies. Reinstall the plugin from a "
-"complete package."
-msgstr ""
-"O Assinafy não conseguiu carregar suas dependências. Reinstale o plugin a "
-"partir de um pacote completo."
+msgid "Assinafy could not load its dependencies. Reinstall the plugin from a complete package."
+msgstr "O Assinafy não conseguiu carregar suas dependências. Reinstale o plugin a partir de um pacote completo."
 
-#: src/Admin/ContractActions.php:39 src/Admin/ContractScreen.php:65
+#: src/Admin/ContractActions.php:39
+#: src/Admin/ContractScreen.php:65
 msgid "You are not allowed to manage contracts."
 msgstr "Você não tem permissão para gerenciar contratos."
 
-#: src/Admin/ContractActions.php:47 src/Admin/ContractScreen.php:70
-#: src/Admin/DocumentActions.php:272 src/Admin/SettingsAjax.php:71
+#: src/Admin/ContractActions.php:47
+#: src/Admin/ContractScreen.php:70
+#: src/Admin/DocumentActions.php:272
+#: src/Admin/SettingsAjax.php:70
 msgid "Connect the plugin to Assinafy first."
 msgstr "Conecte o plugin ao Assinafy primeiro."
 
@@ -87,13 +84,11 @@ msgstr "Recarregue o contrato para consultar a revisão atual antes de salvar."
 
 #: src/Admin/ContractActions.php:94
 msgid "Reload the document before creating contract terms or a relationship."
-msgstr ""
-"Recarregue o documento antes de criar termos contratuais ou um vínculo."
+msgstr "Recarregue o documento antes de criar termos contratuais ou um vínculo."
 
 #: src/Admin/ContractActions.php:110
 msgid "Contract terms now exist for this document. Reload them before saving."
-msgstr ""
-"Este documento já tem termos contratuais. Recarregue-os antes de salvar."
+msgstr "Este documento já tem termos contratuais. Recarregue-os antes de salvar."
 
 #: src/Admin/ContractActions.php:122
 msgid "Choose a valid contract relationship."
@@ -101,15 +96,16 @@ msgstr "Escolha um vínculo contratual válido."
 
 #: src/Admin/ContractActions.php:141
 msgid "Reload the contract to read its current term before renewing."
-msgstr ""
-"Recarregue o contrato para consultar a vigência atual antes de renovar."
+msgstr "Recarregue o contrato para consultar a vigência atual antes de renovar."
 
 #: src/Admin/ContractEditor.php:32
 msgid "Contract terms"
 msgstr "Termos contratuais"
 
-#: src/Admin/ContractEditor.php:39 src/Admin/ContractScreen.php:158
-#: src/Documents/DocumentPostType.php:117 src/PendingSendStore.php:39
+#: src/Admin/ContractEditor.php:39
+#: src/Admin/ContractScreen.php:158
+#: src/Documents/DocumentPostType.php:117
+#: src/PendingSendStore.php:39
 #: src/Privacy.php:165
 msgid "Status"
 msgstr "Status"
@@ -123,13 +119,8 @@ msgid "Renew automatically after the end date"
 msgstr "Renovar automaticamente após a data de término"
 
 #: src/Admin/ContractEditor.php:48
-msgid ""
-"Blank fields clear their current values. Other contract fields stay "
-"unchanged. Assinafy validates the counterparty CPF/CNPJ and plan permissions."
-msgstr ""
-"Campos em branco apagam os valores atuais. Os demais campos do contrato "
-"permanecem inalterados. A Assinafy valida o CPF/CNPJ da contraparte e as "
-"permissões do plano."
+msgid "Blank fields clear their current values. Other contract fields stay unchanged. Assinafy validates the counterparty CPF/CNPJ and plan permissions."
+msgstr "Campos em branco apagam os valores atuais. Os demais campos do contrato permanecem inalterados. A Assinafy valida o CPF/CNPJ da contraparte e as permissões do plano."
 
 #: src/Admin/ContractEditor.php:49
 msgid "Save contract terms"
@@ -147,7 +138,8 @@ msgstr "Rascunho"
 msgid "Active"
 msgstr "Ativo"
 
-#: src/Admin/ContractEditor.php:69 src/Documents/DocumentPostType.php:100
+#: src/Admin/ContractEditor.php:69
+#: src/Documents/DocumentPostType.php:100
 msgid "Expired"
 msgstr "Expirado"
 
@@ -155,7 +147,8 @@ msgstr "Expirado"
 msgid "Terminated"
 msgstr "Encerrado"
 
-#: src/Admin/ContractEditor.php:82 src/Admin/ContractEditor.php:85
+#: src/Admin/ContractEditor.php:82
+#: src/Admin/ContractEditor.php:85
 msgid "Renew contract"
 msgstr "Renovar contrato"
 
@@ -164,24 +157,17 @@ msgid "New end date (optional)"
 msgstr "Nova data de término (opcional)"
 
 #: src/Admin/ContractEditor.php:84
-msgid ""
-"Leave the date blank to use the renewal term. A repeated request cannot "
-"renew the same term twice."
-msgstr ""
-"Deixe a data em branco para usar o prazo de renovação. Repetir a solicitação "
-"não renova a mesma vigência duas vezes."
+msgid "Leave the date blank to use the renewal term. A repeated request cannot renew the same term twice."
+msgstr "Deixe a data em branco para usar o prazo de renovação. Repetir a solicitação não renova a mesma vigência duas vezes."
 
-#: src/Admin/ContractEditor.php:88 src/Admin/ContractEditor.php:91
+#: src/Admin/ContractEditor.php:88
+#: src/Admin/ContractEditor.php:91
 msgid "Terminate contract"
 msgstr "Encerrar contrato"
 
 #: src/Admin/ContractEditor.php:88
-msgid ""
-"Termination stops lifecycle alerts and prevents renewal. It does not delete "
-"the document."
-msgstr ""
-"O encerramento interrompe os alertas de vigência e impede a renovação. O "
-"documento é mantido."
+msgid "Termination stops lifecycle alerts and prevents renewal. It does not delete the document."
+msgstr "O encerramento interrompe os alertas de vigência e impede a renovação. O documento é mantido."
 
 #: src/Admin/ContractEditor.php:89
 msgid "Termination reason (optional)"
@@ -192,12 +178,8 @@ msgid "Link to an existing contract"
 msgstr "Vincular a um contrato existente"
 
 #: src/Admin/ContractEditor.php:97
-msgid ""
-"Use this document as an amendment, renewal or termination. Its changes apply "
-"to the parent contract after certification."
-msgstr ""
-"Use este documento como aditivo, renovação ou encerramento. As alterações se "
-"aplicam ao contrato principal após a certificação."
+msgid "Use this document as an amendment, renewal or termination. Its changes apply to the parent contract after certification."
+msgstr "Use este documento como aditivo, renovação ou encerramento. As alterações se aplicam ao contrato principal após a certificação."
 
 #: src/Admin/ContractEditor.php:98
 msgid "Parent document ID"
@@ -251,7 +233,8 @@ msgstr "Moeda"
 msgid "Start date"
 msgstr "Data de início"
 
-#: src/Admin/ContractForm.php:29 src/Admin/ContractScreen.php:158
+#: src/Admin/ContractForm.php:29
+#: src/Admin/ContractScreen.php:158
 msgid "End date"
 msgstr "Data de término"
 
@@ -285,9 +268,7 @@ msgstr "Informe uma data válida no formato AAAA-MM-DD, a partir do ano 1000."
 
 #: src/Admin/ContractForm.php:98
 msgid "Use a non-negative contract value with at most two decimal places."
-msgstr ""
-"Informe um valor de contrato maior ou igual a zero, com até duas casas "
-"decimais."
+msgstr "Informe um valor de contrato maior ou igual a zero, com até duas casas decimais."
 
 #: src/Admin/ContractForm.php:106
 msgid "Use a three-letter currency code."
@@ -303,38 +284,29 @@ msgstr "O nome da contraparte deve ter no máximo 255 caracteres."
 
 #: src/Admin/ContractForm.php:124
 msgid "Renewal months must be 1–600 and notice days must be 0–3650."
-msgstr ""
-"O prazo de renovação deve ser de 1 a 600 meses e o aviso prévio de 0 a 3650 "
-"dias."
+msgstr "O prazo de renovação deve ser de 1 a 600 meses e o aviso prévio de 0 a 3650 dias."
 
 #: src/Admin/ContractForm.php:135
-msgid ""
-"Assinafy returned an invalid or mismatched contract. Reload its current "
-"state before trying again."
-msgstr ""
-"A Assinafy retornou um contrato inválido ou diferente do solicitado. "
-"Recarregue o contrato antes de tentar novamente."
+msgid "Assinafy returned an invalid or mismatched contract. Reload its current state before trying again."
+msgstr "A Assinafy retornou um contrato inválido ou diferente do solicitado. Recarregue o contrato antes de tentar novamente."
 
 #: src/Admin/ContractForm.php:150
 msgid "Enter a valid Assinafy document ID."
 msgstr "Informe um ID de documento válido da Assinafy."
 
-#: src/Admin/ContractScreen.php:42 src/Admin/ContractScreen.php:48
+#: src/Admin/ContractScreen.php:42
+#: src/Admin/ContractScreen.php:48
 msgid "Contracts"
 msgstr "Contratos"
 
-#: src/Admin/ContractScreen.php:77 src/Admin/DocumentActions.php:253
+#: src/Admin/ContractScreen.php:77
+#: src/Admin/DocumentActions.php:253
 msgid "That document does not exist."
 msgstr "Esse documento não existe."
 
 #: src/Admin/ContractScreen.php:95
-msgid ""
-"Track contract dates, renewal terms and related documents in your connected "
-"Assinafy workspace. Changes require a plan with contract tracking."
-msgstr ""
-"Acompanhe datas, prazos de renovação e documentos relacionados no workspace "
-"conectado da Assinafy. Para fazer alterações, é necessário um plano com "
-"gestão de contratos."
+msgid "Track contract dates, renewal terms and related documents in your connected Assinafy workspace. Changes require a plan with contract tracking."
+msgstr "Acompanhe datas, prazos de renovação e documentos relacionados no workspace conectado da Assinafy. Para fazer alterações, é necessário um plano com gestão de contratos."
 
 #: src/Admin/ContractScreen.php:97
 msgid "Document ID"
@@ -357,10 +329,8 @@ msgid "All contracts"
 msgstr "Todos os contratos"
 
 #: src/Admin/ContractScreen.php:124
-msgid ""
-"Contract tracking does not change the signed PDF or its signature status."
-msgstr ""
-"A gestão de contratos preserva o PDF assinado e o status das assinaturas."
+msgid "Contract tracking does not change the signed PDF or its signature status."
+msgstr "A gestão de contratos preserva o PDF assinado e o status das assinaturas."
 
 #: src/Admin/ContractScreen.php:141
 msgid "Amendment terms"
@@ -370,10 +340,12 @@ msgstr "Termos do aditivo"
 msgid "Unlink pending amendment"
 msgstr "Desvincular aditivo pendente"
 
-#: src/Admin/ContractScreen.php:158 src/Admin/SendScreen.php:160
+#: src/Admin/ContractScreen.php:158
+#: src/Admin/SendScreen.php:160
 #: src/Documents/DocumentPostType.php:248
 #: src/Documents/DocumentPostType.php:251
-#: src/Integrations/WooCommerceProductTab.php:98 src/PendingSendStore.php:35
+#: src/Integrations/WooCommerceProductTab.php:102
+#: src/PendingSendStore.php:35
 #: src/Privacy.php:157
 msgid "Document"
 msgstr "Documento"
@@ -411,12 +383,8 @@ msgid "This record has nothing to cancel."
 msgstr "Este registro não tem nada a cancelar."
 
 #: src/Admin/DocumentActions.php:189
-msgid ""
-"The document was deleted from Assinafy, but its local record could not be "
-"moved to the trash."
-msgstr ""
-"O documento foi excluído da Assinafy, mas não foi possível mover o registro "
-"local para a lixeira."
+msgid "The document was deleted from Assinafy, but its local record could not be moved to the trash."
+msgstr "O documento foi excluído da Assinafy, mas não foi possível mover o registro local para a lixeira."
 
 #: src/Admin/DocumentActions.php:194
 msgid "The request was cancelled and the document was deleted from Assinafy."
@@ -428,16 +396,15 @@ msgstr "Informe um nome para o documento."
 
 #: src/Admin/DocumentActions.php:220
 msgid "This document already has a signature request, so its name is locked."
-msgstr ""
-"Este documento já tem uma solicitação de assinatura, então o nome está "
-"bloqueado."
+msgstr "Este documento já tem uma solicitação de assinatura, então o nome está bloqueado."
 
 #: src/Admin/DocumentActions.php:232
 msgid "Document renamed."
 msgstr "Documento renomeado."
 
-#: src/Admin/DocumentActions.php:247 src/Admin/SettingsAjax.php:58
-#: src/Admin/SettingsAjax.php:121
+#: src/Admin/DocumentActions.php:247
+#: src/Admin/SettingsAjax.php:58
+#: src/Admin/SettingsAjax.php:117
 msgid "You are not allowed to do that."
 msgstr "Você não tem permissão para fazer isso."
 
@@ -459,7 +426,8 @@ msgstr "verificado há %s"
 msgid "No signers recorded yet."
 msgstr "Nenhum signatário registrado ainda."
 
-#: src/Admin/DocumentMetaBox.php:168 src/Admin/SendScreen.php:176
+#: src/Admin/DocumentMetaBox.php:168
+#: src/Admin/SendScreen.php:176
 #: src/Documents/DocumentPostType.php:118
 msgid "Signers"
 msgstr "Signatários"
@@ -468,7 +436,8 @@ msgstr "Signatários"
 msgid "Signer"
 msgstr "Signatário"
 
-#: src/Admin/DocumentMetaBox.php:171 src/Admin/SendScreen.php:184
+#: src/Admin/DocumentMetaBox.php:171
+#: src/Admin/SendScreen.php:184
 msgid "Order"
 msgstr "Ordem"
 
@@ -476,11 +445,13 @@ msgstr "Ordem"
 msgid "Progress"
 msgstr "Progresso"
 
-#: src/Admin/DocumentMetaBox.php:173 src/Admin/DocumentMetaBox.php:234
+#: src/Admin/DocumentMetaBox.php:173
+#: src/Admin/DocumentMetaBox.php:234
 msgid "Signing link"
 msgstr "Link de assinatura"
 
-#: src/Admin/DocumentMetaBox.php:191 src/Documents/DocumentPostType.php:216
+#: src/Admin/DocumentMetaBox.php:191
+#: src/Documents/DocumentPostType.php:216
 #: src/Privacy.php:185
 msgid "Signed"
 msgstr "Assinado"
@@ -494,13 +465,8 @@ msgid "Not yet invited"
 msgstr "Ainda não convidado"
 
 #: src/Admin/DocumentMetaBox.php:205
-msgid ""
-"Assinafy verifies each signer using the requested method: an email or "
-"WhatsApp code, biometric identity verification, or an ICP-Brasil certificate."
-msgstr ""
-"A Assinafy verifica cada signatário pelo método solicitado: código por e-"
-"mail ou WhatsApp, verificação biométrica de identidade ou certificado ICP-"
-"Brasil."
+msgid "Assinafy verifies each signer using the requested method: an email or WhatsApp code, biometric identity verification, or an ICP-Brasil certificate."
+msgstr "A Assinafy verifica cada signatário pelo método solicitado: código por e-mail ou WhatsApp, verificação biométrica de identidade ou certificado ICP-Brasil."
 
 #: src/Admin/DocumentMetaBox.php:220
 msgid "No longer needed"
@@ -538,7 +504,8 @@ msgstr "Tudo (zip)"
 msgid "Downloads"
 msgstr "Downloads"
 
-#: src/Admin/DocumentMetaBox.php:288 src/Admin/SendScreen.php:185
+#: src/Admin/DocumentMetaBox.php:288
+#: src/Admin/SendScreen.php:185
 #: src/Documents/DocumentPostType.php:120
 msgid "Actions"
 msgstr "Ações"
@@ -556,12 +523,8 @@ msgid "Rename"
 msgstr "Renomear"
 
 #: src/Admin/DocumentMetaBox.php:356
-msgid ""
-"Renaming is only possible until the signature request is created. Assinafy "
-"folds accents and replaces unsupported characters."
-msgstr ""
-"Só é possível renomear até a solicitação de assinatura ser criada. O "
-"Assinafy remove os acentos e substitui os caracteres não suportados."
+msgid "Renaming is only possible until the signature request is created. Assinafy folds accents and replaces unsupported characters."
+msgstr "Só é possível renomear até a solicitação de assinatura ser criada. O Assinafy remove os acentos e substitui os caracteres não suportados."
 
 #: src/Admin/DocumentMetaBox.php:371
 msgid "New deadline"
@@ -578,33 +541,36 @@ msgid "Resend invitation to %s"
 msgstr "Reenviar convite para %s"
 
 #: src/Admin/DocumentMetaBox.php:427
+msgid "Delete this document from Assinafy? This cannot be undone."
+msgstr "Excluir este documento da Assinafy? Esta ação não pode ser desfeita."
+
+#: src/Admin/DocumentMetaBox.php:427
 msgid "Cancel and delete from Assinafy"
 msgstr "Cancelar e excluir do Assinafy"
 
 #: src/Admin/DocumentMetaBox.php:432
-msgid ""
-"Signers can no longer open the document. This cannot be undone, and a "
-"cancelled request cannot be restarted — send the file again instead."
-msgstr ""
-"Os signatários deixam de conseguir abrir o documento. Isso não pode ser "
-"desfeito, e uma solicitação cancelada não pode ser reiniciada — envie o "
-"arquivo novamente."
+msgid "Signers can no longer open the document. This cannot be undone, and a cancelled request cannot be restarted — send the file again instead."
+msgstr "Os signatários deixam de conseguir abrir o documento. Isso não pode ser desfeito, e uma solicitação cancelada não pode ser reiniciada — envie o arquivo novamente."
 
 #: src/Admin/DocumentMetaBox.php:433
 msgid "Removes the document from your Assinafy account. This cannot be undone."
 msgstr "Remove o documento da sua conta Assinafy. Isso não pode ser desfeito."
 
-#: src/Admin/DocumentMetaBox.php:491 src/Admin/DocumentMetaBox.php:501
+#: src/Admin/DocumentMetaBox.php:491
+#: src/Admin/DocumentMetaBox.php:501
 msgid "History"
 msgstr "Histórico"
 
-#: src/Admin/SendScreen.php:71 src/Admin/SendScreen.php:72
-#: src/Admin/SendScreen.php:148 src/Admin/SendScreen.php:232
-#: src/Integrations/WooCommerceProductTab.php:89
+#: src/Admin/SendScreen.php:71
+#: src/Admin/SendScreen.php:72
+#: src/Admin/SendScreen.php:148
+#: src/Admin/SendScreen.php:232
+#: src/Integrations/WooCommerceProductTab.php:93
 msgid "Send for signature"
 msgstr "Enviar para assinatura"
 
-#: src/Admin/SendScreen.php:125 src/Admin/SendScreen.php:167
+#: src/Admin/SendScreen.php:125
+#: src/Admin/SendScreen.php:167
 msgid "Choose a PDF"
 msgstr "Escolher um PDF"
 
@@ -624,7 +590,8 @@ msgstr "Informe um e-mail válido para cada signatário."
 msgid "Each signer must have a different email address."
 msgstr "Cada signatário deve ter um endereço de e-mail diferente."
 
-#: src/Admin/SendScreen.php:140 src/Admin/SendScreen.php:304
+#: src/Admin/SendScreen.php:140
+#: src/Admin/SendScreen.php:304
 msgid "You are not allowed to send documents for signature."
 msgstr "Você não tem permissão para enviar documentos para assinatura."
 
@@ -633,12 +600,8 @@ msgid "No PDF chosen"
 msgstr "Nenhum PDF escolhido"
 
 #: src/Admin/SendScreen.php:170
-msgid ""
-"Pick a PDF already in the media library, or upload one from the chooser. "
-"Files up to 25 MB are accepted."
-msgstr ""
-"Escolha um PDF que já esteja na biblioteca de mídia ou envie um pelo "
-"seletor. São aceitos arquivos de até 25 MB."
+msgid "Pick a PDF already in the media library, or upload one from the chooser. Files up to 25 MB are accepted."
+msgstr "Escolha um PDF que já esteja na biblioteca de mídia ou envie um pelo seletor. São aceitos arquivos de até 25 MB."
 
 #: src/Admin/SendScreen.php:181
 msgid "Name"
@@ -657,47 +620,36 @@ msgid "Add another signer"
 msgstr "Adicionar outro signatário"
 
 #: src/Admin/SendScreen.php:198
-msgid ""
-"Signers sharing an order number are invited at the same time. A higher "
-"number is invited only once every lower number has signed. Leave the column "
-"at 1 to invite everyone at once."
-msgstr ""
-"Signatários com o mesmo número de ordem são convidados ao mesmo tempo. Um "
-"número maior só é convidado depois que todos os números menores assinarem. "
-"Deixe a coluna em 1 para convidar todos de uma vez."
+msgid "Signers sharing an order number are invited at the same time. A higher number is invited only once every lower number has signed. Leave the column at 1 to invite everyone at once."
+msgstr "Signatários com o mesmo número de ordem são convidados ao mesmo tempo. Um número maior só é convidado depois que todos os números menores assinarem. Deixe a coluna em 1 para convidar todos de uma vez."
 
-#: src/Admin/SendScreen.php:205 src/Settings.php:477
+#: src/Admin/SendScreen.php:205
+#: src/Settings.php:483
 msgid "Message to signers"
 msgstr "Mensagem aos signatários"
 
-#: src/Admin/SendScreen.php:215 src/Settings.php:465
+#: src/Admin/SendScreen.php:215
+#: src/Settings.php:471
 msgid "Signature deadline"
 msgstr "Prazo de assinatura"
 
 #: src/Admin/SendScreen.php:222
-msgid ""
-"Signers can no longer sign after the end of this day (UTC). Leave the field "
-"blank to use the deadline set on the settings screen."
-msgstr ""
-"Os signatários não poderão mais assinar depois do fim deste dia (UTC). Deixe "
-"o campo em branco para usar o prazo definido na tela de configurações."
+msgid "Signers can no longer sign after the end of this day (UTC). Leave the field blank to use the deadline set on the settings screen."
+msgstr "Os signatários não poderão mais assinar depois do fim deste dia (UTC). Deixe o campo em branco para usar o prazo definido na tela de configurações."
 
 #: src/Admin/SendScreen.php:229
-msgid ""
-"Sending consumes one document from your Assinafy balance. Email invitations "
-"cost no credits. If the balance is short, the uploaded document remains "
-"available for recovery and no signature request is created."
-msgstr ""
-"O envio consome um documento do seu saldo da Assinafy. Convites por e-mail "
-"não custam créditos. Se o saldo for insuficiente, o documento enviado "
-"permanece disponível para recuperação e nenhuma solicitação de assinatura é "
-"criada."
+msgid "Sending consumes one document from your Assinafy balance. Email invitations cost no credits. If the balance is short, the uploaded document remains available for recovery and no signature request is created."
+msgstr "O envio consome um documento do seu saldo da Assinafy. Convites por e-mail não custam créditos. Se o saldo for insuficiente, o documento enviado permanece disponível para recuperação e nenhuma solicitação de assinatura é criada."
 
-#: src/Admin/SendScreen.php:253 src/PendingSendStore.php:43 src/Privacy.php:169
+#: src/Admin/SendScreen.php:253
+#: src/PendingSendStore.php:43
+#: src/Privacy.php:169
 msgid "Signer name"
 msgstr "Nome do signatário"
 
-#: src/Admin/SendScreen.php:261 src/PendingSendStore.php:47 src/Privacy.php:173
+#: src/Admin/SendScreen.php:261
+#: src/PendingSendStore.php:47
+#: src/Privacy.php:173
 msgid "Signer email"
 msgstr "E-mail do signatário"
 
@@ -705,7 +657,8 @@ msgstr "E-mail do signatário"
 msgid "Signer WhatsApp number"
 msgstr "Número de WhatsApp do signatário"
 
-#: src/Admin/SendScreen.php:277 src/Privacy.php:177
+#: src/Admin/SendScreen.php:277
+#: src/Privacy.php:177
 msgid "Signing order"
 msgstr "Ordem de assinatura"
 
@@ -745,30 +698,25 @@ msgstr "Você não tem permissão para usar esse arquivo."
 
 #: src/Admin/SendScreen.php:443
 msgid "Add a name and a valid, unique email address for every signer."
-msgstr ""
-"Informe um nome e um endereço de e-mail válido e exclusivo para cada "
-"signatário."
+msgstr "Informe um nome e um endereço de e-mail válido e exclusivo para cada signatário."
 
 #. translators: %s: Assinafy account name.
-#: src/Admin/SettingsAjax.php:102
+#: src/Admin/SettingsAjax.php:99
 #, php-format
 msgid "Connected to %s."
 msgstr "Conectado a %s."
 
-#: src/Admin/SettingsAjax.php:103
+#: src/Admin/SettingsAjax.php:100
 msgid "your account"
 msgstr "sua conta"
 
-#: src/Admin/SettingsAjax.php:127
+#: src/Admin/SettingsAjax.php:123
 msgid "Connect the plugin to Assinafy before registering the webhook."
 msgstr "Conecte o plugin ao Assinafy antes de registrar o webhook."
 
-#: src/Admin/SettingsAjax.php:147
-msgid ""
-"Webhook registered. Assinafy will notify this site as documents progress."
-msgstr ""
-"Webhook registrado. O Assinafy notificará este site conforme os documentos "
-"avançarem."
+#: src/Admin/SettingsAjax.php:143
+msgid "Webhook registered. Assinafy will notify this site as documents progress."
+msgstr "Webhook registrado. O Assinafy notificará este site conforme os documentos avançarem."
 
 #: src/Admin/WebhookSettings.php:39
 msgid "Webhook"
@@ -783,12 +731,8 @@ msgid "Accept webhook deliveries from Assinafy"
 msgstr "Aceitar entregas de webhook do Assinafy"
 
 #: src/Admin/WebhookSettings.php:49
-msgid ""
-"Document status is also reconciled hourly, so webhooks are an optimisation "
-"rather than a requirement."
-msgstr ""
-"O status dos documentos também é reconciliado a cada hora, então os webhooks "
-"são uma otimização, não um requisito."
+msgid "Document status is also reconciled hourly, so webhooks are an optimisation rather than a requirement."
+msgstr "O status dos documentos também é reconciliado a cada hora, então os webhooks são uma otimização, não um requisito."
 
 #: src/Admin/WebhookSettings.php:54
 msgid "Endpoint"
@@ -799,14 +743,8 @@ msgid "Register this site with Assinafy"
 msgstr "Registrar este site no Assinafy"
 
 #: src/Admin/WebhookSettings.php:65
-msgid ""
-"An Assinafy account has one webhook endpoint, or up to three on paid plans. "
-"Registering adds or updates this site's own endpoint and leaves any others "
-"untouched."
-msgstr ""
-"Uma conta da Assinafy tem um endpoint de webhook, ou até três em planos "
-"pagos. O registro adiciona ou atualiza o endpoint deste site e não altera os "
-"demais."
+msgid "An Assinafy account has one webhook endpoint, or up to three on paid plans. Registering adds or updates this site's own endpoint and leaves any others untouched."
+msgstr "Uma conta da Assinafy tem um endpoint de webhook, ou até três em planos pagos. O registro adiciona ou atualiza o endpoint deste site e não altera os demais."
 
 #. translators: %s: webhook endpoint ID on the Assinafy account.
 #: src/Admin/WebhookSettings.php:71
@@ -814,11 +752,13 @@ msgstr ""
 msgid "Registered endpoint: %s"
 msgstr "Endpoint registrado: %s"
 
-#: src/Admin/WebhookSettings.php:103 src/Admin/WebhookSettings.php:106
+#: src/Admin/WebhookSettings.php:103
+#: src/Admin/WebhookSettings.php:106
 msgid "Signing secret"
 msgstr "Chave de assinatura"
 
-#: src/Admin/WebhookSettings.php:113 src/ConnectionSettings.php:166
+#: src/Admin/WebhookSettings.php:113
+#: src/ConnectionSettings.php:166
 msgid "Saved — leave blank to keep it"
 msgstr "Salva — deixe em branco para mantê-la"
 
@@ -827,34 +767,16 @@ msgid "Paste the whsec_ value"
 msgstr "Cole o valor whsec_"
 
 #: src/Admin/WebhookSettings.php:114
-msgid ""
-"Registration stores the endpoint signing secret. OAuth cannot read it again, "
-"so registering this site again rotates a missing or unreadable secret. You "
-"can also paste a saved whsec_ value here. Leaving the field blank keeps the "
-"stored secret. Registered endpoints refuse unsigned or stale deliveries."
-msgstr ""
-"O registro salva o segredo de assinatura do endpoint. O OAuth não permite "
-"consultá-lo novamente. Se o segredo estiver ausente ou ilegível, registrar o "
-"site novamente gera um novo segredo. Você também pode colar aqui um valor "
-"whsec_ salvo. Deixe o campo em branco para manter o segredo atual. Endpoints "
-"registrados recusam entregas sem assinatura ou fora do prazo."
+msgid "Registration stores the endpoint signing secret. OAuth cannot read it again, so registering this site again rotates a missing or unreadable secret. You can also paste a saved whsec_ value here. Leaving the field blank keeps the stored secret. Registered endpoints refuse unsigned or stale deliveries."
+msgstr "O registro salva o segredo de assinatura do endpoint. O OAuth não permite consultá-lo novamente. Se o segredo estiver ausente ou ilegível, registrar o site novamente gera um novo segredo. Você também pode colar aqui um valor whsec_ salvo. Deixe o campo em branco para manter o segredo atual. Endpoints registrados recusam entregas sem assinatura ou fora do prazo."
 
 #: src/Admin/WebhookSettings.php:121
-msgid ""
-"Managed automatically: registration reads the endpoint's secret from the "
-"API. A signing secret is currently configured."
-msgstr ""
-"Gerenciada automaticamente: o registro lê a chave do endpoint pela API. Uma "
-"chave de assinatura está configurada no momento."
+msgid "Managed automatically: registration reads the endpoint's secret from the API. A signing secret is currently configured."
+msgstr "Gerenciada automaticamente: o registro lê a chave do endpoint pela API. Uma chave de assinatura está configurada no momento."
 
 #: src/Admin/WebhookSettings.php:122
-msgid ""
-"Managed automatically: registration reads the endpoint's secret from the "
-"API. No signing secret is stored yet — register this site to fetch one."
-msgstr ""
-"Gerenciada automaticamente: o registro lê a chave do endpoint pela API. "
-"Nenhuma chave de assinatura está armazenada ainda — registre este site para "
-"obtê-la."
+msgid "Managed automatically: registration reads the endpoint's secret from the API. No signing secret is stored yet — register this site to fetch one."
+msgstr "Gerenciada automaticamente: o registro lê a chave do endpoint pela API. Nenhuma chave de assinatura está armazenada ainda — registre este site para obtê-la."
 
 #: src/ConnectionSettings.php:33
 msgid "Connection"
@@ -878,8 +800,7 @@ msgstr "Sandbox"
 
 #: src/ConnectionSettings.php:54
 msgid "Sandbox documents have no legal effect and are billed separately."
-msgstr ""
-"Documentos do Sandbox não têm validade jurídica e são cobrados separadamente."
+msgstr "Documentos do Sandbox não têm validade jurídica e são cobrados separadamente."
 
 #: src/ConnectionSettings.php:60
 msgid "Legacy account ID"
@@ -889,7 +810,7 @@ msgstr "ID da conta (legado)"
 msgid "Legacy / Sandbox API key"
 msgstr "Chave de API (legado / Sandbox)"
 
-#: src/ConnectionSettings.php:74
+#: src/ConnectionSettings.php:78
 msgid "Test connection"
 msgstr "Testar conexão"
 
@@ -908,12 +829,8 @@ msgid "Connect Assinafy"
 msgstr "Conectar ao Assinafy"
 
 #: src/ConnectionSettings.php:102
-msgid ""
-"Authorization opens in a new tab. Copy the code shown by Assinafy and paste "
-"it here within 60 seconds."
-msgstr ""
-"A autorização abre em uma nova aba. Copie o código exibido pelo Assinafy e "
-"cole aqui em até 60 segundos."
+msgid "Authorization opens in a new tab. Copy the code shown by Assinafy and paste it here within 60 seconds."
+msgstr "A autorização abre em uma nova aba. Copie o código exibido pelo Assinafy e cole aqui em até 60 segundos."
 
 #: src/ConnectionSettings.php:103
 msgid "Authorization code"
@@ -945,71 +862,47 @@ msgstr "Cole sua chave de API"
 
 #: src/ConnectionSettings.php:167
 msgid "Stored encrypted. Leave the field blank to keep the current key."
-msgstr ""
-"Armazenada criptografada. Deixe o campo em branco para manter a chave atual."
+msgstr "Armazenada criptografada. Deixe o campo em branco para manter a chave atual."
 
 #: src/CredentialCipher.php:48
-msgid ""
-"A stored Assinafy credential was written by a different version of this "
-"plugin and cannot be read. Reconnect Assinafy."
-msgstr ""
-"Uma credencial do Assinafy armazenada foi gravada por outra versão deste "
-"plugin e não pode ser lida. Reconecte o Assinafy."
+msgid "A stored Assinafy credential was written by a different version of this plugin and cannot be read. Reconnect Assinafy."
+msgstr "Uma credencial do Assinafy armazenada foi gravada por outra versão deste plugin e não pode ser lida. Reconecte o Assinafy."
 
 #: src/CredentialCipher.php:113
-msgid ""
-"A stored Assinafy credential could not be decrypted. Check the site security "
-"salts, then reconnect Assinafy."
-msgstr ""
-"Não foi possível descriptografar uma credencial do Assinafy armazenada. "
-"Verifique os salts de segurança do site e reconecte o Assinafy."
+msgid "A stored Assinafy credential could not be decrypted. Check the site security salts, then reconnect Assinafy."
+msgstr "Não foi possível descriptografar uma credencial do Assinafy armazenada. Verifique os salts de segurança do site e reconecte o Assinafy."
 
 #: src/Credentials.php:251
-msgid ""
-"Set unique WordPress security keys and salts, or ASSINAFY_ENCRYPTION_KEY, in "
-"wp-config.php before storing Assinafy credentials."
-msgstr ""
-"Defina chaves e salts de segurança únicos do WordPress, ou "
-"ASSINAFY_ENCRYPTION_KEY, no wp-config.php antes de armazenar credenciais do "
-"Assinafy."
+msgid "Set unique WordPress security keys and salts, or ASSINAFY_ENCRYPTION_KEY, in wp-config.php before storing Assinafy credentials."
+msgstr "Defina chaves e salts de segurança únicos do WordPress, ou ASSINAFY_ENCRYPTION_KEY, no wp-config.php antes de armazenar credenciais do Assinafy."
 
-#: src/Documents/CostEstimate.php:94 src/Documents/StatusSync.php:179
+#: src/Documents/CostEstimate.php:94
+#: src/Documents/StatusSync.php:179
 msgid "Assinafy is not configured."
 msgstr "O Assinafy não está configurado."
 
 #: src/Documents/CostEstimate.php:130
-msgid ""
-"Assinafy could not confirm the balance for this request. Try again before "
-"sending."
-msgstr ""
-"A Assinafy não conseguiu confirmar o saldo para esta solicitação. Tente "
-"novamente antes de enviar."
+msgid "Assinafy could not confirm the balance for this request. Try again before sending."
+msgstr "A Assinafy não conseguiu confirmar o saldo para esta solicitação. Tente novamente antes de enviar."
 
 #: src/Documents/CostEstimate.php:167
-msgid ""
-"The Assinafy account has a payment outstanding. Settle it to send documents "
-"again."
-msgstr ""
-"A conta Assinafy tem um pagamento em aberto. Regularize-o para voltar a "
-"enviar documentos."
+msgid "The Assinafy account has a payment outstanding. Settle it to send documents again."
+msgstr "A conta Assinafy tem um pagamento em aberto. Regularize-o para voltar a enviar documentos."
 
 #: src/Documents/CostEstimate.php:168
 msgid "The Assinafy account has no document allowance left on its plan."
 msgstr "A conta Assinafy não tem mais documentos disponíveis no plano."
 
 #: src/Documents/CostEstimate.php:169
-msgid ""
-"The Assinafy account does not have enough credits for the selected "
-"notification method."
-msgstr ""
-"A conta Assinafy não tem créditos suficientes para a forma de notificação "
-"selecionada."
+msgid "The Assinafy account does not have enough credits for the selected notification method."
+msgstr "A conta Assinafy não tem créditos suficientes para a forma de notificação selecionada."
 
 #: src/Documents/CostEstimate.php:172
 msgid "The Assinafy account cannot cover this signature request."
 msgstr "A conta Assinafy não consegue cobrir esta solicitação de assinatura."
 
-#: src/Documents/DocumentContext.php:77 src/Documents/SendService.php:262
+#: src/Documents/DocumentContext.php:77
+#: src/Documents/SendService.php:267
 #: src/Documents/StatusSync.php:238
 msgid "This document belongs to a different Assinafy workspace or environment."
 msgstr "Este documento pertence a outro workspace ou ambiente da Assinafy."
@@ -1136,19 +1029,14 @@ msgstr "Não encontrado"
 
 #: src/Documents/IdentitySigner.php:33
 msgid "Assinafy returned a different signer. Reload the signer before sending."
-msgstr ""
-"A Assinafy retornou outro signatário. Recarregue o signatário antes de "
-"enviar."
+msgstr "A Assinafy retornou outro signatário. Recarregue o signatário antes de enviar."
 
 #: src/Documents/IdentitySigner.php:43
-msgid ""
-"Digital certificate signers need a CPF or CNPJ, and biometric signers need a "
-"CPF configured in Assinafy."
-msgstr ""
-"Para assinar com certificado digital, o signatário precisa de CPF ou CNPJ "
-"cadastrado na Assinafy. Para biometria, precisa de CPF."
+msgid "Digital certificate signers need a CPF or CNPJ, and biometric signers need a CPF configured in Assinafy."
+msgstr "Para assinar com certificado digital, o signatário precisa de CPF ou CNPJ cadastrado na Assinafy. Para biometria, precisa de CPF."
 
-#: src/Documents/ProjectionLock.php:33 src/Documents/ProjectionLock.php:108
+#: src/Documents/ProjectionLock.php:33
+#: src/Documents/ProjectionLock.php:108
 msgid "The local document projection could not be saved."
 msgstr "Não foi possível salvar os dados locais do documento."
 
@@ -1160,105 +1048,77 @@ msgstr "Não foi possível salvar o nome local do documento."
 msgid "This document is being updated by another request. Try again."
 msgstr "Outra solicitação está atualizando este documento. Tente novamente."
 
-#: src/Documents/SendAttempt.php:169
-msgid ""
-"The uploaded document id could not be saved. Check the Assinafy account "
-"before retrying."
-msgstr ""
-"O ID do documento enviado não pôde ser salvo. Confira a conta do Assinafy "
-"antes de tentar novamente."
+#: src/Documents/SendAttempt.php:155
+msgid "The uploaded document id could not be saved. Check the Assinafy account before retrying."
+msgstr "O ID do documento enviado não pôde ser salvo. Confira a conta do Assinafy antes de tentar novamente."
 
-#: src/Documents/SendAttempt.php:216
-msgid ""
-"The WhatsApp number does not match the signer found by email. Check the "
-"contact in Assinafy before sending."
-msgstr ""
-"O número do WhatsApp não corresponde ao signatário encontrado pelo e-mail. "
-"Confira o contato na Assinafy antes de enviar."
+#: src/Documents/SendAttempt.php:207
+msgid "The WhatsApp number does not match the signer found by email. Check the contact in Assinafy before sending."
+msgstr "O número do WhatsApp não corresponde ao signatário encontrado pelo e-mail. Confira o contato na Assinafy antes de enviar."
 
-#: src/Documents/SendAttempt.php:240
+#: src/Documents/SendAttempt.php:231
 msgid "Assinafy returned no valid signer id."
 msgstr "O Assinafy não retornou um ID de signatário válido."
 
-#: src/Documents/SendAttempt.php:245
+#: src/Documents/SendAttempt.php:236
 msgid "Signers must resolve to unique Assinafy contacts."
 msgstr "Cada signatário deve corresponder a um contato distinto na Assinafy."
 
-#: src/Documents/SendAttempt.php:273
-msgid ""
-"The previous upload outcome is unknown. Check the Assinafy account before "
-"starting a new send with a new idempotency key."
-msgstr ""
-"O resultado do envio anterior é desconhecido. Confira a conta do Assinafy "
-"antes de iniciar um novo envio com uma nova chave de idempotência."
+#: src/Documents/SendAttempt.php:264
+msgid "The previous upload outcome is unknown. Check the Assinafy account before starting a new send with a new idempotency key."
+msgstr "O resultado do envio anterior é desconhecido. Confira a conta do Assinafy antes de iniciar um novo envio com uma nova chave de idempotência."
 
-#: src/Documents/SendAttempt.php:295
-msgid ""
-"This record already mirrors a document. Start a new send without post_id to "
-"keep its signature history."
-msgstr ""
-"Este registro já corresponde a um documento. Inicie um novo envio sem "
-"post_id para preservar o histórico de assinaturas."
+#: src/Documents/SendAttempt.php:286
+msgid "This record already mirrors a document. Start a new send without post_id to keep its signature history."
+msgstr "Este registro já corresponde a um documento. Inicie um novo envio sem post_id para preservar o histórico de assinaturas."
 
-#: src/Documents/SendAttempt.php:309
-msgid "The local document record could not be created. Nothing was uploaded."
-msgstr ""
-"O registro local do documento não pôde ser criado. Nenhum arquivo foi "
-"enviado."
-
-#: src/Documents/SendAttempt.php:315
+#: src/Documents/SendAttempt.php:294
 msgid "The integration source could not be saved. Nothing was uploaded."
 msgstr "A origem da integração não pôde ser salva. Nenhum arquivo foi enviado."
 
-#: src/Documents/SendAttempt.php:321
+#: src/Documents/SendAttempt.php:300
 msgid "The send reservation could not be saved. Nothing was uploaded."
 msgstr "A reserva do envio não pôde ser salva. Nenhum arquivo foi enviado."
 
-#: src/Documents/SendAttempt.php:335
-msgid ""
-"Upload returned no valid document id. Check the Assinafy account before "
-"retrying."
-msgstr ""
-"O envio não retornou um ID de documento válido. Confira a conta do Assinafy "
-"antes de tentar novamente."
+#: src/Documents/SendAttempt.php:323
+msgid "The local document record could not be created. Nothing was uploaded."
+msgstr "O registro local do documento não pôde ser criado. Nenhum arquivo foi enviado."
 
-#: src/Documents/SendService.php:179
+#: src/Documents/SendAttempt.php:338
+msgid "Upload returned no valid document id. Check the Assinafy account before retrying."
+msgstr "O envio não retornou um ID de documento válido. Confira a conta do Assinafy antes de tentar novamente."
+
+#: src/Documents/SendService.php:184
 msgid "Connect the plugin to Assinafy before sending a document."
 msgstr "Conecte o plugin ao Assinafy antes de enviar um documento."
 
-#: src/Documents/SendService.php:252
-msgid ""
-"This request was already sent and its document record is in the trash. "
-"Restore the record, or use a new idempotency key to send again."
-msgstr ""
-"Esta solicitação já foi enviada e o registro do documento está na lixeira. "
-"Restaure o registro ou use uma nova chave de idempotência para enviar "
-"novamente."
+#: src/Documents/SendService.php:257
+msgid "This request was already sent and its document record is in the trash. Restore the record, or use a new idempotency key to send again."
+msgstr "Esta solicitação já foi enviada e o registro do documento está na lixeira. Restaure o registro ou use uma nova chave de idempotência para enviar novamente."
 
-#: src/Documents/SendService.php:297
-msgid ""
-"The signature deadline must be a valid date at least one hour in the future."
-msgstr ""
-"O prazo para assinatura deve ser uma data válida pelo menos uma hora no "
-"futuro."
+#: src/Documents/SendService.php:302
+msgid "The signature deadline must be a valid date at least one hour in the future."
+msgstr "O prazo para assinatura deve ser uma data válida pelo menos uma hora no futuro."
 
-#: src/Documents/SendService.php:350
-msgid ""
-"This document is already being sent. Wait for the first attempt to finish."
-msgstr ""
-"Este documento já está sendo enviado. Aguarde a primeira tentativa terminar."
+#: src/Documents/SendService.php:355
+msgid "This document is already being sent. Wait for the first attempt to finish."
+msgstr "Este documento já está sendo enviado. Aguarde a primeira tentativa terminar."
 
-#: src/Documents/SendService.php:372
+#: src/Documents/SendService.php:377
 msgid "Only PDF attachments can be sent for signature."
 msgstr "Somente anexos em PDF podem ser enviados para assinatura."
 
-#: src/Documents/SendService.php:383
+#: src/Documents/SendService.php:388
 msgid "The selected attachment has no file on disk."
 msgstr "O anexo selecionado não tem arquivo em disco."
 
-#: src/Documents/SendService.php:395
+#: src/Documents/SendService.php:400
 msgid "Choose a PDF to send: pass either attachment_id or file_path."
 msgstr "Escolha um PDF para enviar: informe attachment_id ou file_path."
+
+#: src/Documents/SendService.php:406
+msgid "Only PDF files can be sent for signature."
+msgstr "Somente arquivos PDF podem ser enviados para assinatura."
 
 #: src/Documents/Signers.php:50
 msgid "Every signer must be a complete signer row."
@@ -1277,14 +1137,8 @@ msgid "The signer id is not valid."
 msgstr "O ID do signatário não é válido."
 
 #: src/Documents/Signers.php:171
-msgid ""
-"The selected verification method requires matching contact details, or an "
-"existing signer id with government ID for digital certificates and biometric "
-"verification."
-msgstr ""
-"O método de verificação selecionado exige dados de contato correspondentes "
-"ou o ID de um signatário existente com documento de identificação para "
-"certificados digitais e verificação biométrica."
+msgid "The selected verification method requires matching contact details, or an existing signer id with government ID for digital certificates and biometric verification."
+msgstr "O método de verificação selecionado exige dados de contato correspondentes ou o ID de um signatário existente com documento de identificação para certificados digitais e verificação biométrica."
 
 #: src/Documents/Signers.php:196
 msgid "Every signer needs a name."
@@ -1299,71 +1153,44 @@ msgid "Every signer needs an email address or a WhatsApp number."
 msgstr "Todo signatário precisa de um e-mail ou de um número de WhatsApp."
 
 #: src/Documents/Signers.php:237
-msgid ""
-"The signer notification channel must match its verification method; digital "
-"certificates and biometric verification support Email or Whatsapp."
-msgstr ""
-"O canal de notificação do signatário deve corresponder ao método de "
-"verificação; certificados digitais e verificação biométrica permitem Email "
-"ou Whatsapp."
+msgid "The signer notification channel must match its verification method; digital certificates and biometric verification support Email or Whatsapp."
+msgstr "O canal de notificação do signatário deve corresponder ao método de verificação; certificados digitais e verificação biométrica permitem Email ou Whatsapp."
 
 #: src/Documents/Signers.php:259
-msgid ""
-"Choose a supported signer verification method: Email, Whatsapp, "
-"DigitalCertificate or IdDocumentFaceMatchBasic."
-msgstr ""
-"Escolha um método de verificação de signatário suportado: Email, Whatsapp, "
-"DigitalCertificate ou IdDocumentFaceMatchBasic."
+msgid "Choose a supported signer verification method: Email, Whatsapp, DigitalCertificate or IdDocumentFaceMatchBasic."
+msgstr "Escolha um método de verificação de signatário suportado: Email, Whatsapp, DigitalCertificate ou IdDocumentFaceMatchBasic."
 
 #: src/Documents/SigningOrder.php:28
 msgid "Choose a supported signer capacity."
 msgstr "Escolha uma qualidade de assinatura válida."
 
 #: src/Documents/SigningOrder.php:35
-msgid ""
-"Use a boolean for embedded signing and enable it only for Email or Whatsapp "
-"verification."
-msgstr ""
-"Use um valor booleano para a assinatura incorporada e ative-a apenas para "
-"verificação por e-mail ou WhatsApp."
+msgid "Use a boolean for embedded signing and enable it only for Email or Whatsapp verification."
+msgstr "Use um valor booleano para a assinatura incorporada e ative-a apenas para verificação por e-mail ou WhatsApp."
 
 #: src/Documents/SigningOrder.php:43
 msgid "Signer steps must be positive whole numbers."
 msgstr "As etapas de assinatura devem ser números inteiros positivos."
 
 #: src/Documents/SigningOrder.php:73
-msgid ""
-"Repeat a signer only for two distinct capacities with the same signer ID, "
-"verification, notification, signing step and embedding."
-msgstr ""
-"Repita um signatário apenas para duas qualidades distintas, com o mesmo ID, "
-"verificação, notificação, etapa e opção de incorporação."
+msgid "Repeat a signer only for two distinct capacities with the same signer ID, verification, notification, signing step and embedding."
+msgstr "Repita um signatário apenas para duas qualidades distintas, com o mesmo ID, verificação, notificação, etapa e opção de incorporação."
 
 #: src/Documents/SigningOrder.php:90
 msgid "Set a step for every signer, starting at 1 without gaps."
-msgstr ""
-"Defina uma etapa para cada signatário, começando em 1, sem pular números."
+msgstr "Defina uma etapa para cada signatário, começando em 1, sem pular números."
 
 #: src/Documents/SigningOrder.php:95
 msgid "A digital certificate signer must have a signing step of their own."
-msgstr ""
-"O signatário que utiliza certificado digital deve ter uma etapa de "
-"assinatura exclusiva."
+msgstr "O signatário que utiliza certificado digital deve ter uma etapa de assinatura exclusiva."
 
 #: src/Documents/SourceReference.php:45
-msgid ""
-"The integration source must contain a valid integration slug and record id."
-msgstr ""
-"A origem da integração deve conter um identificador de integração e um ID de "
-"registro válidos."
+msgid "The integration source must contain a valid integration slug and record id."
+msgstr "A origem da integração deve conter um identificador de integração e um ID de registro válidos."
 
 #: src/Documents/SourceReference.php:84
-msgid ""
-"The integration source could not be saved or differs from the original "
-"request. Reuse the original source and idempotency key."
-msgstr ""
-"A origem da integração não pôde ser salva ou difere da solicitação original. "
-"Reutilize a origem e a chave de idempotência originais."
+msgid "The integration source could not be saved or differs from the original request. Reuse the original source and idempotency key."
+msgstr "A origem da integração não pôde ser salva ou difere da solicitação original. Reutilize a origem e a chave de idempotência originais."
 
 #: src/Documents/StatusSync.php:117
 msgid "This site has no record of that Assinafy document."
@@ -1374,33 +1201,18 @@ msgid "Assinafy returned an invalid or mismatched document."
 msgstr "O Assinafy retornou um documento inválido ou diferente do solicitado."
 
 #: src/Documents/StatusSync.php:277
-msgid ""
-"Assinafy returned an invalid or mismatched assignment. Retry to check "
-"whether signatures were requested."
-msgstr ""
-"O Assinafy retornou uma solicitação de assinatura inválida ou de outro "
-"documento. Tente novamente para verificar se as assinaturas foram "
-"solicitadas."
+msgid "Assinafy returned an invalid or mismatched assignment. Retry to check whether signatures were requested."
+msgstr "O Assinafy retornou uma solicitação de assinatura inválida ou de outro documento. Tente novamente para verificar se as assinaturas foram solicitadas."
 
 #. translators: %s: Assinafy API host, such as api.assinafy.com.br.
 #: src/Http/RequestFactory.php:149
 #, php-format
-msgid ""
-"Without the PHP cURL extension, WordPress cannot send Assinafy requests "
-"securely through the HTTP proxy configured for this site. Enable cURL, or "
-"add %s to WP_PROXY_BYPASS_HOSTS."
-msgstr ""
-"Sem a extensão cURL do PHP, o WordPress não consegue enviar as requisições "
-"ao Assinafy com segurança pelo proxy HTTP configurado neste site. Ative o "
-"cURL ou adicione %s a WP_PROXY_BYPASS_HOSTS."
+msgid "Without the PHP cURL extension, WordPress cannot send Assinafy requests securely through the HTTP proxy configured for this site. Enable cURL, or add %s to WP_PROXY_BYPASS_HOSTS."
+msgstr "Sem a extensão cURL do PHP, o WordPress não consegue enviar as requisições ao Assinafy com segurança pelo proxy HTTP configurado neste site. Ative o cURL ou adicione %s a WP_PROXY_BYPASS_HOSTS."
 
 #: src/Http/UploadMemory.php:32
-msgid ""
-"This PDF cannot be uploaded safely within the current PHP memory limit. "
-"Increase the site memory limit or use a smaller PDF."
-msgstr ""
-"O limite de memória atual do PHP não permite enviar este PDF com segurança. "
-"Aumente o limite de memória do site ou use um PDF menor."
+msgid "This PDF cannot be uploaded safely within the current PHP memory limit. Increase the site memory limit or use a smaller PDF."
+msgstr "O limite de memória atual do PHP não permite enviar este PDF com segurança. Aumente o limite de memória do site ou use um PDF menor."
 
 #: src/Integrations/Elementor.php:65
 msgid "Assinafy is not ready to send documents."
@@ -1423,62 +1235,43 @@ msgid "Agreement workflow and revision"
 msgstr "Fluxo e versão do contrato"
 
 #: src/Integrations/ElementorAction.php:104
-msgid ""
-"Required: a unique name for this form and agreement revision, using letters, "
-"numbers, dots, dashes or underscores."
-msgstr ""
-"Obrigatório: um nome exclusivo para este formulário e versão do contrato, "
-"usando letras, números, pontos, hífens ou sublinhados."
+msgid "Required: a unique name for this form and agreement revision, using letters, numbers, dots, dashes or underscores."
+msgstr "Obrigatório: um nome exclusivo para este formulário e versão do contrato, usando letras, números, pontos, hífens ou sublinhados."
 
 #: src/Integrations/ElementorAction.php:110
 msgid "Message to signer"
 msgstr "Mensagem ao signatário"
 
 #: src/Integrations/ElementorAction.php:132
-msgid ""
-"The signature request could not be sent. Please contact the site "
-"administrator."
-msgstr ""
-"Não foi possível enviar a solicitação de assinatura. Entre em contato com o "
-"administrador do site."
+msgid "The signature request could not be sent. Please contact the site administrator."
+msgstr "Não foi possível enviar a solicitação de assinatura. Entre em contato com o administrador do site."
 
 #: src/Integrations/ElementorPermissions.php:42
-msgid ""
-"You need permission to send Assinafy documents before changing a signature "
-"form."
-msgstr ""
-"Você precisa de permissão para enviar documentos pelo Assinafy antes de "
-"alterar um formulário de assinatura."
+msgid "You need permission to send Assinafy documents before changing a signature form."
+msgstr "Você precisa de permissão para enviar documentos pelo Assinafy antes de alterar um formulário de assinatura."
 
 #: src/Integrations/ElementorPermissions.php:66
-msgid ""
-"Choose an accessible PDF from this site before enabling the Assinafy form "
-"action."
-msgstr ""
-"Escolha um PDF acessível deste site antes de ativar a ação Assinafy no "
-"formulário."
+msgid "Choose an accessible PDF from this site before enabling the Assinafy form action."
+msgstr "Escolha um PDF acessível deste site antes de ativar a ação Assinafy no formulário."
 
-#: src/Integrations/Hook.php:219
+#: src/Integrations/Hook.php:218
 msgid "assinafy_send_document expects one array argument."
 msgstr "assinafy_send_document espera um argumento do tipo array."
 
-#: src/Integrations/Hook.php:231
+#: src/Integrations/Hook.php:230
 msgid "assinafy_send_document needs either a file_path or an attachment_id."
 msgstr "assinafy_send_document precisa de um file_path ou de um attachment_id."
 
-#: src/Integrations/Hook.php:238
+#: src/Integrations/Hook.php:237
 msgid "assinafy_send_document needs at least one signer."
 msgstr "assinafy_send_document precisa de pelo menos um signatário."
 
 #: src/Integrations/WooCommerce.php:149
-msgid ""
-"Assinafy: no signature request sent — the order has no usable billing email "
-"address."
-msgstr ""
-"Assinafy: nenhuma solicitação de assinatura enviada — o pedido não tem um e-"
-"mail de cobrança utilizável."
+msgid "Assinafy: no signature request sent — the order has no usable billing email address."
+msgstr "Assinafy: nenhuma solicitação de assinatura enviada — o pedido não tem um e-mail de cobrança utilizável."
 
-#: src/Integrations/WooCommerce.php:221 src/Integrations/WooCommerce.php:231
+#: src/Integrations/WooCommerce.php:221
+#: src/Integrations/WooCommerce.php:231
 msgid "Documents to sign"
 msgstr "Documentos para assinar"
 
@@ -1491,42 +1284,30 @@ msgstr "Assinafy: solicitação de assinatura de \"%1$s\" enviada para %2$s."
 #. translators: 1: document name, 2: error message from Assinafy.
 #: src/Integrations/WooCommerce.php:308
 #, php-format
-msgid ""
-"Assinafy: signature request for \"%1$s\" failed — %2$s. Re-completing the "
-"order will try again."
-msgstr ""
-"Assinafy: a solicitação de assinatura de \"%1$s\" falhou — %2$s. Concluir o "
-"pedido novamente fará uma nova tentativa."
+msgid "Assinafy: signature request for \"%1$s\" failed — %2$s. Re-completing the order will try again."
+msgstr "Assinafy: a solicitação de assinatura de \"%1$s\" falhou — %2$s. Concluir o pedido novamente fará uma nova tentativa."
 
-#: src/Integrations/WooCommerceProductTab.php:55
+#: src/Integrations/WooCommerceProductTab.php:59
 msgid "Signature"
 msgstr "Assinatura"
 
-#: src/Integrations/WooCommerceProductTab.php:90
-msgid ""
-"Request a signature from the customer when an order containing this product "
-"is completed."
-msgstr ""
-"Solicitar a assinatura do cliente quando um pedido com este produto for "
-"concluído."
+#: src/Integrations/WooCommerceProductTab.php:94
+msgid "Request a signature from the customer when an order containing this product is completed."
+msgstr "Solicitar a assinatura do cliente quando um pedido com este produto for concluído."
 
-#: src/Integrations/WooCommerceProductTab.php:99
+#: src/Integrations/WooCommerceProductTab.php:103
 msgid "The PDF the customer signs. Upload it to the media library first."
 msgstr "O PDF que o cliente assina. Envie-o antes para a biblioteca de mídia."
 
-#: src/Integrations/WooCommerceProductTab.php:109
+#: src/Integrations/WooCommerceProductTab.php:113
 msgid "Message"
 msgstr "Mensagem"
 
-#: src/Integrations/WooCommerceProductTab.php:110
-msgid ""
-"Shown in the invitation. Leave empty to use the default from the Assinafy "
-"settings."
-msgstr ""
-"Exibida no convite. Deixe em branco para usar o padrão das configurações do "
-"Assinafy."
+#: src/Integrations/WooCommerceProductTab.php:114
+msgid "Shown in the invitation. Leave empty to use the default from the Assinafy settings."
+msgstr "Exibida no convite. Deixe em branco para usar o padrão das configurações do Assinafy."
 
-#: src/Integrations/WooCommerceProductTab.php:214
+#: src/Integrations/WooCommerceProductTab.php:218
 msgid "— Select a PDF —"
 msgstr "— Selecione um PDF —"
 
@@ -1534,69 +1315,59 @@ msgstr "— Selecione um PDF —"
 msgid "Could not start the Assinafy connection. Try again."
 msgstr "Não foi possível iniciar a conexão com o Assinafy. Tente novamente."
 
-#: src/OAuthConnection.php:118
+#: src/OAuthConnection.php:117
 msgid "Assinafy could not complete the connection. Try again."
 msgstr "O Assinafy não conseguiu concluir a conexão. Tente novamente."
 
-#: src/OAuthConnection.php:124
+#: src/OAuthConnection.php:123
 msgid "Assinafy is connected with OAuth."
 msgstr "O Assinafy está conectado via OAuth."
 
-#: src/OAuthConnection.php:125
-msgid ""
-"Assinafy is connected, but the previous workspace could not be revoked. "
-"Revoke it in Assinafy Connected Apps."
-msgstr ""
-"O Assinafy está conectado, mas não foi possível revogar o acesso ao "
-"workspace anterior. Revogue esse acesso em Aplicativos conectados no "
-"Assinafy."
+#: src/OAuthConnection.php:124
+msgid "Assinafy is connected, but the previous workspace could not be revoked. Revoke it in Assinafy Connected Apps."
+msgstr "O Assinafy está conectado, mas não foi possível revogar o acesso ao workspace anterior. Revogue esse acesso em Aplicativos conectados no Assinafy."
 
-#: src/OAuthConnection.php:152
+#: src/OAuthConnection.php:162
 msgid "The Assinafy connection expired or was invalid. Try again."
 msgstr "A conexão com o Assinafy expirou ou é inválida. Tente novamente."
 
-#: src/OAuthConnection.php:164
+#: src/OAuthConnection.php:174
 msgid "The Assinafy connection code was invalid. Try again."
 msgstr "O código de conexão do Assinafy é inválido. Tente novamente."
 
-#: src/OAuthConnection.php:176
+#: src/OAuthConnection.php:186
 msgid "Assinafy has been disconnected."
 msgstr "O Assinafy foi desconectado."
 
-#: src/OAuthConnection.php:177
-msgid ""
-"This site is disconnected, but Assinafy could not confirm revocation. Revoke "
-"the app in Assinafy Connected Apps."
-msgstr ""
-"Este site foi desconectado, mas o Assinafy não confirmou a revogação. "
-"Revogue o aplicativo em Aplicativos conectados no Assinafy."
+#: src/OAuthConnection.php:187
+msgid "This site is disconnected, but Assinafy could not confirm revocation. Revoke the app in Assinafy Connected Apps."
+msgstr "Este site foi desconectado, mas o Assinafy não confirmou a revogação. Revogue o aplicativo em Aplicativos conectados no Assinafy."
 
-#: src/OAuthConnection.php:178
+#: src/OAuthConnection.php:188
 msgid "Assinafy could not remove the connection from this site. Try again."
-msgstr ""
-"Não foi possível remover a conexão do Assinafy deste site. Tente novamente."
+msgstr "Não foi possível remover a conexão do Assinafy deste site. Tente novamente."
 
-#: src/OAuthConnection.php:179 src/OAuthTokens.php:134
+#: src/OAuthConnection.php:189
+#: src/OAuthTokens.php:134
 msgid "Assinafy is renewing the connection. Try again shortly."
 msgstr "O Assinafy está renovando a conexão. Tente novamente em instantes."
 
-#: src/OAuthConnection.php:234 src/Settings.php:408
+#: src/OAuthConnection.php:244
+#: src/Settings.php:414
 msgid "You are not allowed to manage Assinafy settings."
 msgstr "Você não tem permissão para gerenciar as configurações do Assinafy."
 
-#: src/OAuthConnection.php:241
+#: src/OAuthConnection.php:251
 msgid "OAuth is available in Production. Sandbox still uses an API key."
-msgstr ""
-"O OAuth está disponível em Produção. O Sandbox ainda usa uma chave de API."
+msgstr "O OAuth está disponível em Produção. O Sandbox ainda usa uma chave de API."
 
-#: src/OAuthConnection.php:244
+#: src/OAuthConnection.php:254
 msgid "The Assinafy WordPress OAuth app is awaiting registration."
 msgstr "O aplicativo OAuth do Assinafy para WordPress aguarda cadastro."
 
-#: src/OAuthConnection.php:247
+#: src/OAuthConnection.php:257
 msgid "Connect from an HTTPS WordPress admin page."
-msgstr ""
-"Conecte-se a partir de uma página de administração do WordPress com HTTPS."
+msgstr "Conecte-se a partir de uma página de administração do WordPress com HTTPS."
 
 #: src/OAuthTokens.php:102
 msgid "Assinafy could not be reached. Try again shortly."
@@ -1606,11 +1377,14 @@ msgstr "Não foi possível acessar o Assinafy. Tente novamente em instantes."
 msgid "Assinafy was reconnected during renewal. Try again."
 msgstr "O Assinafy foi reconectado durante a renovação. Tente novamente."
 
-#: src/OAuthTokens.php:139 src/RefreshLock.php:70
+#: src/OAuthTokens.php:139
+#: src/RefreshLock.php:70
 msgid "Assinafy needs to be reconnected."
 msgstr "É preciso reconectar o Assinafy."
 
-#: src/PendingSendStore.php:31 src/Privacy.php:108 src/Privacy.php:124
+#: src/PendingSendStore.php:31
+#: src/Privacy.php:108
+#: src/Privacy.php:124
 #: src/Privacy.php:153
 msgid "Assinafy signature requests"
 msgstr "Solicitações de assinatura do Assinafy"
@@ -1624,37 +1398,8 @@ msgid "Scheduled"
 msgstr "Agendado"
 
 #: src/Privacy.php:94
-msgid ""
-"<p>When we request an electronic signature, we send the document, signer "
-"names and email addresses, and signature instructions to Assinafy. Assinafy "
-"processes the document and may send signature invitations. We keep local "
-"records of document and assignment identifiers, signer details, signing "
-"links, signature progress, timestamps, operational logs, and pending "
-"asynchronous signature requests until they run.</p><p>WordPress personal-"
-"data tools export local and pending signature-request details, redact signer "
-"names, email addresses and signing links, and cancel matching pending "
-"requests. Document and signer identifiers, signature evidence, and "
-"timestamps are retained. Documents held by Assinafy, their contents, and "
-"WooCommerce order data are not erased by this tool; requests concerning "
-"these records must be handled separately. Describe your retention period and "
-"the applicable Assinafy service terms and privacy policy here.</p>"
-msgstr ""
-"<p>Ao solicitar uma assinatura eletrônica, enviamos à Assinafy o documento, "
-"os nomes e endereços de e-mail dos signatários e as instruções de "
-"assinatura. A Assinafy processa o documento e pode enviar convites para "
-"assinatura. Mantemos registros locais dos identificadores de documentos e "
-"solicitações de assinatura, dos dados dos signatários, dos links de "
-"assinatura, do andamento, das datas e horários e dos registros operacionais. "
-"Mantemos também as solicitações assíncronas pendentes até sua execução.</"
-"p><p>As ferramentas de dados pessoais do WordPress exportam os dados locais "
-"e os das solicitações pendentes, ocultam nomes, endereços de e-mail e links "
-"de assinatura dos signatários e cancelam solicitações pendentes "
-"correspondentes. Os identificadores de documentos e signatários, as "
-"evidências de assinatura e as datas e horários são preservados. A ferramenta "
-"não apaga os documentos armazenados na Assinafy, seu conteúdo ou dados de "
-"pedidos do WooCommerce. Solicitações sobre esses registros devem ser "
-"tratadas separadamente. Descreva aqui o prazo de retenção e os termos de "
-"serviço e a política de privacidade da Assinafy aplicáveis.</p>"
+msgid "<p>When we request an electronic signature, we send the document, signer names and email addresses, and signature instructions to Assinafy. Assinafy processes the document and may send signature invitations. We keep local records of document and assignment identifiers, signer details, signing links, signature progress, timestamps, operational logs, and pending asynchronous signature requests until they run.</p><p>WordPress personal-data tools export local and pending signature-request details, redact signer names, email addresses and signing links, and cancel matching pending requests. Document and signer identifiers, signature evidence, and timestamps are retained. Documents held by Assinafy, their contents, and WooCommerce order data are not erased by this tool; requests concerning these records must be handled separately. Describe your retention period and the applicable Assinafy service terms and privacy policy here.</p>"
+msgstr "<p>Ao solicitar uma assinatura eletrônica, enviamos à Assinafy o documento, os nomes e endereços de e-mail dos signatários e as instruções de assinatura. A Assinafy processa o documento e pode enviar convites para assinatura. Mantemos registros locais dos identificadores de documentos e solicitações de assinatura, dos dados dos signatários, dos links de assinatura, do andamento, das datas e horários e dos registros operacionais. Mantemos também as solicitações assíncronas pendentes até sua execução.</p><p>As ferramentas de dados pessoais do WordPress exportam os dados locais e os das solicitações pendentes, ocultam nomes, endereços de e-mail e links de assinatura dos signatários e cancelam solicitações pendentes correspondentes. Os identificadores de documentos e signatários, as evidências de assinatura e as datas e horários são preservados. A ferramenta não apaga os documentos armazenados na Assinafy, seu conteúdo ou dados de pedidos do WooCommerce. Solicitações sobre esses registros devem ser tratadas separadamente. Descreva aqui o prazo de retenção e os termos de serviço e a política de privacidade da Assinafy aplicáveis.</p>"
 
 #: src/Privacy.php:161
 msgid "Assinafy document id"
@@ -1664,11 +1409,13 @@ msgstr "ID do documento no Assinafy"
 msgid "Invitation sent"
 msgstr "Convite enviado"
 
-#: src/Privacy.php:182 src/Privacy.php:186
+#: src/Privacy.php:182
+#: src/Privacy.php:186
 msgid "yes"
 msgstr "sim"
 
-#: src/Privacy.php:182 src/Privacy.php:186
+#: src/Privacy.php:182
+#: src/Privacy.php:186
 msgid "no"
 msgstr "não"
 
@@ -1681,28 +1428,12 @@ msgid "Last updated"
 msgstr "Última atualização"
 
 #: src/Privacy.php:248
-msgid ""
-"Assinafy signature records for this address were redacted: the signer name, "
-"email address and signing link were replaced with a token. The signature "
-"evidence itself — the Assinafy document id, the assignment id, the signing "
-"order and every timestamp — is retained, because an electronic signature has "
-"to stay verifiable for the life of the document it signed."
-msgstr ""
-"Os registros de assinatura do Assinafy para este endereço foram "
-"anonimizados: o nome do signatário, o e-mail e o link de assinatura foram "
-"substituídos por um token. A evidência da assinatura em si — o ID do "
-"documento no Assinafy, o ID da solicitação, a ordem de assinatura e todas as "
-"datas — é mantida, porque uma assinatura eletrônica precisa continuar "
-"verificável durante toda a vida do documento que assinou."
+msgid "Assinafy signature records for this address were redacted: the signer name, email address and signing link were replaced with a token. The signature evidence itself — the Assinafy document id, the assignment id, the signing order and every timestamp — is retained, because an electronic signature has to stay verifiable for the life of the document it signed."
+msgstr "Os registros de assinatura do Assinafy para este endereço foram anonimizados: o nome do signatário, o e-mail e o link de assinatura foram substituídos por um token. A evidência da assinatura em si — o ID do documento no Assinafy, o ID da solicitação, a ordem de assinatura e todas as datas — é mantida, porque uma assinatura eletrônica precisa continuar verificável durante toda a vida do documento que assinou."
 
 #: src/Privacy.php:281
-msgid ""
-"Pending asynchronous Assinafy requests for this address were cancelled "
-"before they could send the document or create a remote signature request."
-msgstr ""
-"As solicitações assíncronas pendentes da Assinafy para este endereço foram "
-"canceladas antes de enviar o documento ou criar uma solicitação de "
-"assinatura remota."
+msgid "Pending asynchronous Assinafy requests for this address were cancelled before they could send the document or create a remote signature request."
+msgstr "As solicitações assíncronas pendentes da Assinafy para este endereço foram canceladas antes de enviar o documento ou criar uma solicitação de assinatura remota."
 
 #: src/Settings.php:282
 msgid "Assinafy Settings"
@@ -1728,66 +1459,65 @@ msgstr "A requisição falhou."
 msgid "This page has expired. Reload it and try again."
 msgstr "Esta página expirou. Recarregue-a e tente novamente."
 
-#: src/Settings.php:447
+#: src/Settings.php:388
+msgid "The webhook signing secret was not saved. Paste the complete value, starting with whsec_."
+msgstr "O segredo de assinatura do webhook não foi salvo. Cole o valor completo, que começa com whsec_."
+
+#: src/Settings.php:453
 msgid "Recent activity"
 msgstr "Atividade recente"
 
-#: src/Settings.php:461
+#: src/Settings.php:467
 msgid "Defaults"
 msgstr "Padrões"
 
-#: src/Settings.php:471
+#: src/Settings.php:477
 msgid "days"
 msgstr "dias"
 
-#: src/Settings.php:472
+#: src/Settings.php:478
 msgid "Zero sends no deadline."
 msgstr "Zero envia sem prazo."
 
-#: src/Settings.php:486
+#: src/Settings.php:492
 msgid "Capability required to send"
 msgstr "Permissão necessária para enviar"
 
 #. translators: %s: default capability name.
-#: src/Settings.php:496
+#: src/Settings.php:502
 #, php-format
-msgid ""
-"Defaults to %s, which administrators and editors are granted on activation."
+msgid "Defaults to %s, which administrators and editors are granted on activation."
 msgstr "O padrão é %s, concedida a administradores e editores na ativação."
 
-#: src/Settings.php:513
+#: src/Settings.php:519
 msgid "Data"
 msgstr "Dados"
 
-#: src/Settings.php:516
+#: src/Settings.php:522
 msgid "On uninstall"
 msgstr "Ao desinstalar"
 
-#: src/Settings.php:521
-msgid ""
-"Delete the plugin settings and document records when the plugin is deleted"
-msgstr ""
-"Excluir as configurações do plugin e os registros de documentos quando o "
-"plugin for excluído"
+#: src/Settings.php:527
+msgid "Delete the plugin settings and document records when the plugin is deleted"
+msgstr "Excluir as configurações do plugin e os registros de documentos quando o plugin for excluído"
 
-#: src/Settings.php:523
+#: src/Settings.php:529
 msgid "Documents already sent stay in your Assinafy account either way."
-msgstr ""
-"Os documentos já enviados permanecem na sua conta Assinafy de qualquer forma."
+msgstr "Os documentos já enviados permanecem na sua conta Assinafy de qualquer forma."
 
-#: src/Settings.php:537
+#: src/Settings.php:543
 msgid "Nothing logged yet."
 msgstr "Nada registrado ainda."
 
-#: src/Settings.php:543
+#: src/Settings.php:549
 msgid "When"
 msgstr "Quando"
 
-#: src/Settings.php:544
+#: src/Settings.php:550
 msgid "Event"
 msgstr "Evento"
 
-#: src/Settings.php:545
+#: src/Settings.php:551
 msgid "Detail"
 msgstr "Detalhe"
 
@@ -1812,43 +1542,17 @@ msgid "No webhook endpoint has been generated for this site yet."
 msgstr "Nenhum endpoint de webhook foi gerado para este site ainda."
 
 #: src/Webhook/Route.php:365
-msgid ""
-"Assinafy returned no supported document webhook events. Try registering "
-"again later."
-msgstr ""
-"A Assinafy não retornou eventos de webhook de documentos compatíveis. Tente "
-"registrar novamente mais tarde."
+msgid "Assinafy returned no supported document webhook events. Try registering again later."
+msgstr "A Assinafy não retornou eventos de webhook de documentos compatíveis. Tente registrar novamente mais tarde."
 
 #: src/Webhook/Route.php:442
-msgid ""
-"Assinafy returned a webhook endpoint without an ID. Try registering again "
-"later."
-msgstr ""
-"A Assinafy retornou um endpoint de webhook sem ID. Tente registrá-lo "
-"novamente mais tarde."
+msgid "Assinafy returned a webhook endpoint without an ID. Try registering again later."
+msgstr "A Assinafy retornou um endpoint de webhook sem ID. Tente registrá-lo novamente mais tarde."
 
 #: src/Webhook/SigningSecret.php:125
-msgid ""
-"Another request is registering this webhook signing secret. Try again when "
-"it finishes."
-msgstr ""
-"Outra solicitação está registrando o segredo de assinatura deste webhook. "
-"Tente novamente quando ela terminar."
+msgid "Another request is registering this webhook signing secret. Try again when it finishes."
+msgstr "Outra solicitação está registrando o segredo de assinatura deste webhook. Tente novamente quando ela terminar."
 
 #: src/Webhook/SigningSecret.php:171
-msgid ""
-"The webhook endpoint was registered, but its signing secret could not be "
-"stored. Register this site again or restore its signing secret before "
-"accepting deliveries."
-msgstr ""
-"O endpoint de webhook foi registrado, mas não foi possível armazenar seu "
-"segredo de assinatura. Registre este site novamente ou restaure o segredo "
-"antes de aceitar entregas."
-
-#, php-format
-#~ msgid ""
-#~ "This Assinafy account already delivers webhooks to %s. Registering this "
-#~ "site replaces that subscription."
-#~ msgstr ""
-#~ "Esta conta Assinafy já entrega webhooks em %s. Registrar este site "
-#~ "substitui essa inscrição."
+msgid "The webhook endpoint was registered, but its signing secret could not be stored. Register this site again or restore its signing secret before accepting deliveries."
+msgstr "O endpoint de webhook foi registrado, mas não foi possível armazenar seu segredo de assinatura. Registre este site novamente ou restaure o segredo antes de aceitar entregas."

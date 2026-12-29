@@ -97,7 +97,7 @@ final class SigningSecret {
 	}
 
 	/** The parser requires a nonempty base64 key after whsec_. */
-	private static function valid( string $secret ): bool {
+	public static function valid( string $secret ): bool {
 		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Standard Webhooks encodes the key.
 		$key = str_starts_with( $secret, 'whsec_' ) ? base64_decode( substr( $secret, 6 ), true ) : false;
 

@@ -152,10 +152,6 @@
 	color: var( --assinafy-success-fg );
 }
 
-.assinafy-result.is-warning {
-	color: var( --assinafy-progress-fg );
-}
-
 .assinafy-result.is-error {
 	color: var( --assinafy-danger-fg );
 }

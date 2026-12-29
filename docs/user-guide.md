@@ -481,7 +481,7 @@ Termos existentes continuam legíveis se o plano deixar de incluir o recurso.
    assinatura e artefatos assinados permanecem intactos.
 
 A [CLI abaixo](#wp-assinafy-contract-listgetupdaterelatedrenewterminate) e o recurso `contracts()`
-do SDK 3.6.0 incluído expõem list, get, update, related, renew e terminate, inclusive metadados
+do SDK 3.7.0 incluído expõem list, get, update, related, renew e terminate, inclusive metadados
 avançados e referências externas. Enviar `external_references` substitui a lista inteira.
 Corpos completos, respostas e erros estão em [métodos do SDK](sdk-reference.md) e
 [payloads REST](api-payloads.md). Os termos ficam na Assinafy; a reconciliação horária do
@@ -625,7 +625,7 @@ Códigos de `WP_Error` nos quais você pode ramificar:
 | `assinafy_send_no_document` | Nem `file_path` nem `attachment_id`. |
 | `assinafy_send_no_signers` | `signers` ausente ou vazio. |
 | `assinafy_not_configured` | Não há conexão utilizável com o workspace. |
-| `assinafy_not_a_pdf` | O mime type do anexo não é `application/pdf`. |
+| `assinafy_not_a_pdf` | O mime type do anexo não é `application/pdf`, ou o `file_path` não termina em `.pdf`. |
 | `assinafy_file_missing` | O anexo não tem arquivo em disco. |
 | `assinafy_no_file` | Nenhuma origem de arquivo foi resolvida. |
 | `assinafy_invalid_pdf` | A checagem local de `assertUploadable()` falhou. |
@@ -637,7 +637,7 @@ Códigos de `WP_Error` nos quais você pode ramificar:
 | `assinafy_estimate_unavailable` | A estimativa falhou ou não retornou uma decisão booleana de saldo. Repita com a mesma chave e o upload salvo. |
 | `assinafy_insufficient_resources` | `has_sufficient_resources: false`, carregando a mensagem de `blocking_reason`. |
 | `assinafy_plan_restricted` | 403 do `estimate-cost` — o método não está neste plano. |
-| `assinafy_send_failed` | Falha de workflow, de API, de persistência ou de upload incerto. Os dados do erro podem conter um `post_id` de recuperação. |
+| `assinafy_send_failed` | Falha de workflow, de API ou de persistência. Repita a requisição com a mesma chave. Os dados do erro podem conter um `post_id` de recuperação. |
 | `assinafy_invalid_source` | A origem não corresponde ao schema documentado. |
 | `assinafy_source_conflict` | A origem não pode ser salva ou difere da requisição existente. |
 | `assinafy_invalid_expiry` | Prazo inválido ou inferior a uma hora. |
@@ -908,7 +908,7 @@ o contrato ou aditivo desembrulhado. Escopos e requisitos do plano são os mesmo
 | `--data=<json>` | Objeto JSON para `update`, `renew` ou `terminate`. `update` exige ao menos um campo. Termos, vínculos, renovações e encerramentos existentes exigem o último `updated_at`; somente termos novos ou o primeiro vínculo podem omiti-lo após um 404 autoritativo. |
 | `--filters=<json>` | Objeto JSON de filtros escalares: `status`, `counterparty`, `search`, `end_date_from`, `end_date_to`, `ending_within_days`, `external_system`, `external_id`, `sort`, `expand`. |
 | `--page=<number>` | Página positiva da lista; padrão 1. |
-| `--per-page=<number>` | Tamanho da página, de 1 a 100; padrão 25. |
+| `--per-page=<number>` | Tamanho da página, de 1 a 50; padrão 25. |
 | `--yes` | Confirma `terminate` sem pergunta interativa. |
 
 ```bash
@@ -1116,7 +1116,7 @@ if ( null !== $client ) {
 		update_option( Settings::OPTION_WEBHOOK_ENABLED, true );
 	}
 	// Handle WP_Error before reporting success. A full plan returns
-	// assinafy_webhook_limit — remove an endpoint in the Assinafy dashboard first.
+	// assinafy_webhook_request_failed with status 403: remove an endpoint in Assinafy first.
 }
 ```
 
@@ -1134,10 +1134,10 @@ armazenada na conta Assinafy.
 | `Route::token()` | O token do endpoint armazenado, `''` antes de existir um. |
 | `Route::url()` | O endpoint completo deste site, `''` quando não há token. |
 | `Route::rotate_token()` | Um novo token, já armazenado. |
-| `Route::subscribe( AssinafyClient $client, string $email, array $events = array() )` | `array\|WP_Error`. Adiciona ou atualiza o endpoint próprio deste site; um plano cheio falha com `assinafy_webhook_limit`. |
+| `Route::subscribe( AssinafyClient $client, string $email, array $events = array() )` | `array\|WP_Error`. Adiciona ou atualiza o endpoint próprio deste site; um plano cheio falha com `assinafy_webhook_request_failed` e status 403. |
 
 Códigos de `WP_Error`: `assinafy_webhook_forbidden` (403), `assinafy_webhook_bad_signature` (401),
-`assinafy_webhook_no_token`, `assinafy_webhook_limit` (403),
+`assinafy_webhook_no_token`,
 `assinafy_webhook_request_failed` (os dados carregam `type` e `status`),
 `assinafy_webhook_bad_body` (400) e `assinafy_webhook_bad_id` (400).
 
@@ -1241,7 +1241,7 @@ Se o remetente iniciar a troca, confirme os documentos na ordem e o custo inform
 `assignments()->previewReplacement()` antes de chamar `replaceSigner()`.
 [Parâmetros, respostas e tratamento de conflitos](sdk/SIGNER_DELIVERY.md#approvals-and-handoffs).
 
-### `contracts()` — SDK 3.6.0
+### `contracts()` — SDK 3.7.0
 
 Use o cliente conectado de `Assinafy\WP\ClientFactory` para obter `$client->contracts()`.
 A página CLM nativa e a CLI usam esse mesmo recurso, direcionado à conta configurada.
@@ -1317,10 +1317,10 @@ upload e então cria o assignment virtual. Ele não faz polling por `metadata_re
 
 Uma retentativa de envio incompleto rebusca o documento salvo e reaproveita um assignment existente
 ou retoma o upload sem assignment. Um registro que já tem assignment retorna seu ID local sem HTTP,
-mesmo depois de o transient expirar. Um upload recusado pela Assinafy, ou que não saiu do site, é
-repetido com a mesma chave. Se o upload deu timeout antes de retornar um id, o resultado
-continua incerto e a mesma chave recusa um novo upload às cegas. Verifique a conta Assinafy antes de
-iniciar deliberadamente um novo envio. Os dados do erro incluem o `post_id` de recuperação quando
+mesmo depois de o transient expirar. Um upload que não retornou um
+documento é repetido no mesmo registro. A chave de upload do registro segue em `Idempotency-Key`, então a Assinafy devolve o
+documento que já criou. Se esse documento foi excluído na Assinafy, a API responde `404` e é preciso
+usar uma chave nova. Os dados do erro incluem o `post_id` de recuperação quando
 existe uma reserva.
 
 ### `documents()->get( string $documentId )`
@@ -1332,7 +1332,7 @@ responde `404 {"status":404,"data":null,"message":"Documento não encontrado."}`
 ### `documents()->activities( string $documentId )`
 
 O painel de histórico por documento. Requisição e resposta no
-[Passo 6](document-flow.md#passo-6--acompanhar-o-progresso). Sem paginação; `payload` é `[]` ou um objeto.
+[Passo 6](document-flow.md#passo-6--acompanhar-o-progresso). A API responde 20 itens por página, mais recentes primeiro; o painel mostra a primeira página. `payload` é `[]` ou um objeto.
 
 ### `documents()->statuses()`
 
@@ -1403,7 +1403,8 @@ por esta UI.
 ### `documents()->delete( string $documentId, bool $unassignedOnly = false )`
 
 **Cancelar e excluir da Assinafy** exige `assinafy_manage` e exclui o documento remoto.
-O WordPress só move o registro para a lixeira após uma resposta de sucesso. Um 404 também
+O WordPress só move o registro para a lixeira após uma resposta de sucesso. A ação nativa Lixeira fica
+indisponível enquanto a solicitação está aberta e sincronizada. Um 404 também
 pode indicar que a equipe restringiu o acesso. Confira as permissões antes de tentar novamente.
 Para manter o PDF e o histórico, use `documents()->cancel($documentId)` no SDK.
 
@@ -1454,7 +1455,7 @@ resultado logo após a próxima sincronização. Um id de signatário desconheci
 
 ### `assignments()->resetExpiration( string $documentId, string $assignmentId, string $expiresAt )`
 
-O controle **Estender prazo** aceita ISO 8601. Datas sem horário terminam às 23:59 UTC;
+O controle **Alterar prazo** aceita ISO 8601. Datas sem horário terminam às 23:59 UTC;
 data/hora sem fuso usa UTC. Deslocamentos explícitos `Z` ou `±HH:MM` são preservados.
 
 ```http
@@ -1469,68 +1470,12 @@ A resposta é o objeto de assignment completo com o novo `expires_at`. Uma chave
 `"O atributo \"expires_at\" é obrigatório."` e um instante no passado é 400
 `"A expiração deve maior que a data/hora atual."`
 
-### `webhooks()->get()`
+### Métodos de endpoint de `webhooks()`
 
-Lê a inscrição da conta. Retorna **`null`** — não um array vazio — quando a conta nunca configurou
-uma, então `null === $client->webhooks()->get()` é a forma de testar a ausência.
-
-```http
-GET /v1/accounts/{ACCOUNT_ID}/webhooks/subscriptions
-X-Api-Key: {API_KEY}
-```
-
-```json
-{"status":200,"message":"","data":{
-  "events":["document_ready","signer_signed_document","signer_rejected_document",
-            "document_processing_failed","signature_requested","document_prepared",
-            "assignment_created"],
-  "is_active":false,
-  "url":"https://example.com/hooks/assinafy",
-  "email":"ops@example.com",
-  "updated_at":"2026-08-27T17:55:12Z"}}
-```
-
-A resposta da inscrição não traz segredo de assinatura.
-
-### `webhooks()->register( string $url, string $email, array $events = [], bool $isActive = true )`
-
-O SDK envia os quatro campos do corpo HTTP. URL e e-mail são argumentos obrigatórios; o SDK fornece
-padrões para os eventos e para o estado ativo. Sua lista padrão de eventos contém quatro eventos,
-enquanto o plugin seleciona entre os 25 de `Route::DEFAULT_EVENTS` ao registrar seu próprio endpoint.
-
-```http
-PUT /v1/accounts/{ACCOUNT_ID}/webhooks/subscriptions
-X-Api-Key: {API_KEY}
-Content-Type: application/json
-
-{"url":"https://example.com/wp-json/assinafy/v1/webhook/<token>",
- "email":"ops@example.com",
- "events":["document_metadata_ready","document_ready","signer_signed_document",
-           "signer_viewed_document","signer_rejected_document","user_rejected_document","document_processing_failed"],
- "is_active":true}
-```
-
-```json
-{"status":200,"message":"","data":{
-  "events":["document_metadata_ready","document_ready","signer_signed_document",
-            "signer_viewed_document","signer_rejected_document","user_rejected_document","document_processing_failed"],
-  "is_active":true,
-  "url":"https://example.com/wp-json/assinafy/v1/webhook/<token>",
-  "email":"ops@example.com",
-  "updated_at":"2026-09-13T19:02:44Z"}}
-```
-
-O SDK exige URL HTTPS absoluta e e-mail bem formado antes de enviar.
-
-### `webhooks()->deactivate()`
-
-```http
-PUT /v1/accounts/{ACCOUNT_ID}/webhooks/inactivate
-X-Api-Key: {API_KEY}
-```
-
-Retorna a inscrição com `is_active` virado para `false`. A URL, o e-mail e a lista de eventos
-continuam registrados. O `register(..., false)` também pode desativar uma inscrição.
+O registro usa `listEndpoints()`, `createEndpoint()`, `updateEndpoint()`, `endpointSecret()`,
+`rotateEndpointSecret()` e `eventTypes()`; `wp assinafy webhook dispatches` usa `dispatches()`.
+Argumentos e retornos estão na [referência do SDK](sdk-reference.md); corpos de requisição e resposta
+estão em [payloads da API](api-payloads.md).
 
 ### `Support\WebhookEventParser`
 
@@ -1597,7 +1542,7 @@ Verifique, nesta ordem:
 1. **Configurações → Testar conexão.** Uma falha aqui é problema de credencial ou de rede, e nada
    mais vai funcionar.
 2. `wp assinafy status`. A linha `Credentials` distingue "não configurado" de "ilegível".
-3. O erro retornado / aviso no admin e **Assinafy → Configurações → Log de eventos**. Falhas de
+3. O erro retornado / aviso no admin e **Assinafy → Configurações → Atividade recente**. Falhas de
    validação de PDF do SDK retornam `assinafy_invalid_pdf` e registram `send_rejected_locally`;
    validações de argumento anteriores podem retornar um erro sem entrada no log.
 
@@ -1606,8 +1551,7 @@ Verifique, nesta ordem:
 O processamento das páginas pode demorar, e um envio parcial pode ter um upload salvo sem
 assignment. Confira o último erro do registro local e rode `wp assinafy sync <document-id>` para ler
 o estado atual. Um envio com ID remoto conhecido pode ser retomado pela requisição e pela chave
-originais. Não crie uma chave nova só para contornar um resultado de upload desconhecido; confira
-antes a conta Assinafy. Atrasos persistentes de processamento exigem investigação na conta/API.
+originais, assim como um envio sem ID remoto. Uma chave nova envia um segundo documento. Atrasos persistentes de processamento exigem investigação na conta/API.
 
 ### Os signatários nunca receberam o convite
 
@@ -1741,12 +1685,7 @@ PHPUnit 10, então mudar o major do PHPUnit exige atualizar e verificar todo o a
 duramente sem ele.
 
 O `forceCoversAnnotation="true"` está ligado: uma classe ou método de teste sem `@covers` é marcado
-como arriscado. Os testes ao vivo usam a configuração separada `phpunit-sandbox.xml.dist`
-e o bootstrap de testes do WordPress. Passe `ASSINAFY_API_KEY` e `ASSINAFY_ACCOUNT_ID` pelo
-ambiente. A suíte cria e exclui PDFs sem atribuição e termos contratuais descartáveis, verifica downloads,
-revisões e ciclo de vida de contratos, e estima todas as combinações de verificação/notificação sem convites.
-Gestão de contratos e todos os recursos de precificação devem estar habilitados. Produção exige
-`ASSINAFY_LIVE_PRODUCTION=1` explícito e autorização para essas gravações; o padrão é sandbox.
+como arriscado. 
 
 ### Lint e análise estática
 
@@ -1805,8 +1744,6 @@ O GitHub Actions concentra tudo: as travas de merge e o encanamento de release.
 | `release.yml` | push de tag `v*` ou dispatch manual | Espera a CI e o Plugin Check e valida o pacote; só referências de tag publicam um release no GitHub, com attestations apenas em repositórios públicos |
 | `wp-org-deploy.yml` | chamado depois do Release; dry run manual | Deploy SVN condicionado ao release validado e a `DEPLOY_TO_WPORG`; execuções manuais não podem publicar |
 | `dependabot.yml` | semanal | Atualizações do GitHub Actions, agrupadas |
-
-Os testes ao vivo do sandbox são executados localmente com a configuração `phpunit-sandbox.xml.dist`. O GitHub Actions não acessa o sandbox.
 
 Actions de terceiros são fixadas em SHAs de commit completos, com comentários de versão. A execução
 manual do Release em uma tag válida pode publicar um release no GitHub; apenas o deploy SVN manual é

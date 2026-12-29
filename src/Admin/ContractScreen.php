@@ -91,7 +91,7 @@ final class ContractScreen {
 	/** @param AssinafyClient $client Connected workspace. */
 	private function listing( AssinafyClient $client ): void {
 		$page = isset( $_GET['paged'] ) ? max( 1, absint( wp_unslash( $_GET['paged'] ) ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination.
-		$list = $client->contracts()->list( $page, 25 );
+		$list = $client->contracts()->list( $page, 25, array( 'expand' => 'document' ) );
 		echo '<p>' . esc_html__( 'Track contract dates, renewal terms and related documents in your connected Assinafy workspace. Changes require a plan with contract tracking.', 'assinafy' ) . '</p>';
 		echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '"><input type="hidden" name="page" value="' . esc_attr( self::PAGE ) . '" />';
 		echo '<label for="contract-document">' . esc_html__( 'Document ID', 'assinafy' ) . '</label> <input id="contract-document" name="document" required pattern="[a-fA-F0-9]+" /> ';
@@ -160,7 +160,7 @@ final class ContractScreen {
 			if ( ! is_array( $contract ) || ! is_string( $contract['document_id'] ?? null ) ) {
 				continue;
 			}
-			echo '<tr><td><a href="' . esc_url( self::url( $contract['document_id'] ) ) . '">' . esc_html( self::scalar( $contract['document_name'] ?? $contract['document_id'] ) ) . '</a></td>';
+			echo '<tr><td><a href="' . esc_url( self::url( $contract['document_id'] ) ) . '">' . esc_html( self::scalar( $contract['document']['name'] ?? $contract['document_name'] ?? $contract['document_id'] ) ) . '</a></td>';
 			foreach ( array( $contract['counterparty_name'] ?? $contract['relation_type'] ?? '', $contract['status'] ?? '', $contract['end_date'] ?? '' ) as $value ) {
 				echo '<td>' . esc_html( self::scalar( $value ) ) . '</td>';
 			}
@@ -172,7 +172,8 @@ final class ContractScreen {
 		echo '</tbody></table>';
 	}
 
-	private static function scalar( mixed $value ): string {
+	/** Text for a scalar API value, empty for anything else. */
+	public static function scalar( mixed $value ): string {
 		return is_scalar( $value ) ? (string) $value : '';
 	}
 

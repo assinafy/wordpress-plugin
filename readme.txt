@@ -4,7 +4,7 @@ Tags: electronic-signature, signature, pdf, contracts, woocommerce
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.13.0
+Stable tag: 1.14.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,7 +53,7 @@ Assinafy offers four, and a signer uses one of them:
 
 * **Email** (the default) &mdash; the signer receives a one-time code by email. No credits.
 * **WhatsApp** &mdash; the code arrives over WhatsApp. Requires a phone number and a paid Assinafy plan.
-* **Digital certificate** &mdash; the signer signs with their own ICP-Brasil certificate. Requires a virtual assignment, the Digital Certificate feature on the Assinafy account, and the signer must be alone in their signing step. Collect certificate requests are rejected before they can be charged or invited. The SDK also supports templates without placed signer fields; templates with placed fields are rejected by the API. The signer requires a valid CPF.
+* **Digital certificate** &mdash; the signer signs with their own ICP-Brasil certificate. Requires a virtual assignment, the Digital Certificate feature on the Assinafy account, and the signer must be alone in their signing step. Collect certificate requests are rejected before they can be charged or invited. The SDK also supports templates without placed signer fields; templates with placed fields are rejected by the API. The signer requires a valid CPF or CNPJ.
 * **Biometric** &mdash; `IdDocumentFaceMatchBasic` uses government ID photos and a liveness check on Assinafy's hosted page with explicit signer consent. Requires the account feature and an existing signer with a valid CPF. Certification waits for account approval if identity review is required.
 
 The send screen and WP-CLI send command use email verification. All four methods are available to code that calls the `assinafy_send_document` action or shared send service. DigitalCertificate covers A1 and A3. Certificates and biometric verification allow either Email or WhatsApp notifications.
@@ -112,7 +112,7 @@ No. An hourly job re-checks every open document. The webhook only makes the upda
 
 = Is the webhook endpoint secure? =
 
-The endpoint carries a 32-character secret token generated for this site, compared in constant time. Registration stores the Standard Webhooks signing secret returned on creation, including for OAuth connections. API-key sites can also retrieve it later. With a secret configured, unsigned, stale or unverifiable deliveries are refused. OAuth cannot re-read a lost secret: restore a saved copy or delete and recreate the endpoint. A delivery never writes state from its body: the plugin re-fetches the document from the API.
+The endpoint carries a 32-character secret token generated for this site, compared in constant time. Registration stores the Standard Webhooks signing secret returned on creation, including for OAuth connections. API-key sites can also retrieve it later. With a secret configured, unsigned, stale or unverifiable deliveries are refused. OAuth cannot re-read a lost secret: register the site again to rotate it. A delivery never writes state from its body: the plugin re-fetches the document from the API.
 
 = Does it need WooCommerce? =
 
@@ -146,7 +146,7 @@ Disconnect, and deleting the plugin with "Delete data on uninstall" enabled, rev
 
 What is sent, and when:
 
-* **Testing the connection, or registering the webhook** (when you press either button): your account id. Registering also sends this site's webhook URL and the notification address you type into the field.
+* **Testing the connection, or registering the webhook** (when you press either button): your account id. Registering also sends this site's webhook URL and the site administrator email, which receives delivery failure alerts.
 * **Pricing a request** (immediately before a send): the number of signers and the verification method chosen for each. No file and no personal data.
 * **Sending a document for signature** (when you press Send, when a WooCommerce order is completed, when an enabled form adapter processes an eligible submission, or when the `assinafy_send_document` action fires): the PDF file, the document name, and for every signer their full name, email address and/or WhatsApp number, signing order, verification method, notification method, optional capacity and embedded signing preference, plus your optional message and the deadline.
 * **Checking status** (hourly, on a webhook delivery, when you open a document, and on `wp assinafy sync`): the Assinafy document id.
@@ -160,6 +160,15 @@ Assinafy delivers status notifications back to this site over the webhook endpoi
 Service terms: [Terms of Use](https://www.assinafy.com.br/termos-de-uso) and [Privacy Policy](https://www.assinafy.com.br/politica-de-privacidade).
 
 == Changelog ==
+
+= 1.14.0 =
+
+* Repeat a send after a lost upload response without creating a second document or contact.
+* Keep certificate verification on for Assinafy requests when another plugin turns it off for the site.
+* Test an OAuth connection from the settings screen.
+* Keep open signature requests out of the WordPress trash. Use Cancel, which also deletes the document in Assinafy.
+* Reject a malformed webhook signing secret and keep the saved one.
+* Use PHP SDK 3.7.0.
 
 = 1.13.0 =
 
@@ -318,7 +327,7 @@ Prevents digital-certificate requests that the signer cannot complete from being
 Protects document ownership and privacy state during account changes, concurrent synchronization and deferred sends.
 
 = 1.4.0 =
-Adds biometric verification and signed OAuth webhook registration. Restore or recreate the endpoint if its signing secret is lost.
+Adds biometric verification and signed OAuth webhook registration. Register the site again if its signing secret is lost.
 
 = 1.3.1 =
 Restores the manual revocation notice when disconnecting OAuth after an interrupted token refresh.

@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-24T15:41:37+00:00\n"
-"Project-Id-Version: Assinafy 1.13.0\n"
+"POT-Creation-Date: 2026-12-29T22:14:18+00:00\n"
+"Project-Id-Version: Assinafy 1.14.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/assinafy\n"
 "X-Domain: assinafy\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -21,7 +21,7 @@ msgstr ""
 #: src/Integrations/ElementorAction.php:59
 #: src/Settings.php:271
 #: src/Settings.php:272
-#: src/Settings.php:415
+#: src/Settings.php:421
 msgid "Assinafy"
 msgstr ""
 
@@ -55,7 +55,7 @@ msgstr ""
 #: src/Admin/ContractActions.php:47
 #: src/Admin/ContractScreen.php:70
 #: src/Admin/DocumentActions.php:272
-#: src/Admin/SettingsAjax.php:71
+#: src/Admin/SettingsAjax.php:70
 msgid "Connect the plugin to Assinafy first."
 msgstr ""
 
@@ -345,7 +345,7 @@ msgstr ""
 #: src/Admin/SendScreen.php:160
 #: src/Documents/DocumentPostType.php:248
 #: src/Documents/DocumentPostType.php:251
-#: src/Integrations/WooCommerceProductTab.php:98
+#: src/Integrations/WooCommerceProductTab.php:102
 #: src/PendingSendStore.php:35
 #: src/Privacy.php:157
 msgid "Document"
@@ -405,7 +405,7 @@ msgstr ""
 
 #: src/Admin/DocumentActions.php:247
 #: src/Admin/SettingsAjax.php:58
-#: src/Admin/SettingsAjax.php:121
+#: src/Admin/SettingsAjax.php:117
 msgid "You are not allowed to do that."
 msgstr ""
 
@@ -542,6 +542,10 @@ msgid "Resend invitation to %s"
 msgstr ""
 
 #: src/Admin/DocumentMetaBox.php:427
+msgid "Delete this document from Assinafy? This cannot be undone."
+msgstr ""
+
+#: src/Admin/DocumentMetaBox.php:427
 msgid "Cancel and delete from Assinafy"
 msgstr ""
 
@@ -562,7 +566,7 @@ msgstr ""
 #: src/Admin/SendScreen.php:72
 #: src/Admin/SendScreen.php:148
 #: src/Admin/SendScreen.php:232
-#: src/Integrations/WooCommerceProductTab.php:89
+#: src/Integrations/WooCommerceProductTab.php:93
 msgid "Send for signature"
 msgstr ""
 
@@ -621,12 +625,12 @@ msgid "Signers sharing an order number are invited at the same time. A higher nu
 msgstr ""
 
 #: src/Admin/SendScreen.php:205
-#: src/Settings.php:477
+#: src/Settings.php:483
 msgid "Message to signers"
 msgstr ""
 
 #: src/Admin/SendScreen.php:215
-#: src/Settings.php:465
+#: src/Settings.php:471
 msgid "Signature deadline"
 msgstr ""
 
@@ -698,20 +702,20 @@ msgid "Add a name and a valid, unique email address for every signer."
 msgstr ""
 
 #. translators: %s: Assinafy account name.
-#: src/Admin/SettingsAjax.php:102
+#: src/Admin/SettingsAjax.php:99
 #, php-format
 msgid "Connected to %s."
 msgstr ""
 
-#: src/Admin/SettingsAjax.php:103
+#: src/Admin/SettingsAjax.php:100
 msgid "your account"
 msgstr ""
 
-#: src/Admin/SettingsAjax.php:127
+#: src/Admin/SettingsAjax.php:123
 msgid "Connect the plugin to Assinafy before registering the webhook."
 msgstr ""
 
-#: src/Admin/SettingsAjax.php:147
+#: src/Admin/SettingsAjax.php:143
 msgid "Webhook registered. Assinafy will notify this site as documents progress."
 msgstr ""
 
@@ -807,7 +811,7 @@ msgstr ""
 msgid "Legacy / Sandbox API key"
 msgstr ""
 
-#: src/ConnectionSettings.php:74
+#: src/ConnectionSettings.php:78
 msgid "Test connection"
 msgstr ""
 
@@ -899,7 +903,7 @@ msgid "The Assinafy account cannot cover this signature request."
 msgstr ""
 
 #: src/Documents/DocumentContext.php:77
-#: src/Documents/SendService.php:262
+#: src/Documents/SendService.php:267
 #: src/Documents/StatusSync.php:238
 msgid "This document belongs to a different Assinafy workspace or environment."
 msgstr ""
@@ -1045,72 +1049,76 @@ msgstr ""
 msgid "This document is being updated by another request. Try again."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:169
+#: src/Documents/SendAttempt.php:154
 msgid "The uploaded document id could not be saved. Check the Assinafy account before retrying."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:216
+#: src/Documents/SendAttempt.php:207
 msgid "The WhatsApp number does not match the signer found by email. Check the contact in Assinafy before sending."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:240
+#: src/Documents/SendAttempt.php:231
 msgid "Assinafy returned no valid signer id."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:245
+#: src/Documents/SendAttempt.php:236
 msgid "Signers must resolve to unique Assinafy contacts."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:273
+#: src/Documents/SendAttempt.php:264
 msgid "The previous upload outcome is unknown. Check the Assinafy account before starting a new send with a new idempotency key."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:295
+#: src/Documents/SendAttempt.php:286
 msgid "This record already mirrors a document. Start a new send without post_id to keep its signature history."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:309
-msgid "The local document record could not be created. Nothing was uploaded."
-msgstr ""
-
-#: src/Documents/SendAttempt.php:315
+#: src/Documents/SendAttempt.php:294
 msgid "The integration source could not be saved. Nothing was uploaded."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:321
+#: src/Documents/SendAttempt.php:301
 msgid "The send reservation could not be saved. Nothing was uploaded."
 msgstr ""
 
-#: src/Documents/SendAttempt.php:335
+#: src/Documents/SendAttempt.php:324
+msgid "The local document record could not be created. Nothing was uploaded."
+msgstr ""
+
+#: src/Documents/SendAttempt.php:339
 msgid "Upload returned no valid document id. Check the Assinafy account before retrying."
 msgstr ""
 
-#: src/Documents/SendService.php:179
+#: src/Documents/SendService.php:184
 msgid "Connect the plugin to Assinafy before sending a document."
 msgstr ""
 
-#: src/Documents/SendService.php:252
+#: src/Documents/SendService.php:257
 msgid "This request was already sent and its document record is in the trash. Restore the record, or use a new idempotency key to send again."
 msgstr ""
 
-#: src/Documents/SendService.php:297
+#: src/Documents/SendService.php:302
 msgid "The signature deadline must be a valid date at least one hour in the future."
 msgstr ""
 
-#: src/Documents/SendService.php:350
+#: src/Documents/SendService.php:355
 msgid "This document is already being sent. Wait for the first attempt to finish."
 msgstr ""
 
-#: src/Documents/SendService.php:372
+#: src/Documents/SendService.php:377
 msgid "Only PDF attachments can be sent for signature."
 msgstr ""
 
-#: src/Documents/SendService.php:383
+#: src/Documents/SendService.php:388
 msgid "The selected attachment has no file on disk."
 msgstr ""
 
-#: src/Documents/SendService.php:395
+#: src/Documents/SendService.php:400
 msgid "Choose a PDF to send: pass either attachment_id or file_path."
+msgstr ""
+
+#: src/Documents/SendService.php:406
+msgid "Only PDF files can be sent for signature."
 msgstr ""
 
 #: src/Documents/Signers.php:50
@@ -1247,15 +1255,15 @@ msgstr ""
 msgid "Choose an accessible PDF from this site before enabling the Assinafy form action."
 msgstr ""
 
-#: src/Integrations/Hook.php:219
+#: src/Integrations/Hook.php:218
 msgid "assinafy_send_document expects one array argument."
 msgstr ""
 
-#: src/Integrations/Hook.php:231
+#: src/Integrations/Hook.php:230
 msgid "assinafy_send_document needs either a file_path or an attachment_id."
 msgstr ""
 
-#: src/Integrations/Hook.php:238
+#: src/Integrations/Hook.php:237
 msgid "assinafy_send_document needs at least one signer."
 msgstr ""
 
@@ -1280,27 +1288,27 @@ msgstr ""
 msgid "Assinafy: signature request for \"%1$s\" failed — %2$s. Re-completing the order will try again."
 msgstr ""
 
-#: src/Integrations/WooCommerceProductTab.php:55
+#: src/Integrations/WooCommerceProductTab.php:59
 msgid "Signature"
 msgstr ""
 
-#: src/Integrations/WooCommerceProductTab.php:90
+#: src/Integrations/WooCommerceProductTab.php:94
 msgid "Request a signature from the customer when an order containing this product is completed."
 msgstr ""
 
-#: src/Integrations/WooCommerceProductTab.php:99
+#: src/Integrations/WooCommerceProductTab.php:103
 msgid "The PDF the customer signs. Upload it to the media library first."
 msgstr ""
 
-#: src/Integrations/WooCommerceProductTab.php:109
+#: src/Integrations/WooCommerceProductTab.php:113
 msgid "Message"
 msgstr ""
 
-#: src/Integrations/WooCommerceProductTab.php:110
+#: src/Integrations/WooCommerceProductTab.php:114
 msgid "Shown in the invitation. Leave empty to use the default from the Assinafy settings."
 msgstr ""
 
-#: src/Integrations/WooCommerceProductTab.php:214
+#: src/Integrations/WooCommerceProductTab.php:218
 msgid "— Select a PDF —"
 msgstr ""
 
@@ -1308,57 +1316,57 @@ msgstr ""
 msgid "Could not start the Assinafy connection. Try again."
 msgstr ""
 
-#: src/OAuthConnection.php:118
+#: src/OAuthConnection.php:117
 msgid "Assinafy could not complete the connection. Try again."
 msgstr ""
 
-#: src/OAuthConnection.php:124
+#: src/OAuthConnection.php:123
 msgid "Assinafy is connected with OAuth."
 msgstr ""
 
-#: src/OAuthConnection.php:125
+#: src/OAuthConnection.php:124
 msgid "Assinafy is connected, but the previous workspace could not be revoked. Revoke it in Assinafy Connected Apps."
 msgstr ""
 
-#: src/OAuthConnection.php:152
+#: src/OAuthConnection.php:162
 msgid "The Assinafy connection expired or was invalid. Try again."
 msgstr ""
 
-#: src/OAuthConnection.php:164
+#: src/OAuthConnection.php:174
 msgid "The Assinafy connection code was invalid. Try again."
 msgstr ""
 
-#: src/OAuthConnection.php:176
+#: src/OAuthConnection.php:186
 msgid "Assinafy has been disconnected."
 msgstr ""
 
-#: src/OAuthConnection.php:177
+#: src/OAuthConnection.php:187
 msgid "This site is disconnected, but Assinafy could not confirm revocation. Revoke the app in Assinafy Connected Apps."
 msgstr ""
 
-#: src/OAuthConnection.php:178
+#: src/OAuthConnection.php:188
 msgid "Assinafy could not remove the connection from this site. Try again."
 msgstr ""
 
-#: src/OAuthConnection.php:179
+#: src/OAuthConnection.php:189
 #: src/OAuthTokens.php:134
 msgid "Assinafy is renewing the connection. Try again shortly."
 msgstr ""
 
-#: src/OAuthConnection.php:234
-#: src/Settings.php:408
+#: src/OAuthConnection.php:244
+#: src/Settings.php:414
 msgid "You are not allowed to manage Assinafy settings."
 msgstr ""
 
-#: src/OAuthConnection.php:241
+#: src/OAuthConnection.php:251
 msgid "OAuth is available in Production. Sandbox still uses an API key."
 msgstr ""
 
-#: src/OAuthConnection.php:244
+#: src/OAuthConnection.php:254
 msgid "The Assinafy WordPress OAuth app is awaiting registration."
 msgstr ""
 
-#: src/OAuthConnection.php:247
+#: src/OAuthConnection.php:257
 msgid "Connect from an HTTPS WordPress admin page."
 msgstr ""
 
@@ -1452,61 +1460,65 @@ msgstr ""
 msgid "This page has expired. Reload it and try again."
 msgstr ""
 
-#: src/Settings.php:447
+#: src/Settings.php:388
+msgid "The webhook signing secret was not saved. Paste the complete value, starting with whsec_."
+msgstr ""
+
+#: src/Settings.php:453
 msgid "Recent activity"
 msgstr ""
 
-#: src/Settings.php:461
+#: src/Settings.php:467
 msgid "Defaults"
 msgstr ""
 
-#: src/Settings.php:471
+#: src/Settings.php:477
 msgid "days"
 msgstr ""
 
-#: src/Settings.php:472
+#: src/Settings.php:478
 msgid "Zero sends no deadline."
 msgstr ""
 
-#: src/Settings.php:486
+#: src/Settings.php:492
 msgid "Capability required to send"
 msgstr ""
 
 #. translators: %s: default capability name.
-#: src/Settings.php:496
+#: src/Settings.php:502
 #, php-format
 msgid "Defaults to %s, which administrators and editors are granted on activation."
 msgstr ""
 
-#: src/Settings.php:513
+#: src/Settings.php:519
 msgid "Data"
 msgstr ""
 
-#: src/Settings.php:516
+#: src/Settings.php:522
 msgid "On uninstall"
 msgstr ""
 
-#: src/Settings.php:521
+#: src/Settings.php:527
 msgid "Delete the plugin settings and document records when the plugin is deleted"
 msgstr ""
 
-#: src/Settings.php:523
+#: src/Settings.php:529
 msgid "Documents already sent stay in your Assinafy account either way."
 msgstr ""
 
-#: src/Settings.php:537
+#: src/Settings.php:543
 msgid "Nothing logged yet."
 msgstr ""
 
-#: src/Settings.php:543
+#: src/Settings.php:549
 msgid "When"
 msgstr ""
 
-#: src/Settings.php:544
+#: src/Settings.php:550
 msgid "Event"
 msgstr ""
 
-#: src/Settings.php:545
+#: src/Settings.php:551
 msgid "Detail"
 msgstr ""
 

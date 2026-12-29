@@ -2,7 +2,7 @@
 
 *[Leia em português](README.md) · English*
 
-Version 0.1.0. A separate WordPress add-on for Assinafy and Contact Form 7. It sends one existing Media Library PDF to the mapped signer after Contact Form 7 reports a successful submission.
+A separate WordPress add-on for Assinafy and Contact Form 7. It sends one existing Media Library PDF to the mapped signer after Contact Form 7 reports a successful submission.
 
 Requires WordPress 6.8+, PHP 8.2+, the Assinafy core plugin and Contact Form 7. The real-host tests use Contact Form 7 6.1.7. There are no bundled dependencies or JavaScript build steps.
 
@@ -38,7 +38,7 @@ The stable key contains the form ID, receipt ID and attachment ID. Repeated call
 
 Open **Assinafy → Documents** to inspect a request. Core owns the signing links, status, downloads, errors, webhook updates and reconciliation.
 
-A failed attempt with usable retained signer details exposes **Retry original request** in the document sidebar to users with `assinafy_manage`, `assinafy_send` and permission to edit both the document receipt and originating contact form. This nonce-protected POST uses the original PDF selection, invitation, source and key; it does not resubmit the contact form or accept replacement signer data from the browser. Keep the selected PDF and contact form available until the request completes. Core recovery reuses a known upload and refuses to bypass an unknown upload outcome.
+A failed attempt with usable retained signer details exposes **Retry original request** in the document sidebar to users with `assinafy_manage`, `assinafy_send` and permission to edit both the document receipt and originating contact form. This nonce-protected POST uses the original PDF selection, invitation, source and key; it does not resubmit the contact form or accept replacement signer data from the browser. Keep the selected PDF and contact form available until the request completes. Core recovery reuses the first upload, even when its response was lost.
 
 Successful sends remove the add-on's retry configuration. Trashed receipts, deleted originating contact forms, and erased or missing signer details cannot retry. There is no automatic retry queue, PDF generation, payment gating, additional email template, or dependency on Flamingo.
 

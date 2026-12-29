@@ -7,6 +7,33 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-29
+
+### Added
+
+- Bundle PHP SDK 3.7.0 with idempotency keys for document uploads and contact creation.
+- Send an idempotency key kept by each site when uploading a PDF and creating a contact, so a retry after a lost response returns the first document and contact.
+- Show **Test connection** for OAuth connections.
+- Ask for confirmation before cancelling a request and deleting its document.
+- Show document names in the contract list.
+
+### Changed
+
+- Keep open signature requests out of the native WordPress trash. Cancel deletes the document in Assinafy first; records that no longer sync can still be trashed.
+- Require `assinafy_send` to edit a document record through WordPress's forms or XML-RPC. Viewing still needs only `assinafy_view`.
+- Limit `wp assinafy contract list --per-page` to 50, the API maximum.
+
+### Fixed
+
+- Keep TLS certificate verification on for Assinafy requests when a site-wide filter disables it.
+- Refuse Word and OpenDocument files passed as `file_path` before any request.
+- Refuse deadlines after the latest date the API accepts before uploading.
+- Report one result per send when a result listener throws.
+- Keep the stored webhook signing secret when the submitted value is malformed.
+- Revoke a first OAuth grant that cannot be stored.
+- Create a new record when a send runs while another document is open on screen.
+- Hide the WooCommerce **Signature** tab from users who cannot send documents.
+
 ## [1.13.0] - 2026-12-24
 
 ### Added

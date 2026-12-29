@@ -23,9 +23,8 @@ use Assinafy\WP\Log;
  *
  * Each test asserts the method, the exact URI the transport builds onto the configured base
  * URL — account segment and query string included — the request body field by field, and the
- * local state the real success response produces. The response bodies are the captures from
- * the live sandbox in `probe-documents.md`, `probe-signatures.md` and `probe-templates.md`,
- * with addresses replaced by `example.com`.
+ * local state the real success response produces. The response bodies are API
+ * examples with `example.com` addresses.
  *
  * The fake answers an unqueued request with a 500 naming the URL, so a call that addresses a
  * path this file did not queue fails rather than passing on a response it was never given.
@@ -35,12 +34,12 @@ use Assinafy\WP\Log;
 final class ApiContractTest extends AssinafyTestCase {
 
 	/**
-	 * Document id from the live capture in `probe-documents.md` §5.
+	 * Document id used by the API response examples.
 	 */
 	private const DOCUMENT_ID = '104618b275d321f5de22240ebfda';
 
 	/**
-	 * Assignment id from the end-to-end capture in `probe-signatures.md` §3.
+	 * Assignment id used by the API response examples.
 	 */
 	private const ASSIGNMENT_ID = '1a09c15990f0144256b98ff38aa';
 
@@ -149,9 +148,8 @@ final class ApiContractTest extends AssinafyTestCase {
 	/**
 	 * `GET /documents/{documentId}` — the read every sync and every post-action resync makes.
 	 *
-	 * Not account-scoped: the document id alone addresses it. The capture is the one in
-	 * `probe-documents.md` §5, extended with the expanded `assignment` that route returns
-	 * once one exists, because that is the only shape the mirror hydrates from.
+	 * Not account-scoped: the document id alone addresses it. The response carries the
+	 * expanded `assignment` that route returns once one exists, because that is the only shape the mirror hydrates from.
 	 */
 	public function test_documents_get(): void {
 		$this->fake_response(

@@ -40,4 +40,10 @@ final class DeadlineTest extends TestCase {
 		$this->assertSame( '', Deadline::parse( 'next Friday' ) );
 		$this->assertSame( '', Deadline::parse( '2026-02-30' ) );
 	}
+
+	/** The API accepts no expiry after 2106-02-07T06:28:15Z. */
+	public function test_a_day_beyond_the_api_limit_is_refused(): void {
+		$this->assertSame( '2106-02-06T23:59:59Z', Deadline::parse( '2106-02-06' ) );
+		$this->assertSame( '', Deadline::parse( '2106-02-07' ) );
+	}
 }

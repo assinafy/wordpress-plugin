@@ -288,8 +288,7 @@ final class Privacy {
 	 * @param int    $post_id Local document post id.
 	 * @param string $email   Address to match.
 	 *
-	 * @return array<string, mixed>|null The entry, or null when the record only matched the
-	 *                                   substring search.
+	 * @return array<string, mixed>|null The entry, or null when the record has none for it.
 	 */
 	private function signer_of( int $post_id, string $email ): ?array {
 		foreach ( $this->records->signers( $post_id ) as $signer ) {

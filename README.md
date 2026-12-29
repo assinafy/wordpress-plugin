@@ -13,11 +13,11 @@ Gerencie termos contratuais, aditivos, renovações e encerramento pelo admin ou
 
 Instale o ZIP da versão em **Plugins → Adicionar novo → Enviar plugin** e ative-o.
 Um checkout do código-fonte precisa de `composer install` para gerar `vendor-prefixed`; o ZIP já inclui as dependências de execução.
-O plugin usa o HTTP nativo do WordPress com o PHP SDK 3.6.0. PHP tem períodos de suporte ativo e de segurança, sem uma edição LTS separada.
+O plugin usa o HTTP nativo do WordPress com o PHP SDK 3.7.0. PHP tem períodos de suporte ativo e de segurança, sem uma edição LTS separada.
 
 ## Conectar
 
-1. Abra **Assinafy → Configurações** e selecione OAuth.
+1. Abra **Assinafy → Configurações** e selecione **Conectar ao Assinafy**.
 2. Use o cliente público existente para abrir a autorização da Assinafy. Entre e escolha um workspace.
 3. Autorize `account:read documents:read documents:write webhooks:write offline_access`.
 4. Cole o código temporário na página do mesmo administrador em até 60 segundos.
@@ -30,13 +30,13 @@ Mantenha credenciais no servidor. Campos de segredo em branco preservam o valor 
 
 1. Escolha um PDF legível em **Assinafy → Enviar para assinatura**, informe nomes/e-mails e, opcionalmente, mensagem e prazo. Hooks, CLI e adaptadores habilitados usam o mesmo serviço.
 2. Valide PDF, contatos, combinação de verificação/notificação, ordem contínua das etapas e prazo antes das requisições.
-3. Reserve um recibo local da solicitação. Localize os signatários existentes ou crie os contatos ausentes, envie o PDF e persista seu ID remoto.
+3. Localize os signatários existentes ou crie os contatos ausentes. Reserve um recibo local da solicitação, envie o PDF e persista seu ID remoto.
 4. Estime o custo da atribuição. Falha na estimativa ou saldo insuficiente preserva o upload e retorna um registro recuperável; tente novamente quando a estimativa estiver disponível ou após abastecer o workspace.
 5. Crie a atribuição virtual com métodos de verificação, canais de notificação e etapas explícitos. A API envia os convites.
 6. Os signatários concluem o fluxo hospedado da Assinafy. E-mail/WhatsApp usam códigos; certificados ficam com seus titulares; biometria coleta consentimento, fotos do documento e prova de vida na Assinafy.
 7. Webhooks autenticados e reconciliação horária consultam o estado oficial. A revisão de identidade pode adiar a certificação mesmo depois da assinatura.
 8. Acompanhe o progresso e baixe os artefatos disponíveis: original, certificado, página de certificação, PAdES ou pacote, por links protegidos por permissões.
-9. Renomeie apenas antes da atribuição; reenvie, prorrogue ou exclua conforme permitido pela API. Retome operações parciais conhecidas sem repetir um upload de resultado incerto.
+9. Renomeie apenas antes da atribuição; reenvie, prorrogue ou exclua conforme permitido pela API. Repita um envio que falhou com a mesma chave: ele continua no mesmo registro, sem criar um segundo documento.
 
 No `expires_at` de hooks/SDK, prazos somente com data terminam às 23:59 UTC. Os controles nativos enviam 23:59:59 UTC explicitamente. Data/hora sem fuso usa UTC; deslocamentos explícitos são preservados.
 Veja [payloads e estados de recuperação](docs/document-flow.md) e [exemplos avançados de hooks](docs/user-guide.md#5-pontos-de-extensão).
@@ -107,8 +107,6 @@ bash bin/build-addons.sh
 ```
 
 O [guia de desenvolvimento](docs/user-guide.md#11-desenvolvimento) descreve fixtures dos hosts e execução multisite.
-Testes ao vivo usam `phpunit-sandbox.xml.dist` com credenciais em variáveis de ambiente.
-Produção exige `ASSINAFY_LIVE_PRODUCTION=1` explícito e autorização para criar/excluir PDFs e termos contratuais descartáveis.
-Esses testes nunca criam atribuições nem alteram configurações do workspace. Assinaturas concluídas exigem destinatários consentidos e os respectivos recursos de teste.
+Assinaturas concluídas exigem destinatários consentidos e os respectivos recursos de teste.
 
 GPL-2.0-or-later. Veja [LICENSE](LICENSE).

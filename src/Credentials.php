@@ -92,8 +92,8 @@ final class Credentials {
 	}
 
 	/**
-	 * Whether production requests use OAuth. Sandbox keeps its legacy API-key path;
-	 * disconnecting production cannot silently reactivate a production API key.
+	 * Whether requests use OAuth. Other environments keep their API key;
+	 * disconnecting cannot silently reactivate a production API key.
 	 */
 	public function uses_oauth(): bool {
 		return 'oauth' === (string) get_option( self::OPTION_AUTH_MODE, '' )

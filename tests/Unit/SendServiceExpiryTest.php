@@ -87,4 +87,11 @@ final class SendServiceExpiryTest extends TestCase {
 			'expires_at' => $expires_at,
 		);
 	}
+
+	public function test_an_expiry_beyond_the_api_limit_is_rejected_before_upload(): void {
+		$result = $this->service()->send( $this->args( '2106-02-07T06:28:16Z' ) );
+
+		$this->assertInstanceOf( \WP_Error::class, $result );
+		$this->assertSame( 'assinafy_invalid_expiry', $result->get_error_code() );
+	}
 }

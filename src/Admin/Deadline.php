@@ -11,6 +11,8 @@ namespace Assinafy\WP\Admin;
 
 defined( 'ABSPATH' ) || exit;
 
+use Assinafy\WP\Documents\SendService;
+
 /**
  * Turns the `YYYY-MM-DD` an `<input type="date">` posts into the API's `expires_at`.
  *
@@ -25,7 +27,7 @@ final class Deadline {
 	 *
 	 * A date is usable only when it parses, names a real calendar day, and its last second is
 	 * still at least an hour away; anything else is refused because the API rejects an expiry
-	 * less than one hour in the future.
+	 * less than one hour in the future or after {@see SendService::MAX_EXPIRY}.
 	 *
 	 * The instant is the last second of the day rather than midnight: a signer given until
 	 * the 31st has the whole of the 31st.
@@ -45,7 +47,7 @@ final class Deadline {
 
 		$end_of_day = strtotime( $expires_on . ' 23:59:59 UTC' );
 
-		if ( false === $end_of_day || $end_of_day <= time() + HOUR_IN_SECONDS ) {
+		if ( false === $end_of_day || $end_of_day <= time() + HOUR_IN_SECONDS || $end_of_day > SendService::MAX_EXPIRY ) {
 			return '';
 		}
 

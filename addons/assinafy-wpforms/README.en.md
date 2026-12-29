@@ -2,9 +2,9 @@
 
 *[Leia em português](README.md) · English*
 
-A separate WordPress plugin that requests a signature on an existing Media Library PDF after WPForms accepts a valid, non-spam submission. Version 0.1.0 supports one signer mapped from a Name or Single Line Text field and an Email field. Assinafy core handles account credentials, API transport, document status, signing links, downloads and WordPress privacy tools.
+A separate WordPress plugin that requests a signature on an existing Media Library PDF after WPForms accepts a valid, non-spam submission. It supports one signer mapped from a Name or Single Line Text field and an Email field. Assinafy core handles account credentials, API transport, document status, signing links, downloads and WordPress privacy tools.
 
-Requires WordPress 6.8+, PHP 8.2+, Assinafy 1.0.0+ and WPForms Lite or Pro 1.9.8.1+. Real-host integration tests use official **WPForms Lite 2.0.1.1**. Pro entry-ID behavior is tested through the documented callback contract only; a licensed Pro installation and its paid features have not been tested. The plugin dependency header requires Assinafy; WPForms is checked at runtime so installing Pro does not also require Lite.
+Requires WordPress 6.8+, PHP 8.2+, Assinafy 1.0.0+ and WPForms Lite or Pro 1.9.8.1+. Real-host integration tests use official **WPForms Lite 2.0.6**. Pro entry-ID behavior is tested through the documented callback contract only; a licensed Pro installation and its paid features have not been tested. The plugin dependency header requires Assinafy; WPForms is checked at runtime so installing Pro does not also require Lite.
 
 ## Setup
 

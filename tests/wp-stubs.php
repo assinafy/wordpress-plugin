@@ -376,6 +376,16 @@ if ( ! function_exists( 'add_action' ) ) {
 	 */
 	$GLOBALS['wp_stub_actions'] = array();
 
+	/** Filters share the action registry, as in WordPress. */
+	function add_filter( string $hook, callable $callback, int $priority = 10, int $accepted_args = 1 ): bool {
+		return add_action( $hook, $callback, $priority, $accepted_args );
+	}
+
+	/** Remove a stubbed filter. */
+	function remove_filter( string $hook, callable $callback, int $priority = 10 ): bool {
+		return remove_action( $hook, $callback, $priority );
+	}
+
 	/**
 	 * @param string   $hook          Hook name.
 	 * @param callable $callback      Callback.

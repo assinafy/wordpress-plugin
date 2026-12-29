@@ -818,12 +818,7 @@ final class SendServiceTest extends AssinafyTestCase {
 		$this->assertSame( self::SOURCE, $this->records->source( $post_id ) );
 		$this->assertSame( '', $this->records->last_error( $post_id ) );
 		$this->assertCount( 1, array_filter( $this->requests, static fn( array $request ): bool => str_contains( $request['url'], '/accounts/' . self::ACCOUNT_ID . '/documents' ) ) );
-		$keys = array();
-		foreach ( $this->requests as $request ) {
-			if ( str_ends_with( $request['url'], '/assignments' ) ) {
-				$keys[] = $request['args']['headers']['Idempotency-Key'] ?? null;
-			}
-		}
+		$keys = $this->sent_keys( '/assignments' );
 		$this->assertCount( 2, $keys );
 		$this->assertNotEmpty( $keys[0] );
 		$this->assertSame( $keys[0], $keys[1], 'A retry must recover the first assignment instead of requesting another.' );
@@ -867,9 +862,9 @@ final class SendServiceTest extends AssinafyTestCase {
 	}
 
 	/**
-	 * A missing upload response is uncertain; a blind retry could consume a second document.
+	 * A lost upload response is recovered by repeating the request with the same key.
 	 */
-	public function test_unknown_upload_outcome_stays_blocked_after_transient_expiry(): void {
+	public function test_lost_upload_response_is_recovered_with_the_same_key(): void {
 		$this->fake_successful_send();
 		$this->fake_response(
 			'/accounts/' . self::ACCOUNT_ID . '/documents',
@@ -882,13 +877,132 @@ final class SendServiceTest extends AssinafyTestCase {
 		$args   = $this->args( array( 'idempotency_key' => 'lost-upload-response' ) );
 		$failed = $this->service->send( $args );
 		$this->assertInstanceOf( WP_Error::class, $failed );
-		$this->assertGreaterThan( 0, $failed->get_error_data()['post_id'] );
-		delete_transient( $this->supplied_lock( 'lost-upload-response' ) );
+		$post_id = $failed->get_error_data()['post_id'];
+
+		$this->fake_successful_send();
+		$this->assertSame( $post_id, $this->service->send( $args ) );
+		$this->assertSame( self::ASSIGNMENT_ID, $this->records->assignment_id( $post_id ) );
+		$keys = $this->sent_keys( '/accounts/' . self::ACCOUNT_ID . '/documents' );
+		$this->assertCount( 2, $keys );
+		$this->assertNotEmpty( $keys[0] );
+		$this->assertSame( $keys[0], $keys[1], 'Both uploads must carry the same key, so the API returns the first document.' );
+	}
+
+	/** Sites sharing a workspace can use the same caller key, such as an order number. */
+	public function test_equal_caller_keys_on_separate_records_upload_separate_documents(): void {
+		$this->fake_successful_send();
+		$args = $this->args( array( 'idempotency_key' => 'wc-order-15-attachment-3' ) );
+		wp_delete_post( $this->service->send( $args ), true );
+		delete_transient( $this->supplied_lock( 'wc-order-15-attachment-3' ) );
+		$this->assertIsInt( $this->service->send( $args ) );
+
+		$keys = $this->sent_keys( '/accounts/' . self::ACCOUNT_ID . '/documents' );
+		$this->assertCount( 2, $keys );
+		$this->assertNotSame( $keys[0], $keys[1] );
+	}
+
+	/** A record given to another send must not return the document of the first one. */
+	public function test_another_send_on_an_empty_record_uses_another_upload_key(): void {
+		$this->fake_successful_send();
+		$this->fake_response( '/accounts/' . self::ACCOUNT_ID . '/documents', 503, array( 'status' => 503 ) );
+		$args            = $this->args( array( 'idempotency_key' => 'first-send' ) );
+		$args['post_id'] = $this->service->send( $args )->get_error_data()['post_id'];
+		$this->fake_successful_send();
+		$args['idempotency_key'] = 'second-send';
+		$this->assertSame( $args['post_id'], $this->service->send( $args ) );
+
+		$keys = $this->sent_keys( '/accounts/' . self::ACCOUNT_ID . '/documents' );
+		$this->assertCount( 2, $keys );
+		$this->assertNotSame( $keys[0], $keys[1] );
+	}
+
+	/** Version 1.13 stored a flag, not a key, after an upload the API refused. */
+	public function test_an_upload_refused_before_keys_existed_can_run_again(): void {
+		$this->fake_successful_send();
+		$this->fake_response( '/accounts/' . self::ACCOUNT_ID . '/documents', 429, array( 'status' => 429 ) );
+		$args    = $this->args( array( 'idempotency_key' => 'refused-before-keys' ) );
+		$post_id = $this->service->send( $args )->get_error_data()['post_id'];
+		update_post_meta( $post_id, '_assinafy_upload_refused', '1' );
+		$this->fake_successful_send();
+		$this->assertSame( $post_id, $this->service->send( $args ) );
+
+		$keys = $this->sent_keys( '/accounts/' . self::ACCOUNT_ID . '/documents' );
+		$this->assertTrue( wp_is_uuid( (string) $keys[1] ) );
+	}
+
+	/** An upload sent without a key, by an earlier version, is never repeated blindly. */
+	public function test_unknown_upload_without_a_key_stays_blocked(): void {
+		$this->fake_successful_send();
+		$this->fake_response( '/accounts/' . self::ACCOUNT_ID . '/documents', 503, array( 'status' => 503 ) );
+		$args    = $this->args( array( 'idempotency_key' => 'unkeyed-upload' ) );
+		$post_id = $this->service->send( $args )->get_error_data()['post_id'];
+		update_post_meta( $post_id, '_assinafy_upload_refused', '0' );
 		$requests = count( $this->requests );
-		$retry    = $this->service->send( $args );
+
+		$retry = $this->service->send( $args );
 		$this->assertInstanceOf( WP_Error::class, $retry );
 		$this->assertStringContainsString( 'outcome is unknown', $retry->get_error_message() );
-		$this->assertCount( $requests, $this->requests, 'An uncertain upload is never retried automatically.' );
+		$this->assertCount( $requests, $this->requests );
+	}
+
+	/** A contact without an email cannot be looked up, so its key prevents a duplicate on retry. */
+	public function test_phone_only_contact_is_created_with_a_stable_key(): void {
+		$this->fake_successful_send();
+		$this->fake_response(
+			'/accounts/' . self::ACCOUNT_ID . '/signers',
+			200,
+			array(
+				'status' => 200,
+				'data'   => array( 'id' => self::SIGNER_ID ),
+			)
+		);
+		$this->fake_response( '/accounts/' . self::ACCOUNT_ID . '/documents', 503, array( 'status' => 503 ) );
+		$args = $this->args(
+			array(
+				'idempotency_key' => 'phone-only',
+				'signers'         => array(
+					array(
+						'name'  => 'Jane Doe',
+						'phone' => '+5548999990000',
+					),
+				),
+			)
+		);
+		$this->service->send( $args );
+		$this->fake_successful_send();
+		$this->assertIsInt( $this->service->send( $args ) );
+		$args['signers'][0]['phone'] = '+5548999990001';
+		$args['idempotency_key']     = 'phone-only-corrected';
+		$this->assertIsInt( $this->service->send( $args ) );
+
+		$keys = $this->sent_keys( '/signers' );
+		$this->assertCount( 3, $keys );
+		$this->assertNotEmpty( $keys[0] );
+		$this->assertSame( $keys[0], $keys[1] );
+		$this->assertNotSame( $keys[0], $keys[2] );
+
+		// Another site has other salts, so the same request there names another contact.
+		$other_site = static fn( string $salt ): string => 'other-site' . $salt;
+		add_filter( 'salt', $other_site );
+		wp_delete_post( ( new DocumentIndex() )->find_by_send_key( $this->supplied_lock( 'phone-only-corrected' ) ), true );
+		delete_transient( $this->supplied_lock( 'phone-only-corrected' ) );
+		$this->assertIsInt( $this->service->send( $args ) );
+		remove_filter( 'salt', $other_site );
+		$this->assertNotSame( $keys[2], $this->sent_keys( '/signers' )[3] );
+	}
+
+	/**
+	 * Idempotency keys of the POST requests to one route, oldest first.
+	 *
+	 * @param string $path End of the request URL.
+	 * @return array<int, string|null>
+	 */
+	private function sent_keys( string $path ): array {
+		$sent = array_filter(
+			$this->requests,
+			static fn( array $request ): bool => 'POST' === $request['args']['method'] && str_ends_with( $request['url'], $path )
+		);
+		return array_values( array_map( static fn( array $request ): ?string => $request['args']['headers']['Idempotency-Key'] ?? null, $sent ) );
 	}
 
 	/**
@@ -912,32 +1026,6 @@ final class SendServiceTest extends AssinafyTestCase {
 		$this->fake_successful_send();
 		$this->assertSame( $post_id, $this->service->send( $args ) );
 		$this->assertSame( self::ASSIGNMENT_ID, $this->records->assignment_id( $post_id ) );
-	}
-
-	/** An upload that never left this server can be repeated; a later lost response cannot. */
-	public function test_unsent_upload_can_be_repeated_until_the_outcome_is_unknown(): void {
-		$this->fake_successful_send();
-		$args    = $this->args( array( 'idempotency_key' => 'unsent-upload' ) );
-		$message = 'cURL error 6: Could not resolve host';
-		$fail    = static function ( $response, array $request, string $url ) use ( &$message ) {
-			return str_ends_with( $url, '/documents' ) ? new WP_Error( 'http_request_failed', $message ) : $response;
-		};
-		add_filter( 'pre_http_request', $fail, 99, 3 );
-		try {
-			$first   = $this->service->send( $args );
-			$message = 'cURL error 28: Operation timed out';
-			$second  = $this->service->send( $args );
-		} finally {
-			remove_filter( 'pre_http_request', $fail, 99 );
-		}
-		$this->assertInstanceOf( WP_Error::class, $first );
-		$this->assertInstanceOf( WP_Error::class, $second );
-		$this->assertStringNotContainsString( 'outcome is unknown', $second->get_error_message() );
-		$this->assertSame( $first->get_error_data(), $second->get_error_data() );
-
-		$third = $this->service->send( $args );
-		$this->assertInstanceOf( WP_Error::class, $third );
-		$this->assertStringContainsString( 'outcome is unknown', $third->get_error_message() );
 	}
 
 	/** A cancelled document is never reported as a new signature request. */
@@ -1336,5 +1424,78 @@ final class SendServiceTest extends AssinafyTestCase {
 				),
 			)
 		);
+	}
+
+	/** The plugin sends existing PDFs; other formats the API converts are refused locally. */
+	public function test_a_word_file_is_refused_before_any_request(): void {
+		$file = get_temp_dir() . 'assinafy-contract.docx';
+		file_put_contents( $file, 'PK word document' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Disposable local fixture.
+		try {
+			$result = $this->service->send(
+				array(
+					'file_path' => $file,
+					'signers'   => array(
+						array(
+							'name'  => 'Jane Example',
+							'email' => 'jane@example.com',
+						),
+					),
+				)
+			);
+		} finally {
+			wp_delete_file( $file );
+		}
+		$this->assertInstanceOf( WP_Error::class, $result );
+		$this->assertSame( 'assinafy_not_a_pdf', $result->get_error_code() );
+		$this->assertSame( array(), $this->requests );
+	}
+
+	/** Site-wide filters that disable certificate checks do not apply to Assinafy requests. */
+	public function test_other_plugins_cannot_disable_tls_verification(): void {
+		$insecure = static fn( array $args ): array => array( 'sslverify' => false ) + $args;
+		$seen     = array();
+		$inspect  = static function ( mixed $preempt, array $args, string $url ) use ( &$seen ): mixed {
+			$seen[] = array( $args['sslverify'], apply_filters( 'https_ssl_verify', $args['sslverify'], $url ), apply_filters( 'https_ssl_verify', true, 'https://example.com/' ) );
+			return $preempt;
+		};
+		add_filter( 'http_request_args', $insecure );
+		add_filter( 'https_ssl_verify', '__return_false' );
+		add_filter( 'pre_http_request', $inspect, 1, 3 );
+		try {
+			$this->service->send( $this->args() );
+		} finally {
+			remove_filter( 'http_request_args', $insecure );
+			remove_filter( 'https_ssl_verify', '__return_false' );
+			remove_filter( 'pre_http_request', $inspect, 1 );
+		}
+
+		$this->assertNotEmpty( $seen );
+		$this->assertTrue( $seen[0][0] );
+		$this->assertStringEndsWith( 'ca-bundle.crt', (string) $seen[0][1] );
+		$this->assertFalse( $seen[0][2], 'Requests to other hosts keep the site configuration.' );
+	}
+
+	/** A document open on screen is not the record a new send writes to. */
+	public function test_a_send_ignores_the_global_post(): void {
+		$this->fake_successful_send();
+		$open            = $this->create_document( '104618d0d63884bc446c534e5ff5' );
+		$GLOBALS['post'] = get_post( $open );
+		try {
+			$this->service->send( $this->args() );
+		} finally {
+			unset( $GLOBALS['post'] );
+		}
+
+		$created = array_diff(
+			get_posts(
+				array(
+					'post_type'   => DocumentPostType::POST_TYPE,
+					'fields'      => 'ids',
+					'numberposts' => -1,
+				)
+			),
+			array( $open )
+		);
+		$this->assertCount( 1, $created );
 	}
 }

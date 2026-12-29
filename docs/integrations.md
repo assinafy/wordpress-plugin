@@ -137,8 +137,7 @@ devem preferir uma chave explícita que represente a operação de negócio, e n
 da requisição.
 
 Uma chave repetida pode devolver o espelho existente ou retomar um envio parcialmente concluído.
-Um resultado de upload desconhecido exige investigação; criar uma chave nova só para contornar esse
-erro pode criar outro documento remoto. A imutabilidade do source não substitui o namespacing
+Uma chave nova cria outro documento remoto. A imutabilidade do source não substitui o namespacing
 correto da chave nem o tratamento da recuperação.
 
 ### Actions nativas existentes
@@ -192,8 +191,8 @@ reportar as falhas ali.
 
 ### Mantenha os webhooks brutos da Assinafy no core
 
-Os adapters não implementam `handle_webhook()` para as entregas da Assinafy. O core não verifica
-assinaturas de entrega: ele confere o token do endpoint e a conta, identifica um documento local
+Os adapters não implementam `handle_webhook()` para as entregas da Assinafy. O core verifica
+o token do endpoint, a assinatura da entrega quando há um segredo salvo e a conta, identifica um documento local
 conhecido e reconsulta o estado autoritativo antes de alterá-lo. Encaminhar payloads brutos para os
 adapters duplicaria essa fronteira e permitiria decisões de confiança diferentes para a mesma
 entrega.
@@ -242,9 +241,9 @@ implementar métodos que não usam.
 | Ordem | Entrega | Decisão de empacotamento |
 | --- | --- | --- |
 | 1 | Estabilizar a prontidão do core, as referências de origem e o comportamento de extensão documentado. | Manter o plugin `assinafy` atual e o adapter WooCommerce embarcado. |
-| 2 | Implementação nativa do feed do Gravity Forms; validação em host licenciado pendente. | Addon separado `assinafy-gravity-forms`, 0.1.0. |
-| 3 | Mapeamento de envio aceito/consentimento do Contact Form 7 e novas tentativas protegidas. | Addon separado `assinafy-contact-form-7`, 0.1.0. |
-| 4 | Mapeamento do WPForms Lite, recibo durável e novas tentativas; verificação no Pro licenciado pendente. | Addon separado `assinafy-wpforms`, 0.1.0. |
+| 2 | Implementação nativa do feed do Gravity Forms; validação em host licenciado pendente. | Addon separado `assinafy-gravity-forms`. |
+| 3 | Mapeamento de envio aceito/consentimento do Contact Form 7 e novas tentativas protegidas. | Addon separado `assinafy-contact-form-7`. |
+| 4 | Mapeamento do WPForms Lite, recibo durável e novas tentativas; verificação no Pro licenciado pendente. | Addon separado `assinafy-wpforms`. |
 | 5 | Action do Elementor Forms e permissões de configuração no servidor; validação do Pro pendente. | Adapter embarcado, registrado pelo hook nativo do Pro Forms. |
 | 6 | Considerar um produto WooCommerce separado para um fluxo de contrato mais profundo. | Separar apenas quando esse fluxo justificar; até lá, preservar o comportamento embarcado atual. |
 

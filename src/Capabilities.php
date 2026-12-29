@@ -11,6 +11,9 @@ namespace Assinafy\WP;
 
 defined( 'ABSPATH' ) || exit;
 
+use Assinafy\WP\Documents\DocumentPostType;
+use Assinafy\WP\Documents\DocumentRecord;
+
 /**
  * The three capabilities the plugin gates on, and the bridge from the document post
  * type's own capabilities onto them.
@@ -56,7 +59,6 @@ final class Capabilities {
 		'edit_others_assinafy_documents'      => self::VIEW,
 		'edit_private_assinafy_documents'     => self::VIEW,
 		'edit_published_assinafy_documents'   => self::VIEW,
-		'create_assinafy_documents'           => self::SEND,
 		'publish_assinafy_documents'          => self::SEND,
 		'delete_assinafy_documents'           => self::MANAGE,
 		'delete_others_assinafy_documents'    => self::MANAGE,
@@ -82,8 +84,12 @@ final class Capabilities {
 	 * @return array<int, string>
 	 */
 	public function map_meta_cap( array $caps, string $cap, int $user_id, array $args ): array {
-		// The already-expanded primitive list is the only input that matters here.
-		unset( $cap, $user_id, $args );
+		unset( $user_id );
+
+		$guard = self::native_guard( $cap, $args );
+		if ( null !== $guard ) {
+			return array( $guard );
+		}
 
 		foreach ( $caps as $index => $required ) {
 			if ( isset( self::POST_TYPE_CAPS[ $required ] ) ) {
@@ -92,6 +98,44 @@ final class Capabilities {
 		}
 
 		return $caps;
+	}
+
+	/**
+	 * The capability WordPress's own delete and edit forms need on one document record.
+	 *
+	 * @param string            $cap  Capability being checked.
+	 * @param array<int, mixed> $args Context, typically the post id.
+	 * @return string|null Null when the mapped primitives decide.
+	 */
+	private static function native_guard( string $cap, array $args ): ?string {
+		$post_id = (int) ( $args[0] ?? 0 );
+		if ( ! in_array( $cap, array( 'edit_post', 'delete_post' ), true ) || $post_id < 1 || DocumentPostType::POST_TYPE !== get_post_type( $post_id ) ) {
+			return null;
+		}
+		if ( 'delete_post' === $cap ) {
+			return self::is_open_request( $post_id ) ? 'do_not_allow' : null;
+		}
+
+		// Opening a record is a GET. Every write is another method, XML-RPC included, except
+		// WordPress's bulk edit, which submits its form with GET.
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : 'get';
+
+		return ! in_array( $method, array( 'get', 'head' ), true ) || isset( $_REQUEST['bulk_edit'] ) ? self::SEND : null; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- WordPress verifies the form; this only raises the required capability.
+	}
+
+	/**
+	 * Whether trashing the record would leave a live request in Assinafy without its local copy.
+	 * The Cancel action deletes the remote document first. A record that no longer syncs stays removable.
+	 *
+	 * @param int $post_id Document post id.
+	 */
+	private static function is_open_request( int $post_id ): bool {
+		$records = new DocumentRecord();
+
+		return 'trash' !== get_post_status( $post_id )
+			&& '' !== $records->document_id( $post_id )
+			&& ! $records->is_closed( $post_id )
+			&& '' === $records->last_error( $post_id );
 	}
 
 	/**

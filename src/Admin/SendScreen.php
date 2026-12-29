@@ -359,7 +359,7 @@ final class SendScreen {
 			$this->redirect_back( 'error', $signers->get_error_message() );
 		}
 
-		// An empty field means no deadline at all; a value that will not parse is a mistake
+		// An empty field uses the configured default; a value that will not parse is a mistake
 		// worth reporting rather than silently dropping.
 		$expires_at = Deadline::parse( $expires_on );
 

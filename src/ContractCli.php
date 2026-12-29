@@ -55,7 +55,7 @@ final class ContractCli {
 	 * : List page, starting at 1. Default: 1.
 	 *
 	 * [--per-page=<number>]
-	 * : Contracts per page, from 1 to 100. Default: 25.
+	 * : Contracts per page, from 1 to 50. Default: 25.
 	 *
 	 * [--yes]
 	 * : Confirm termination without prompting.
@@ -78,7 +78,7 @@ final class ContractCli {
 			$data    = self::json_object( $assoc_args['data'] ?? '{}', 'data' );
 			$filters = self::filters( $assoc_args['filters'] ?? '{}' );
 			$page    = self::page( $assoc_args['page'] ?? '1', PHP_INT_MAX, 'page' );
-			$perpage = self::page( $assoc_args['per-page'] ?? '25', 100, 'per-page' );
+			$perpage = self::page( $assoc_args['per-page'] ?? '25', 50, 'per-page' );
 			self::validate_data( $action, $data );
 		} catch ( \Throwable $e ) {
 			WP_CLI::error( $e->getMessage() );

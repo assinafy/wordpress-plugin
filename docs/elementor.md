@@ -94,8 +94,8 @@ repetir uma falha, inspecione o documento e o erro da Assinafy que ficaram retid
 conduzida por um desenvolvedor precisa usar o source original, a chave original (`elementor:` mais o
 `record_id`) e os argumentos de envio originais já validados. O adapter não guarda uma cópia separada
 desses argumentos, então eles precisam estar disponíveis a partir de um registro autorizado do host
-ou de outro registro de fluxo existente. Não os adivinhe nem crie uma chave nova para contornar um
-resultado de upload desconhecido.
+ou de outro registro de fluxo existente. Não os adivinhe: uma chave nova envia outro
+documento.
 
 A referência de origem não é o ID de um envio no banco do Elementor. Quem consome os hooks de status
 verificado do core pode reconhecer `integration === 'elementor'`, mas resolver um envio do Elementor

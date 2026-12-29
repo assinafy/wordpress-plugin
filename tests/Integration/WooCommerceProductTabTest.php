@@ -266,4 +266,11 @@ final class WooCommerceProductTabTest extends AssinafyTestCase {
 			)
 		);
 	}
+
+	/** A tab whose panel is withheld would open onto nothing. */
+	public function test_the_tab_is_hidden_without_the_send_capability(): void {
+		$this->assertArrayHasKey( 'assinafy', ( new WooCommerceProductTab() )->add_product_tab( array() ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->assertSame( array(), ( new WooCommerceProductTab() )->add_product_tab( array() ) );
+	}
 }

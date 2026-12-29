@@ -21,7 +21,7 @@ final class ConnectionSettings {
 	}
 
 	/**
-	 * Render OAuth first, with existing API-key fields only for legacy and sandbox sites.
+	 * Render OAuth first, with existing API-key fields only where OAuth is not in use.
 	 *
 	 * @param bool $key_present Whether a usable API key is already stored.
 	 */
@@ -69,16 +69,16 @@ final class ConnectionSettings {
 				</th>
 				<td>
 					<?php $this->render_api_key_field( $key_present ); ?>
-					<p>
-						<button type="button" class="button" id="assinafy-test-connection">
-							<?php esc_html_e( 'Test connection', 'assinafy' ); ?>
-						</button>
-						<span id="assinafy-test-connection-result" class="assinafy-result" role="status" aria-live="polite"></span>
-					</p>
 				</td>
 			</tr>
 			<?php endif; ?>
 		</table>
+		<p>
+			<button type="button" class="button" id="assinafy-test-connection">
+				<?php esc_html_e( 'Test connection', 'assinafy' ); ?>
+			</button>
+			<span id="assinafy-test-connection-result" class="assinafy-result" role="status" aria-live="polite"></span>
+		</p>
 		<?php
 	}
 

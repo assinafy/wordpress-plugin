@@ -22,9 +22,9 @@ The same signer options reach estimation and creation. An empty notification lis
 ### Step 0 — Validate locally, before spending a request
 
 Core validates the optional source, credentials, file selection, signer identities,
-notification channels, signing steps and deadline before sending HTTP requests. It then
-uses `DocumentResource::assertUploadable()`, which checks: the file exists → the
-extension is `.pdf` → it is readable → `fopen` succeeds → size > 0 → size ≤ 25 MB → the first
+notification channels, signing steps and deadline before sending HTTP requests. It accepts only
+`.pdf` files, then uses `DocumentResource::assertUploadable()`, which checks: the file exists →
+it is readable → `fopen` succeeds → size > 0 → size ≤ 25 MB → the first
 1024 bytes match `/%PDF-\d\.\d/` → the trailing 1024 bytes contain `%%EOF`.
 
 Before loading the PDF, the WordPress transport also checks the effective PHP memory limit
@@ -33,9 +33,9 @@ recoverable send error instead of exhausting the request when that body cannot b
 
 Local validation reduces the chance of consuming an upload allowance on malformed content.
 It checks the filename and PDF header/trailer signatures; the remote service still makes
-its own decision and can reject a locally valid file. An API failure without a document ID
-can leave an uncertain outcome, so it must not trigger an automatic new upload. A `4xx`
-refusal other than `408`, or a request that never left the server, created no document.
+its own decision and can reject a locally valid file. The upload carries a
+random key stored on the local record as `Idempotency-Key`, so repeating the request after a lost
+response returns the first document. Sites that share a workspace never share this key.
 
 An SDK PDF-check failure returns `WP_Error( 'assinafy_invalid_pdf', … )`; source, attachment,
 signer and expiry validation have their own error codes. These failures produce no upload.
@@ -44,9 +44,10 @@ A native database lock serializes each send key. A local reservation and its opt
 immutable source are saved before upload; the remote document ID is saved before assignment.
 The key remains on the mirror after its five-minute transient expires. Assigned records
 return their existing local ID; incomplete sends re-fetch the saved upload and create an
-assignment only if one is missing. A refused or unsent upload is repeated on the same record
-with the same key. Any other reservation with no known remote ID stops for operator review
-because its upload outcome is unknown. A key whose record is in the trash returns
+assignment only if one is missing. A reservation with no known remote ID repeats its upload with
+the same key on the same record. If the document that key created was deleted in Assinafy, the API
+answers `404`: use a new key. A reservation left by version 1.13 or earlier with an unknown upload
+outcome stops for operator review, because it was sent without a key. A key whose record is in the trash returns
 `assinafy_document_trashed` and sends nothing. Cost estimation runs for new reservations.
 
 ### Step 1 — Resolve each signer: look up, then create
@@ -442,7 +443,7 @@ X-Api-Key: {API_KEY}
 }
 ```
 
-Newest first, no pagination at all (`page` and `per-page` are ignored), `message` is
+Newest first, 20 entries a page (`page`, `per-page`, `sort`; totals in the `X-Pagination-*` headers). `message` is
 pre-rendered pt-BR prose, `origin` is `null` for system events. **`payload` is a JSON array
 `[]` when the event has no payload keys and an object when it does** — which in PHP is `[]`
 versus `['signer_email' => …]`. Code typed to an object breaks on `document_uploaded`,

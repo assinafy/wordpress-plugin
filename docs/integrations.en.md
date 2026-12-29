@@ -133,9 +133,8 @@ The default digest, used when no explicit key is supplied, includes the source w
 Existing calls without source retain their previous behavior. Adapters should still prefer
 an explicit key representing the business operation rather than incidental request state.
 
-A repeated key can return the existing mirror or resume a partially completed send. An
-unknown upload outcome requires investigation; creating a new key just to bypass that error
-can create another remote document. Source immutability does not replace correct key
+A repeated key can return the existing mirror or resume a partially completed send. A new
+key uploads another remote document. Source immutability does not replace correct key
 namespacing or recovery handling.
 
 ### Existing native actions
@@ -186,8 +185,8 @@ that work through its host's supported mechanism and report failures there.
 
 ### Keep raw Assinafy webhooks in core
 
-Adapters do not implement `handle_webhook()` for Assinafy deliveries. Core does not verify
-delivery signatures: it checks the endpoint token and account, identifies a known local document,
+Adapters do not implement `handle_webhook()` for Assinafy deliveries. Core verifies
+the endpoint token, the delivery signature when a secret is stored and the account, identifies a known local document,
 and re-fetches authoritative state before changing it. Forwarding raw payloads to adapters
 would duplicate this boundary and permit different trust decisions for the same delivery.
 
@@ -233,9 +232,9 @@ adapter without making every other adapter implement unused methods.
 | Order | Deliverable | Packaging decision |
 | --- | --- | --- |
 | 1 | Stabilize core readiness, source references and documented extension behavior. | Keep the existing `assinafy` plugin and bundled WooCommerce adapter. |
-| 2 | Native Gravity Forms feed implementation; licensed host validation pending. | Separate `assinafy-gravity-forms` addon, 0.1.0. |
-| 3 | Contact Form 7 accepted-submission/consent mapping and protected retries. | Separate `assinafy-contact-form-7` addon, 0.1.0. |
-| 4 | WPForms Lite mapping, durable receipt and retries; licensed Pro verification pending. | Separate `assinafy-wpforms` addon, 0.1.0. |
+| 2 | Native Gravity Forms feed implementation; licensed host validation pending. | Separate `assinafy-gravity-forms` addon. |
+| 3 | Contact Form 7 accepted-submission/consent mapping and protected retries. | Separate `assinafy-contact-form-7` addon. |
+| 4 | WPForms Lite mapping, durable receipt and retries; licensed Pro verification pending. | Separate `assinafy-wpforms` addon. |
 | 5 | Elementor Forms action and server-side configuration permissions; Pro validation pending. | Bundled adapter, registered through the native Pro Forms hook. |
 | 6 | Consider a separate WooCommerce product for a deeper contract workflow. | Split only when that workflow justifies it; preserve the current bundled behavior meanwhile. |
 

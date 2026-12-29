@@ -55,7 +55,7 @@ final class SettingsAjax {
 		check_ajax_referer( 'assinafy_admin', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'You are not allowed to do that.', 'assinafy' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to do that.', 'assinafy' ) ), 403 );
 		}
 
 		$client = $this->clients->client();
@@ -65,11 +65,9 @@ final class SettingsAjax {
 
 			wp_send_json_error(
 				array(
-					'message' => esc_html(
-						null !== $error
-							? $error->get_error_message()
-							: __( 'Connect the plugin to Assinafy first.', 'assinafy' )
-					),
+					'message' => null !== $error
+						? $error->get_error_message()
+						: __( 'Connect the plugin to Assinafy first.', 'assinafy' ),
 				)
 			);
 		}
@@ -89,19 +87,17 @@ final class SettingsAjax {
 				)
 			);
 
-			wp_send_json_error( array( 'message' => esc_html( $e->getMessage() ) ) );
+			wp_send_json_error( array( 'message' => $e->getMessage() ) );
 		}
 
 		$this->log->add( 'connection_tested', array( 'environment' => (string) Settings::get( Settings::OPTION_ENVIRONMENT ) ) );
 
 		wp_send_json_success(
 			array(
-				'message' => esc_html(
-					sprintf(
-						/* translators: %s: Assinafy account name. */
-						__( 'Connected to %s.', 'assinafy' ),
-						is_string( $account['name'] ?? null ) ? $account['name'] : __( 'your account', 'assinafy' )
-					)
+				'message' => sprintf(
+					/* translators: %s: Assinafy account name. */
+					__( 'Connected to %s.', 'assinafy' ),
+					is_string( $account['name'] ?? null ) ? $account['name'] : __( 'your account', 'assinafy' )
 				),
 			)
 		);
@@ -118,13 +114,13 @@ final class SettingsAjax {
 		check_ajax_referer( 'assinafy_admin', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'You are not allowed to do that.', 'assinafy' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to do that.', 'assinafy' ) ), 403 );
 		}
 
 		$client = $this->clients->client();
 
 		if ( null === $client ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'Connect the plugin to Assinafy before registering the webhook.', 'assinafy' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Connect the plugin to Assinafy before registering the webhook.', 'assinafy' ) ) );
 		}
 
 		// `Route` owns the whole flow: it finds this site's endpoint among the account's,
@@ -144,7 +140,7 @@ final class SettingsAjax {
 
 		$this->log->add( 'webhook_registered', array( 'url' => $url ) );
 
-		wp_send_json_success( array( 'message' => esc_html__( 'Webhook registered. Assinafy will notify this site as documents progress.', 'assinafy' ) ) );
+		wp_send_json_success( array( 'message' => __( 'Webhook registered. Assinafy will notify this site as documents progress.', 'assinafy' ) ) );
 	}
 
 	/**
@@ -164,6 +160,6 @@ final class SettingsAjax {
 			)
 		);
 
-		wp_send_json_error( array( 'message' => esc_html( $error->get_error_message() ) ) );
+		wp_send_json_error( array( 'message' => $error->get_error_message() ) );
 	}
 }

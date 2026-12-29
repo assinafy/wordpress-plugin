@@ -71,11 +71,11 @@ final class StatusSync {
 	 *     "name": "test-3page.pdf",
 	 *     "status": "pending_signature",
 	 *     "artifacts": {
-	 *       "original":  "https://sandbox.assinafy.com.br/v1/documents/104618b2…/download/original",
-	 *       "thumbnail": "https://sandbox.assinafy.com.br/v1/documents/104618b2…/thumbnail"
+	 *       "original":  "https://api.assinafy.com.br/v1/documents/104618b2…/download/original",
+	 *       "thumbnail": "https://api.assinafy.com.br/v1/documents/104618b2…/thumbnail"
 	 *     },
 	 *     "is_closed": false,
-	 *     "signing_url": "https://app-sandbox.assinafy.com.br/sign/104618b275d321f5de22240ebfda",
+	 *     "signing_url": "https://app.assinafy.com.br/sign/104618b275d321f5de22240ebfda",
 	 *     "decline_reason": null,
 	 *     "declined_by": null,
 	 *     "tags": [],
@@ -89,10 +89,10 @@ final class StatusSync {
 	 *                    "email":"jane@example.com","completed":false,"step":1,"notified":true}],
 	 *       "summary": {"signer_count":1,"completed_count":0,"signers":[ … ]},
 	 *       "signing_urls": [{"signer_id":"19e6b92e7895332ed9708535d8c",
-	 *         "url":"https://app-sandbox.assinafy.com.br/sign/104618b275d321f5de22240ebfda?email=jane%40example.com"}]
+	 *         "url":"https://app.assinafy.com.br/sign/104618b275d321f5de22240ebfda?email=jane%40example.com"}]
 	 *     },
 	 *     "pages": [{"id":"104618b2ac6a3b2f99d0fd2c5f43","number":1,"height":1755,"width":1240,
-	 *                "download_url":"https://sandbox.assinafy.com.br/v1/documents/104618b2…/pages/104618b2…/download"}]
+	 *                "download_url":"https://api.assinafy.com.br/v1/documents/104618b2…/pages/104618b2…/download"}]
 	 *   }
 	 * }
 	 * ```
@@ -284,8 +284,7 @@ final class StatusSync {
 	 * `assinafy_document_status_changed` fires on every transition. The four specific hooks
 	 * cover the terminal states an integrator usually cares about. Note that there is no
 	 * "all signed" status to hook: the last signature moves the document to `certificating`
-	 * and then `certificated`, and the platform's `document_ready` event means "the last
-	 * signer signed", not a status named `ready`.
+	 * and then `certificated`, which is when the platform sends `document_ready`.
 	 *
 	 * @param int                  $post_id  Local post id.
 	 * @param string               $current  New status code.

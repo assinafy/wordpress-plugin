@@ -384,6 +384,12 @@ final class Settings {
 			return (string) get_option( $option, '' );
 		}
 
+		if ( self::OPTION_WEBHOOK_SECRET_ENC === $option && ! SigningSecret::valid( $value ) ) {
+			add_settings_error( $option, 'assinafy_invalid_webhook_secret', __( 'The webhook signing secret was not saved. Paste the complete value, starting with whsec_.', 'assinafy' ) );
+
+			return (string) get_option( $option, '' );
+		}
+
 		return self::OPTION_WEBHOOK_SECRET_ENC === $option
 			? SigningSecret::encrypt( $value, (string) self::get( self::OPTION_WEBHOOK_ENDPOINT_ID ) )
 			: $this->credentials->encrypt( $value );

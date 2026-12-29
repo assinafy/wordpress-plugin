@@ -188,4 +188,18 @@ final class SettingsTest extends AssinafyTestCase {
 		}
 		$this->assertSame( self::ACCOUNT_ID, $this->clients->client()->getConfig()->getAccountId() );
 	}
+
+	/** A mistyped signing secret must not replace the one that verifies deliveries. */
+	public function test_a_malformed_signing_secret_keeps_the_stored_one(): void {
+		$this->settings->register_options();
+		$secret = 'whsec_' . base64_encode( 'settings-signing-secret' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Standard Webhooks key format.
+		update_option( Settings::OPTION_WEBHOOK_SECRET_ENC, $secret );
+		$stored = get_option( Settings::OPTION_WEBHOOK_SECRET_ENC );
+		$this->assertSame( $secret, \Assinafy\WP\Webhook\SigningSecret::get() );
+
+		update_option( Settings::OPTION_WEBHOOK_SECRET_ENC, 'whsec_not-base64?' );
+
+		$this->assertSame( $stored, get_option( Settings::OPTION_WEBHOOK_SECRET_ENC ) );
+		$this->assertContains( 'assinafy_invalid_webhook_secret', wp_list_pluck( get_settings_errors(), 'code' ) );
+	}
 }

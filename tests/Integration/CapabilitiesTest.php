@@ -44,6 +44,7 @@ final class CapabilitiesTest extends AssinafyTestCase {
 		parent::set_up();
 
 		$this->post_id = $this->create_document( '104618b275d321f5de22240ebfda' );
+		update_post_meta( $this->post_id, \Assinafy\WP\Documents\DocumentRecord::META_IS_CLOSED, '1' );
 	}
 
 	/**
@@ -253,7 +254,6 @@ final class CapabilitiesTest extends AssinafyTestCase {
 			'edit_others_assinafy_documents'      => Capabilities::VIEW,
 			'edit_private_assinafy_documents'     => Capabilities::VIEW,
 			'edit_published_assinafy_documents'   => Capabilities::VIEW,
-			'create_assinafy_documents'           => Capabilities::SEND,
 			'publish_assinafy_documents'          => Capabilities::SEND,
 			'delete_assinafy_documents'           => Capabilities::MANAGE,
 			'delete_others_assinafy_documents'    => Capabilities::MANAGE,
@@ -362,5 +362,77 @@ final class CapabilitiesTest extends AssinafyTestCase {
 	 */
 	public function test_the_gated_post_type_is_the_document_mirror(): void {
 		$this->assertSame( DocumentPostType::POST_TYPE, get_post_type( $this->post_id ) );
+	}
+
+	/** Trashing an open request would leave it running in Assinafy without its local record. */
+	public function test_an_open_request_cannot_be_trashed_natively(): void {
+		$administrator = (int) self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$records       = new \Assinafy\WP\Documents\DocumentRecord();
+		$post_id       = $this->create_document( '104618d0d63884bc446c534e5ff5' );
+
+		$this->assertFalse( user_can( $administrator, 'delete_post', $post_id ) );
+
+		$records->set_last_error( $post_id, 'Document not found.' );
+		$this->assertTrue( user_can( $administrator, 'delete_post', $post_id ), 'An unreachable document must stay removable.' );
+
+		$records->set_last_error( $post_id, '' );
+		wp_trash_post( $post_id );
+		$this->assertTrue( user_can( $administrator, 'delete_post', $post_id ), 'A trashed record must stay restorable.' );
+	}
+
+	/** Opening a record needs view; saving WordPress's own edit forms needs send, as renaming does. */
+	public function test_native_edits_need_the_send_capability(): void {
+		$author = (int) self::factory()->user->create( array( 'role' => 'author' ) );
+		$editor = (int) self::factory()->user->create( array( 'role' => 'editor' ) );
+		$method = $_SERVER['REQUEST_METHOD'] ?? null;
+		try {
+			// A write that carries no form field, as XML-RPC sends it.
+			$_SERVER['REQUEST_METHOD'] = 'POST';
+			$this->assertFalse( user_can( $author, 'edit_post', $this->post_id ) );
+			$this->assertTrue( user_can( $editor, 'edit_post', $this->post_id ) );
+
+			$_SERVER['REQUEST_METHOD'] = 'GET';
+			$this->assertTrue( user_can( $author, 'edit_post', $this->post_id ) );
+			$_REQUEST['bulk_edit'] = 'Update';
+			$this->assertFalse( user_can( $author, 'edit_post', $this->post_id ) );
+			$this->assertTrue( user_can( $editor, 'edit_post', $this->post_id ) );
+		} finally {
+			unset( $_REQUEST['bulk_edit'], $_SERVER['REQUEST_METHOD'] );
+			if ( null !== $method ) {
+				$_SERVER['REQUEST_METHOD'] = $method;
+			}
+		}
+	}
+
+	/** XML-RPC edits any post type the user may edit, without WordPress's form fields. */
+	public function test_xml_rpc_cannot_rename_a_record_with_view_access(): void {
+		require_once ABSPATH . WPINC . '/class-IXR.php';
+		require_once ABSPATH . WPINC . '/class-wp-xmlrpc-server.php';
+		add_filter( 'xmlrpc_enabled', '__return_true' );
+		self::factory()->user->create(
+			array(
+				'user_login' => 'viewer',
+				'user_pass'  => 'viewer-pass',
+				'role'       => 'author',
+			)
+		);
+		$method                    = $_SERVER['REQUEST_METHOD'] ?? null;
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		try {
+			// A draft needs no publish permission, so only the edit check stands in the way.
+			$changes = array(
+				'post_title'  => 'Changed',
+				'post_status' => 'draft',
+			);
+			$result  = ( new \wp_xmlrpc_server() )->wp_editPost( array( 1, 'viewer', 'viewer-pass', $this->post_id, $changes ) );
+		} finally {
+			unset( $_SERVER['REQUEST_METHOD'] );
+			if ( null !== $method ) {
+				$_SERVER['REQUEST_METHOD'] = $method;
+			}
+		}
+		$this->assertInstanceOf( \IXR_Error::class, $result );
+		$this->assertSame( 401, $result->code );
+		$this->assertSame( 'contract.pdf', get_post_field( 'post_title', $this->post_id ) );
 	}
 }
