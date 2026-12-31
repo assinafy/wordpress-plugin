@@ -9,7 +9,7 @@ msgstr ""
 "PO-Revision-Date: 2026-12-29T21:53:17+00:00\n"
 "POT-Creation-Date: 2026-12-24T15:41:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"Project-Id-Version: Assinafy 1.14.0\n"
+"Project-Id-Version: Assinafy 1.14.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/assinafy\n"
 "X-Domain: assinafy\n"
 

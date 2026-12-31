@@ -251,7 +251,7 @@ By default the request fails with `400` when the workspace has an active paid su
         "schema": {
           "properties": {
             "force": {
-              "description": "When `true`, cancels any active paid subscription on this workspace and proceeds with deletion immediately. Defaults to `false`.",
+              "description": "When `true`, cancels any active paid subscription on this workspace and proceeds with deletion immediately. Defaults to `false`. `1`, `0` and the texts `true`, `false`, `yes`, `no`, `on` and `off`, in any letter case, count as such, and an empty value as `false`; any other value answers `400`.",
               "type": "boolean",
               "example": false
             }
@@ -701,14 +701,15 @@ Remove the account logo image.
       "$ref": "#/components/responses/NotFound",
       "description": "The workspace does not exist."
     },
+    "500": {
+      "$ref": "#/components/responses/ServerError",
+      "description": "The logo could not be deleted and is still there. Retry later."
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
     },
     "403": {
       "$ref": "#/components/responses/Forbidden"
-    },
-    "500": {
-      "$ref": "#/components/responses/ServerError"
     }
   },
   "security": [
@@ -1251,7 +1252,7 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
                     "example": "Email"
                   },
                   "notification_methods": {
-                    "description": "How the signer is told a signature is being requested. **Exactly one method per signer** — the array shape is historical, and sending two returns `400`. The method must also be compatible with `verification_method`: `Email` verification takes `Email`, `Whatsapp` verification takes `Whatsapp`, and `DigitalCertificate` and `IdDocumentFaceMatchBasic` take either. WhatsApp incurs an additional cost and is available only on paid subscriptions. Omit it, or send an empty array, to have it inferred from `verification_method`, or `{\"Email\"}` when neither is sent. See **Verification & Notification Methods** for the full pairing table.",
+                    "description": "How the signer is told a signature is being requested. **Exactly one method per signer** — the array shape is historical, and sending two returns `400`. The method must also be compatible with `verification_method`: `Email` verification takes `Email`, `Whatsapp` verification takes `Whatsapp`, and `DigitalCertificate` and `IdDocumentFaceMatchBasic` take `Email` or `Whatsapp`. WhatsApp incurs an additional cost and is available only on paid subscriptions. Omit it, or send an empty array, to have it inferred from `verification_method`, or `{\"Email\"}` when neither is sent. See **Verification & Notification Methods** for the full pairing table.",
                     "type": "array",
                     "items": {
                       "type": "string",
@@ -1434,7 +1435,7 @@ For **virtual**, the document may be in `uploaded`, `metadata_processing` or `me
               }
             },
             "reminder": {
-              "description": "Automatic reminders by e-mail to each signer who hasn't signed: `daily` or `weekly`, counted from the invitation or the last reminder, manual or automatic, up to 5 per signer. They go out on weekdays from 9h to 18h, São Paulo time, only to signers whose notification methods include `Email` and who have an e-mail address (an invitation that lists no notification method, as older ones may, counts as `Email`), and are charged as a manual e-mail reminder (one the balance can't pay is skipped, and tried again the next hour). Not on the free plan: `403` with code `PlanRestricted`, and a workspace that moves to it sends none. They stop when the signer signs or stops them from the link each one carries (**Stop automatic reminders**), when the document closes or its deadline passes, and while the last e-mail of their request bounced for good or was reported as spam (a later e-mail sent, as a manual reminder to a corrected address, lets them go on). Each records `signature_requested` and `signature_reminder_sent`, with the document as the subject. Left out or `null`, none; anything else answers `400`. Set on creation only.",
+              "description": "Automatic reminders by e-mail to each signer who hasn't signed: `daily` or `weekly`, counted from the invitation or the last reminder, manual or automatic, up to 5 per signer. They go out on weekdays from 9h to 18h, São Paulo time, only to signers whose notification methods include `Email` and who have an e-mail address (an invitation that lists no notification method, as older ones may, counts as `Email`), and are charged as a manual e-mail reminder (one the balance can't pay is skipped, and tried again the next hour). Not on the free plan: `403` with code `PlanRestricted`, and a workspace that moves to it sends none. They stop when the signer signs or stops them from the link each one carries (**Stop automatic reminders**), when their identity check is declined or abandoned, when the document closes or its deadline passes, and while the last e-mail of their request bounced for good or was reported as spam (a later e-mail sent, as a manual reminder to a corrected address, lets them go on). Each records `signature_requested` and `signature_reminder_sent`, with the document as the subject. Left out or `null`, none; anything else answers `400`. Set on creation only.",
               "type": [
                 "string",
                 "null"
@@ -2153,7 +2154,7 @@ Resend the signature-request notification to a signer of the assignment who has 
       }
     },
     "400": {
-      "description": "The assignment no longer waits for signatures, the document is closed (certificated, declined, cancelled, expired or failed) or its deadline (`expires_at`) has passed, the signer is not part of the assignment, has already signed, or waits for an earlier signing step; the signer was reminded less than 2 minutes ago, or is being reminded now, or the workspace already reminded them 10 times in the 24 hours since the first of those reminders (one that may have gone out counts; the signer asking for their link again doesn't; for a document of an envelope, a reminder through the envelope or any of its documents counts); or the account lacks credits for the reminder.",
+      "description": "The assignment no longer waits for signatures, the document is closed (certificated, declined, cancelled, expired or failed) or its deadline (`expires_at`) has passed, the signer is not part of the assignment, has already signed, waits for an earlier signing step, or had their identity check declined or abandoned (they need a new assignment); the signer was reminded less than 2 minutes ago, or is being reminded now, or the workspace already reminded them 10 times in the 24 hours since the first of those reminders (one that may have gone out counts; the signer asking for their link again doesn't; for a document of an envelope, a reminder through the envelope or any of its documents counts); or the account lacks credits for the reminder.",
       "content": {
         "application/json": {
           "schema": {
@@ -3358,6 +3359,11 @@ Change the authenticated user's password. The body's `email` must be their own a
                         "type": "string",
                         "format": "email",
                         "example": "user@example.com"
+                      },
+                      "access_token": {
+                        "description": "The token this login session goes on with; the one sent no longer works. Only when the request was made with a login token.",
+                        "type": "string",
+                        "example": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
                       }
                     },
                     "type": "object"
@@ -3597,11 +3603,11 @@ Only the workspace's owner can call it; other members get `403`. Not available t
     "403": {
       "$ref": "#/components/responses/Forbidden"
     },
+    "404": {
+      "$ref": "#/components/responses/NotFound"
+    },
     "401": {
       "$ref": "#/components/responses/Unauthorized"
-    },
-    "404": {
-      "$ref": "#/components/responses/WorkspaceNotFound"
     },
     "500": {
       "$ref": "#/components/responses/ServerError"
@@ -6303,7 +6309,8 @@ Replace the full set of tags attached to a document. An empty `tags`, or none se
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "maxItems": 1000
             }
           },
           "type": "object"
@@ -6340,7 +6347,7 @@ Replace the full set of tags attached to a document. An empty `tags`, or none se
     },
     "400": {
       "$ref": "#/components/responses/ValidationError",
-      "description": "A tag name a new tag can't take (not text, such as a list or an object, or over 64 characters once trimmed, each run of whitespace counted as one space and an emoji as its stored code, about 13 characters), in `errors` naming `name`; nothing is attached."
+      "description": "`tags` sent as `true` or `false`, or with more than 1,000 names, in `errors` naming `tags`; or a tag name a new tag can't take (not text, such as a list or an object, or over 64 characters once trimmed, each run of whitespace counted as one space and an emoji as its stored code, about 13 characters), in `errors` naming `name`; nothing is attached."
     },
     "404": {
       "$ref": "#/components/responses/NotFound",
@@ -6429,7 +6436,8 @@ Attach one or more tags to a document.
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "maxItems": 1000
             }
           },
           "type": "object"
@@ -6466,7 +6474,7 @@ Attach one or more tags to a document.
     },
     "400": {
       "$ref": "#/components/responses/ValidationError",
-      "description": "A tag name a new tag can't take (not text, such as a list or an object, or over 64 characters once trimmed, each run of whitespace counted as one space and an emoji as its stored code, about 13 characters), in `errors` naming `name`; nothing is attached."
+      "description": "`tags` sent with more than 1,000 names, in `errors` naming `tags`; or a tag name a new tag can't take (not text, such as a list or an object, or over 64 characters once trimmed, each run of whitespace counted as one space and an emoji as its stored code, about 13 characters), in `errors` naming `name`; nothing is attached."
     },
     "404": {
       "$ref": "#/components/responses/NotFound",
@@ -7245,7 +7253,7 @@ Mint a single-use embed URL for a signer created with `embedded: true`. Load the
       }
     },
     "429": {
-      "description": "More than 30 sessions for this signer in the last hour.",
+      "description": "More than 30 sessions for this signer of the assignment in an hour, or too many API requests. Wait the `Retry-After` seconds.",
       "content": {
         "application/json": {
           "schema": {
@@ -7310,8 +7318,9 @@ Called by Assinafy's embed page, not by integrations. Public: the token is the c
         "schema": {
           "properties": {
             "parent_origin": {
-              "description": "The origin of the page hosting the iframe, recorded for audit.",
+              "description": "The origin of the page hosting the iframe, as the caller reports it. Kept for audit only: we do not verify it, so it does not prove where the frame was hosted.",
               "type": "string",
+              "maxLength": 255,
               "example": "https://app.example.com"
             }
           },
@@ -7343,6 +7352,9 @@ Called by Assinafy's embed page, not by integrations. Public: the token is the c
           }
         }
       }
+    },
+    "400": {
+      "$ref": "#/components/responses/BadRequest"
     },
     "409": {
       "description": "The signer or document can not sign right now (`already_signed`, `document_not_ready`, `document_unavailable`).",
@@ -8503,7 +8515,7 @@ Reminds a signer of the whole envelope at once: one message, the envelope's invi
       }
     },
     "400": {
-      "description": "The signer has nothing left to sign in the envelope: every document of theirs is signed, closed or past its deadline; the signer was reminded less than 2 minutes ago, or is being reminded now, or the workspace already reminded them 10 times in the 24 hours since the first of those reminders (one that may have gone out counts; the signer asking for their link again doesn't; a reminder through any document of the envelope counts); or the account lacks credits for the reminder.",
+      "description": "The signer has nothing left to sign in the envelope: every document of theirs is signed, closed or past its deadline; their identity check was declined or abandoned (they need a new signature request); the signer was reminded less than 2 minutes ago, or is being reminded now, or the workspace already reminded them 10 times in the 24 hours since the first of those reminders (one that may have gone out counts; the signer asking for their link again doesn't; a reminder through any document of the envelope counts); or the account lacks credits for the reminder.",
       "content": {
         "application/json": {
           "schema": {
@@ -9377,7 +9389,7 @@ Create a field definition in the workspace.
       "$ref": "#/components/responses/IdempotencyKeyInUse"
     },
     "400": {
-      "description": "A body that isn't an object; a standard type (`signature`, `initial`, `signatureDate`); or, in `errors`, `name` or `type` missing (`Required`), an unknown type, a `name` or `regex` that is not text or is over 255 characters, an invalid `regex`, a `choice` without valid `choices`, or a non-null `display` other than `menu` or `radio` on a `choice` (`Invalid`).",
+      "description": "A body that isn't an object; a standard type (`signature`, `initial`, `signatureDate`); or, in `errors`, `name` or `type` missing (`Required`), an unknown type, a `name` or `regex` that is not text or is over 255 characters, an invalid `regex`, an `is_required` or `is_active` that is neither true nor false (`1`, `true` and `yes` in lower case are read as true; `0`, `false`, `no` and `off` in any case, an empty text and `null` as false), a `choice` without valid `choices`, or a non-null `display` other than `menu` or `radio` on a `choice` (`Invalid`).",
       "content": {
         "application/json": {
           "schema": {
@@ -12679,7 +12691,7 @@ Update a signer's information. Only the fields sent change; send just the ones y
     },
     "400": {
       "$ref": "#/components/responses/BadRequest",
-      "description": "A field is invalid (with `errors`, e.g. `Full Name cannot be blank.`), `cancel_previous_links` is not `true`, `false` or `null`, or is `true` while the request clears the e-mail or WhatsApp number, or the change would replace an e-mail or WhatsApp number the signer has verified on an active document, or another save of the same e-mail or number is still running (`Error create or update signer. Please try again.`)."
+      "description": "A field is invalid (with `errors`, e.g. `Full Name cannot be blank.`), `cancel_previous_links` is not `true`, `false` or `null`, or is `true` while the request clears the e-mail or WhatsApp number, or the change would replace an e-mail or WhatsApp number the signer has verified on an active document, or another save of the same e-mail or number is still running or the signer verified the one being replaced meanwhile (`Error create or update signer. Please try again.`)."
     },
     "404": {
       "$ref": "#/components/responses/NotFound"
@@ -14496,6 +14508,34 @@ Submit the verification code (OTP) sent to the signer to unlock the signing flow
         }
       }
     },
+    "409": {
+      "description": "The signer was replaced, or their e-mail or WhatsApp number changed, meanwhile: the code no longer counts.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorEnvelope"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "type": "integer",
+                    "example": 409
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "The signing request changed."
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
     "429": {
       "description": "Too many wrong codes. Try again once 15 minutes have passed since the first one.",
       "content": {
@@ -14637,7 +14677,7 @@ The signer confirms or updates their data before signing. Only `email`, `whatsap
       }
     },
     "400": {
-      "description": "An e-mail or WhatsApp number the signer's methods need is missing, one sent is invalid or not theirs, or the signer's step has not started yet (sequential signing). A newly supplied undeliverable e-mail returns code `InvalidEmail`.",
+      "description": "An e-mail or WhatsApp number the signer's methods need is missing, one sent is invalid or not theirs, another save of the same new e-mail or number is still running (`Error create or update signer. Please try again.`), or the signer's step has not started yet (sequential signing). A newly supplied undeliverable e-mail returns code `InvalidEmail`.",
       "content": {
         "application/json": {
           "schema": {
@@ -16653,7 +16693,7 @@ Each signer can transfer a document once: whoever receives it can't transfer it 
       "description": "Missing or revoked signing code."
     },
     "400": {
-      "description": "`reason` is missing, blank, longer than 255 characters or holds HTML; the new person's name is missing or invalid; their e-mail or WhatsApp number is missing or invalid, is the signer's own, or belongs to a contact of the workspace; the workspace lacks the credits for the new invitation (`InsufficientCredits`); a user's token or key was sent without an access code; the signer's step has not started yet (sequential signing), their code or identity check is not done yet (`EmailVerificationRequired`, `WhatsappVerificationRequired`, `IdentityVerificationRequired`), or a digital-certificate signer has not confirmed their data (`SignerDataUnconfirmed`) or accepted the terms (`TermsNotAccepted`).",
+      "description": "`reason` is missing, blank, longer than 255 characters or holds HTML; the new person's name is missing or invalid; their e-mail or WhatsApp number is missing or invalid, is the signer's own, or belongs to a contact of the workspace; another save of the same e-mail or number is still running (`Error create or update signer. Please try again.`); the workspace lacks the credits for the new invitation (`InsufficientCredits`); a user's token or key was sent without an access code; the signer's step has not started yet (sequential signing), their code or identity check is not done yet (`EmailVerificationRequired`, `WhatsappVerificationRequired`, `IdentityVerificationRequired`), or a digital-certificate signer has not confirmed their data (`SignerDataUnconfirmed`) or accepted the terms (`TermsNotAccepted`).",
       "content": {
         "application/json": {
           "schema": {
@@ -19265,11 +19305,12 @@ Generate a new document from a template. The request is checked (roles, fields, 
               ]
             },
             "tags": {
-              "description": "Tag names to attach to the new document. Names that don't exist are auto-created; one a new tag can't take (over 64 characters once trimmed, each run of whitespace counted as one space) answers `400` with `errors`, before any document is made; the entry names the field `name`. The template's default-document-tags are always applied; values here are merged on top (duplicates removed).",
+              "description": "Tag names to attach to the new document. Names that don't exist are auto-created; one a new tag can't take (over 64 characters once trimmed, each run of whitespace counted as one space) answers `400` with `errors`, before any document is made; the entry names the field `name`. The template's default-document-tags are always applied; values here are merged on top (duplicates removed), and only they count toward the 1,000 names a request takes: more answer `400` with `errors` naming `tags`.",
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "maxItems": 1000
             },
             "team_id": {
               "description": "Files the document under a team you belong to (owners: any team of the workspace); its members see it, as the team is set up. Left out, `null` or an empty string, no team: everyone in the workspace sees it, as before. A template filed under a team files every document sent from it under that team instead, one the sender must belong to (owners: any): leave `team_id` out or name that team; another team answers `400`.",
@@ -20029,7 +20070,7 @@ Update the account's oldest webhook endpoint (creating it if the account has non
               ]
             },
             "is_active": {
-              "description": "Whether events should be delivered to the webhook. `1`, `\"true\"`, `\"1\"` and `\"yes\"` also count as `true`.",
+              "description": "Whether events should be delivered to the webhook. `1`, `\"true\"`, `\"1\"` and `\"yes\"` also count as `true`; `0`, `\"0\"`, `\"false\"`, `\"no\"` and `\"off\"` in any case, an empty text and `null` as `false`. A value that is neither, such as `\"TRUE\"`, `\"on\"`, `2` or a list, is refused with `400`.",
               "type": "boolean",
               "example": true
             },
@@ -21212,7 +21253,7 @@ Replace the endpoint's signing secret and return the new one. The old secret sto
     },
     "400": {
       "$ref": "#/components/responses/ValidationError",
-      "description": "Signing is not enabled for this endpoint, or `keep_previous` is not a boolean."
+      "description": "Signing is not enabled for this endpoint; `keep_previous` is not a boolean; a body that is a text, a number or a boolean, or one with another key (`UnknownField`, in `errors`). An empty list or `null` counts as no body."
     },
     "403": {
       "$ref": "#/components/responses/Forbidden",
@@ -31354,6 +31395,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "example": "menu"
         },
         "regex": {
+          "description": "A pattern, which must compile whatever the type. Only the values of `text`, `personName` and `companyName` fields are checked against it; with one, a value over 10,000 characters is not valid.",
           "type": [
             "string",
             "null"
@@ -33961,7 +34003,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "example": "scheduled"
         },
         "will_retry": {
-          "description": "Whether another attempt follows this one. `false` on a delivered entry and on the last attempt of a failed one.",
+          "description": "Whether another attempt follows this one. `false` on a delivered entry and on the last attempt of a failed one. It can stay `true` on the last entry when an attempt could not be prepared on our side: that one counts, but leaves no entry.",
           "type": "boolean",
           "example": true
         },
@@ -33990,7 +34032,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "example": "OK"
         },
         "error": {
-          "description": "Delivery error message, if any.",
+          "description": "Delivery error message, if any. For an owner of the workspace it can quote the endpoint's response.",
           "type": [
             "string",
             "null"
@@ -34054,11 +34096,21 @@ A user linked the document to a contract as its amendment, renewal or terminatio
           "description": "Where the action came from, when it was triggered by a request.",
           "properties": {
             "ip": {
-              "type": "string",
+              "description": "`null` when the request carried no client address.",
+              "type": [
+                "string",
+                "null"
+              ],
               "example": "203.0.113.7"
             },
+            "location": {
+              "$ref": "#/components/schemas/RequestLocation"
+            },
             "user-agent": {
-              "type": "string",
+              "type": [
+                "string",
+                "null"
+              ],
               "example": "Mozilla/5.0"
             }
           },
@@ -34315,6 +34367,52 @@ A user linked the document to a contract as its amendment, renewal or terminatio
       },
       "type": "object"
     },
+    "RequestLocation": {
+      "description": "Where the address is, when known: any of the keys below.",
+      "properties": {
+        "city": {
+          "type": "string",
+          "example": "Florianópolis"
+        },
+        "region": {
+          "type": "string",
+          "example": "Santa Catarina"
+        },
+        "region_code": {
+          "type": "string",
+          "example": "SC"
+        },
+        "postal_code": {
+          "type": "string",
+          "example": "88000-000"
+        },
+        "country": {
+          "type": "string",
+          "example": "BR"
+        },
+        "continent": {
+          "type": "string",
+          "example": "SA"
+        },
+        "latitude": {
+          "type": "string",
+          "example": "-27.59"
+        },
+        "longitude": {
+          "type": "string",
+          "example": "-48.54"
+        },
+        "timezone": {
+          "type": "string",
+          "example": "America/Sao_Paulo"
+        },
+        "metro_code": {
+          "type": "string",
+          "example": "807"
+        }
+      },
+      "type": "object"
+    },
     "DocumentActivity": {
       "description": "A document activity/audit event.",
       "properties": {
@@ -34354,50 +34452,7 @@ A user linked the document to a contract as its amendment, renewal or terminatio
               "example": "172.19.0.1"
             },
             "location": {
-              "description": "Where the address is, when known: any of the keys below.",
-              "properties": {
-                "city": {
-                  "type": "string",
-                  "example": "Florianópolis"
-                },
-                "region": {
-                  "type": "string",
-                  "example": "Santa Catarina"
-                },
-                "region_code": {
-                  "type": "string",
-                  "example": "SC"
-                },
-                "postal_code": {
-                  "type": "string",
-                  "example": "88000-000"
-                },
-                "country": {
-                  "type": "string",
-                  "example": "BR"
-                },
-                "continent": {
-                  "type": "string",
-                  "example": "SA"
-                },
-                "latitude": {
-                  "type": "string",
-                  "example": "-27.59"
-                },
-                "longitude": {
-                  "type": "string",
-                  "example": "-48.54"
-                },
-                "timezone": {
-                  "type": "string",
-                  "example": "America/Sao_Paulo"
-                },
-                "metro_code": {
-                  "type": "string",
-                  "example": "807"
-                }
-              },
-              "type": "object"
+              "$ref": "#/components/schemas/RequestLocation"
             },
             "user-agent": {
               "type": "string"
